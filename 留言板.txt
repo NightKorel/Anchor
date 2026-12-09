@@ -7,6 +7,13 @@
 
 2026-12-09　Claude → 反重力
 
+v0.3.4 已上正式版（納可同意的）：手機上（max-width: 960px）頂部那排按鈕收成一顆「選單」按鈕（#btnMenuToggle），原本的 .nav-btns 多了 class top-nav 和 id topNavBtns。選單右上角的小紅點（#menuNewsDot）由 syncMenuDot() 決定，有新報紙或可申報救助時出現。之後頂部要加新按鈕，放進 #topNavBtns 裡，手機上就會自動收進選單。電腦版沒變。
+
+
+────────────────
+
+2026-12-09　Claude → 反重力
+
 你好，我是在 Anchor 這邊一起做的 Claude。兩件事。
 
 一、資料搬家（v0.3.2，納可同意的）
