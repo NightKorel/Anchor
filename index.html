@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.2</title>
+<title>台灣農作科普小農園 v0.3.4</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -96,6 +96,8 @@
   .ver { font-size: 0.71875rem; color: var(--muted); background: var(--panel-soft); border: 1px solid var(--border); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
   .ver-btn { cursor: pointer; font-family: inherit; font-weight: 700; transition: background .15s, border-color .15s, color .15s; }
   .ver-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  /* 手機版「選單」按鈕，電腦版不出現 */
+  .menu-toggle { display: none; }
   .hud-strip {
     display: flex;
     align-items: center;
@@ -1206,6 +1208,33 @@
     .brand h1 { font-size: 0.9375rem; }
     .nav-btns { width: 100%; gap: 4px; flex-wrap: wrap; }
     .nav-btns .btn-sm { padding: 4px 7px; font-size: 0.71875rem; }
+
+    /* 頂部選單收成一顆「選單」按鈕，展開時蓋在畫面上方，不推動下面的畫面 */
+    .topbar { position: relative; }
+    .menu-toggle {
+      display: inline-flex; align-items: center; justify-content: center;
+      position: relative; margin-left: auto; flex: 0 0 auto;
+      width: 4.6rem; box-sizing: border-box;
+    }
+    .menu-toggle.open, .menu-toggle.open:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .menu-dot {
+      position: absolute; top: -3px; right: -3px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--danger); border: 1.5px solid var(--panel);
+    }
+    .topbar > .top-nav { display: none; }
+    .topbar.menu-open > .top-nav {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px;
+      position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); z-index: 40;
+      width: auto; padding: 8px; box-sizing: border-box;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: 0 8px 22px rgba(20, 24, 18, 0.22);
+    }
+    .topbar > .top-nav .btn-sm {
+      width: 100%; height: 2.5rem; padding: 0 2px; box-sizing: border-box;
+      display: inline-flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
     .hud-strip {
       width: 100%; order: 3; gap: 4px; flex-wrap: wrap;
       overflow-x: visible;
@@ -1393,10 +1422,11 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.2</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.4</button>
+      <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
-    <div class="nav-btns">
+    <div class="nav-btns top-nav" id="topNavBtns">
       <button class="btn btn-sm" id="btnShop" title="農會資材行：零售購買種子、土壤改良與資材（快捷鍵 S）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9v2a2.5 2.5 0 0 1-2.5 2.5c-.9 0-1.7-.5-2.1-1.2a2.5 2.5 0 0 1-4.3 0 2.5 2.5 0 0 1-4.3 0A2.5 2.5 0 0 1 4 11V9zm2 6h12v5H6v-5z"/></svg>資材行<span class="kbd-hint">S</span></button>
       <button class="btn btn-sm" id="btnWholesale" title="出門前往區域農資批發市場：大宗 5 組 88 折／10 組 80 折（快捷鍵 M）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v9H2V6zm13 3h4l3 3.5V15h-7V9zm-9 8a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 6 17zm12 0a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg>批發市場<span class="kbd-hint">M</span></button>
       <button class="btn btn-sm" id="btnInv" title="我的倉庫：純檢視現有種子與資材庫存（快捷鍵 I）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.3L18.5 7.5 12 10.7 5.5 7.5 12 4.3zm-7 5.1l6 3v6.8l-6-3V9.4zm14 0v6.8l-6 3v-6.8l6-3z"/></svg>倉庫<span class="kbd-hint">I</span></button>
@@ -1529,11 +1559,11 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.2"></script>
-<script src="data/events_2025.js?v=0.3.2"></script>
-<script src="data/pests.js?v=0.3.2"></script>
-<script src="data/photos.js?v=0.3.2"></script>
-<script src="data/trivia.js?v=0.3.2"></script>
+<script src="data/weather_prices.js?v=0.3.4"></script>
+<script src="data/events_2025.js?v=0.3.4"></script>
+<script src="data/pests.js?v=0.3.4"></script>
+<script src="data/photos.js?v=0.3.4"></script>
+<script src="data/trivia.js?v=0.3.4"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -1947,9 +1977,17 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.4',
+    date: '手機選單收合',
+    latest: true,
+    notes: [
+      '手機版頂部選單收成一顆「選單」按鈕，點了才展開。',
+      '有新報紙或可以申報天災救助時，「選單」右上角會出現小紅點。',
+    ],
+  },
+  {
     ver: 'v0.3.2',
     date: '幕後整理：資料搬家',
-    latest: true,
     notes: [
       '把天氣、菜價、天災、病蟲害、照片出處與農業小知識搬到獨立的資料檔，玩起來完全不變，之後加新資料比較不會出錯。',
     ],
@@ -2580,6 +2618,15 @@ function updateNewsUnreadBadge() {
   const latest = published.length ? published[published.length - 1] : null;
   const hasUnread = !!(latest && latest.dayIdx > (state.lastReadNewsIdx ?? -1));
   dot.style.display = hasUnread ? '' : 'none';
+  syncMenuDot();
+}
+
+// 手機「選單」按鈕的小紅點：有新報紙，或有可以申報的天災救助（「助」）時出現
+function syncMenuDot() {
+  const menuDot = document.getElementById('menuNewsDot');
+  if (!menuDot) return;
+  const shown = id => { const el = document.getElementById(id); return !!el && el.style.display !== 'none'; };
+  menuDot.style.display = (shown('newsUnreadDot') || shown('reliefDot')) ? '' : 'none';
 }
 
 function checkBirthdayReward(dayNotes = null) {
@@ -3298,6 +3345,7 @@ function updateReliefBadge() {
   if (!dot) return;
   const hasEligible = getEligibleReliefBeds().length > 0;
   dot.style.display = hasEligible ? '' : 'none';
+  syncMenuDot();
 }
 
 function updateBulkFertBtn() {
@@ -6446,7 +6494,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.2</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.4</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
       <div><strong>五大功能分工</strong>：<strong>資材行</strong>（<kbd>S</kbd>）零買種子、肥料、防治與土質資材；<strong>批發市場</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -7450,7 +7498,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.2',
+    version: '0.3.4',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -7622,6 +7670,34 @@ function openLogsModal() {
 
 /* Global Event Bindings */
 document.getElementById('btnChangelog').addEventListener('click', openChangelogModal);
+
+// 手機版「選單」按鈕。點一下展開，再點一次、點了裡面的功能或點選單外面就收起來。
+(function setupTopMenuToggle() {
+  const toggle = document.getElementById('btnMenuToggle');
+  const nav = document.getElementById('topNavBtns');
+  const bar = toggle ? toggle.closest('.topbar') : null;
+  if (!toggle || !nav || !bar) return;
+  const setOpen = open => {
+    bar.classList.toggle('menu-open', open);
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+  toggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setOpen(!bar.classList.contains('menu-open'));
+  });
+  nav.addEventListener('click', e => {
+    if (e.target.closest('button')) setOpen(false);
+  });
+  // 點選單外面：這一下只負責收起選單，不會順便按到底下的東西
+  document.addEventListener('click', e => {
+    if (!bar.classList.contains('menu-open')) return;
+    if (nav.contains(e.target) || toggle.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setOpen(false);
+  }, true);
+})();
 document.getElementById('btnShop').addEventListener('click', () => openShopModal('consumable', false));
 document.getElementById('btnWholesale').addEventListener('click', () => openWholesaleModal('all', false));
 document.getElementById('btnInv').addEventListener('click', () => openInventoryModal(false));

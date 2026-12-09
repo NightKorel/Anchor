@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <base href="../">
-<title>台灣農作科普小農園 v0.3.3</title>
+<title>台灣農作科普小農園 v0.3.4</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -1430,7 +1430,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.3</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.4</button>
       <span class="beta-tag" title="這是測試版，存檔跟正式版分開">測試版</span>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
@@ -1568,11 +1568,11 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.3"></script>
-<script src="data/events_2025.js?v=0.3.3"></script>
-<script src="data/pests.js?v=0.3.3"></script>
-<script src="data/photos.js?v=0.3.3"></script>
-<script src="data/trivia.js?v=0.3.3"></script>
+<script src="data/weather_prices.js?v=0.3.4"></script>
+<script src="data/events_2025.js?v=0.3.4"></script>
+<script src="data/pests.js?v=0.3.4"></script>
+<script src="data/photos.js?v=0.3.4"></script>
+<script src="data/trivia.js?v=0.3.4"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_beta_save';
@@ -1986,11 +1986,12 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
-    ver: 'v0.3.3',
+    ver: 'v0.3.4',
     date: '手機選單收合',
     latest: true,
     notes: [
       '手機版頂部選單收成一顆「選單」按鈕，點了才展開。',
+      '有新報紙或可以申報天災救助時，「選單」右上角會出現小紅點。',
     ],
   },
   {
@@ -2626,8 +2627,15 @@ function updateNewsUnreadBadge() {
   const latest = published.length ? published[published.length - 1] : null;
   const hasUnread = !!(latest && latest.dayIdx > (state.lastReadNewsIdx ?? -1));
   dot.style.display = hasUnread ? '' : 'none';
+  syncMenuDot();
+}
+
+// 手機「選單」按鈕的小紅點：有新報紙，或有可以申報的天災救助（「助」）時出現
+function syncMenuDot() {
   const menuDot = document.getElementById('menuNewsDot');
-  if (menuDot) menuDot.style.display = hasUnread ? '' : 'none';
+  if (!menuDot) return;
+  const shown = id => { const el = document.getElementById(id); return !!el && el.style.display !== 'none'; };
+  menuDot.style.display = (shown('newsUnreadDot') || shown('reliefDot')) ? '' : 'none';
 }
 
 function checkBirthdayReward(dayNotes = null) {
@@ -3346,6 +3354,7 @@ function updateReliefBadge() {
   if (!dot) return;
   const hasEligible = getEligibleReliefBeds().length > 0;
   dot.style.display = hasEligible ? '' : 'none';
+  syncMenuDot();
 }
 
 function updateBulkFertBtn() {
@@ -6494,7 +6503,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.3</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.4</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
       <div><strong>五大功能分工</strong>：<strong>資材行</strong>（<kbd>S</kbd>）零買種子、肥料、防治與土質資材；<strong>批發市場</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -7498,7 +7507,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.3',
+    version: '0.3.4',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
