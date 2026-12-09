@@ -7689,11 +7689,14 @@ document.getElementById('btnChangelog').addEventListener('click', openChangelogM
   nav.addEventListener('click', e => {
     if (e.target.closest('button')) setOpen(false);
   });
+  // 點選單外面：這一下只負責收起選單，不會順便按到底下的東西
   document.addEventListener('click', e => {
     if (!bar.classList.contains('menu-open')) return;
     if (nav.contains(e.target) || toggle.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
     setOpen(false);
-  });
+  }, true);
 })();
 document.getElementById('btnShop').addEventListener('click', () => openShopModal('consumable', false));
 document.getElementById('btnWholesale').addEventListener('click', () => openWholesaleModal('all', false));
