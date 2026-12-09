@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.1.0</title>
+<title>台灣農作科普小農園 v0.1.1</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -1100,7 +1100,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <span class="ver">v0.1.0</span>
+      <span class="ver">v0.1.1</span>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns">
@@ -1552,6 +1552,29 @@ function getCropStage(bed) {
   else if (pct >= 0.12) st = 1;
   else st = 0;
   return Math.max(c.startStage || 0, st);
+}
+
+function getCropStageTiming(bed) {
+  if (!bed || !bed.crop) return null;
+  const c = CROPS[bed.crop];
+  const st = getCropStage(bed);
+  const stageThresholds = [0, Math.ceil(c.days * 0.12), Math.ceil(c.days * 0.25), Math.ceil(c.days * 0.50), c.days];
+  const nextStageIdx = st < 4 ? st + 1 : -1;
+  const nextStageDay = nextStageIdx >= 0 ? stageThresholds[nextStageIdx] : c.days;
+  const daysToNext = nextStageIdx >= 0 ? Math.max(1, nextStageDay - bed.daysGrown) : 0;
+  const daysToReady = Math.max(0, c.days - bed.daysGrown);
+  const graceTotal = c.grace || 0;
+  const graceRemain = bed.daysGrown >= c.days ? Math.max(0, (c.days + graceTotal) - bed.daysGrown) : graceTotal;
+  const overDays = Math.max(0, bed.daysGrown - c.days - graceTotal);
+  return {
+    stage: st,
+    nextStageName: nextStageIdx >= 0 ? STAGE_NAMES[nextStageIdx] : null,
+    daysToNext,
+    daysToReady,
+    graceTotal,
+    graceRemain,
+    overDays
+  };
 }
 
 function makeEmptyBed(id) {
@@ -2422,21 +2445,34 @@ function getUpcomingAlert(dayIdx) {
   if (h0.localDisaster) {
     const d = h0.localDisaster;
     const name = d.eventName || DISASTERS[d.type].name;
-    return { level: d.level >= 2 ? 'danger' : 'alert', isLocalDisaster: true, text: `臺北警戒：${name}`, dayOffset: 0, event: ev0 };
+    return { level: d.level >= 2 ? 'danger' : 'alert', isLocalDisaster: true, isAdvisory: false, text: `臺北警戒：${name}`, dayOffset: 0, event: ev0 };
   }
   for (let d = 1; d <= 3; d++) {
     const w = getWeather(dayIdx + d);
     const ev = getRealEventOnDate(w[0]);
     const h = evaluateTaipeiHazardOnDay(w, ev);
-    if (h.localDisaster) {
-      const ld = h.localDisaster;
-      const name = ld.eventName || DISASTERS[ld.type].name;
-      const extra = (ld.type === 'typhoon' || ld.type === 'flood') ? `（${w[5]} mm）` : ld.type === 'frost' ? `（${w[3]}°C）` : `（${w[2]}°C）`;
-      return { level: ld.level >= 2 ? 'danger' : 'alert', isLocalDisaster: true, text: `${d} 天後臺北預警：${name}${extra}`, dayOffset: d, event: ev };
+    // Realistic forecast: never spoil exact future mm / °C or Lv.1-3 severity;
+    // also surface real 2025 CWA-warned storms (丹娜絲／薇帕／楊柳／鳳凰) that turned out to be near-misses in Taipei (虛驚一場).
+    if (h.localDisaster || (ev && (ev.type === 'typhoon' || ev.type === 'flood'))) {
+      const fType = h.localDisaster ? h.localDisaster.type : ev.type;
+      const evName = (ev && ev.name) ? ev.name : DISASTERS[fType].name;
+      let text = '';
+      if (fType === 'typhoon') {
+        text = `氣象預警：${evName}逼近台灣，未來數日北台灣恐有風雨（影響程度待觀察）`;
+      } else if (fType === 'flood') {
+        text = (ev && ev.name)
+          ? `氣象預警：${evName}接近，未來數日臺北恐有大雨或豪雨機率`
+          : `氣象預警：未來數日臺北恐有局部大雨或豪雨機率（雨勢待觀察）`;
+      } else if (fType === 'frost') {
+        text = `氣象預警：未來數日冷氣團／寒流恐南下，臺北有明顯降溫機率`;
+      } else {
+        text = `氣象預警：未來數日高壓偏強，臺北恐持續高溫少雨`;
+      }
+      return { level: 'alert', isLocalDisaster: false, isAdvisory: true, text, dayOffset: d, event: ev || null };
     }
   }
   if (h0.externalEvent) {
-    return { level: 'info', isLocalDisaster: false, text: `全台產地快訊：${h0.externalEvent.name}（臺北無災）`, dayOffset: 0, event: h0.externalEvent };
+    return { level: 'info', isLocalDisaster: false, isAdvisory: false, text: `虛驚一場：${h0.externalEvent.name}未釀臺北災損（留意全台菜價）`, dayOffset: 0, event: h0.externalEvent };
   }
   return null;
 }
@@ -3037,7 +3073,7 @@ function renderInspector() {
                     <button class="qbtn" data-q="crop" data-qarg="${cr.code}" title="查看作物資訊">?</button>
                   </span>
                 </div>
-                <div class="seed-sub">${cr.days} 天・${cr.family}${sameWarnHtml}</div>
+                <div class="seed-sub">${cr.days} 天（熟後耐放 ${cr.grace} 天）・${cr.family}${sameWarnHtml}</div>
                 <div class="seed-sub">今日價 ${pInfo.price} 元／kg・庫存 ${cnt} 畦份</div>
                 <div class="seed-sub" style="${futureLineCls}">未來 ${cr.days} 天適溫率 ${sea.pct}%（均 ${sea.avgTemp}°C）${todayNote}</div>
                 <div class="seed-sub">通常適種：${cr.seasonLabel}</div>
@@ -3068,9 +3104,17 @@ function renderInspector() {
     `;
   } else {
     const canHarvest = ready || early;
-    const hasLocalHazard = !!(bed.disaster || (upcomingAlert && upcomingAlert.isLocalDisaster));
-    const harvestTitle = ready ? '正式採收' : early ? (hasLocalHazard ? '天災前搶收' : '提早搶收') : '尚未成熟';
+    const timing = getCropStageTiming(bed);
+    const hasLocalHazard = !!(bed.disaster || (upcomingAlert && (upcomingAlert.isLocalDisaster || upcomingAlert.isAdvisory)));
+    const harvestTitle = ready ? '正式採收' : early ? (hasLocalHazard ? '預警前搶收' : '提早搶收') : '尚未成熟';
     const harvestLabel = ready ? '採收' : '搶收';
+    const harvestSub = ready
+      ? (timing.overDays > 0
+          ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}（逾耐放期 ${timing.overDays} 天）`
+          : `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}（可留田 ${timing.graceRemain} 天不減產）`)
+      : early
+        ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}（距成熟約 ${timing.daysToReady} 天）`
+        : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可搶收・熟後耐放 ${c.grace} 天`;
     const mode = bedIrrig;
     const waterCost = mode.cost * activeMult;
     const irrigBtnsHtml = buildIrrigUpgradeBtnsHtml(bed);
@@ -3084,7 +3128,7 @@ function renderInspector() {
     const f43BuyCost = f43Packs * f43Item.price;
     const f43Btns = f43Def === 0
       ? `<div class="card-btn-row">
-           <button class="btn" id="btnFert43" ${bed.fertLevel >= 98 ? 'disabled' : ''}>追肥</button>
+           <button class="btn" id="btnFert43" ${bed.fertLevel >= 98 ? 'disabled' : ''} title="為此格追施台肥 43 號（快捷鍵 W）">追肥<span class="kbd-hint">W</span></button>
            <button class="btn btn-subbuy" data-direct-buy="fert_43" ${state.cash < f43Item.price ? 'disabled' : ''} title="購入 1 包（+${f43Item.packUnits} 畦次）NT$ ${f43Item.price}">補買</button>
          </div>`
       : `<div class="inline-buy-note lack">缺 ${f43Def} 畦次・買 ${f43Packs} 包 NT$ ${f43BuyCost.toLocaleString()}</div>
@@ -3175,7 +3219,7 @@ function renderInspector() {
         <div class="action-card">
           <div class="action-meta"><strong>${mode.name}</strong><br>水分 +${mode.waterGain}%（NT$ ${waterCost}／${activeMult} 畦）</div>
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''} title="為此格澆水（快捷鍵 W）">澆水<span class="kbd-hint">W</span></button>
+            <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''} title="為此格澆水">澆水</button>
             ${irrigBtnsHtml}
           </div>
         </div>
@@ -3192,12 +3236,24 @@ function renderInspector() {
           <div style="display:flex;flex-direction:column;gap:4px;">${netSpec.btnsHtml}</div>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>${harvestTitle}</strong><br>${canHarvest ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}` : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可提早搶收`}</div>
+          <div class="action-meta"><strong>${harvestTitle}</strong><br>${harvestSub}</div>
           <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button>
         </div>
         ${treatCardInner}
       </div>
     `;
+  }
+
+  const stageTiming = c ? getCropStageTiming(bed) : null;
+  let stageStatHtml = '—';
+  if (c && stageTiming) {
+    if (stageTiming.stage < 4) {
+      stageStatHtml = `${STAGE_NAMES[stageTiming.stage]}・${bed.daysGrown}／${c.days} 天<div style="font-size:0.6875rem;color:var(--muted);font-weight:500;margin-top:2px;">約 ${stageTiming.daysToNext} 天入「${stageTiming.nextStageName}」・熟後耐放 ${c.grace} 天</div>`;
+    } else if (stageTiming.overDays === 0) {
+      stageStatHtml = `成菜・${bed.daysGrown}／${c.days} 天<div style="font-size:0.6875rem;color:var(--accent);font-weight:600;margin-top:2px;">可採收・尚可留田 ${stageTiming.graceRemain}／${c.grace} 天不減產</div>`;
+    } else {
+      stageStatHtml = `過熟・${bed.daysGrown}／${c.days} 天<div style="font-size:0.6875rem;color:var(--danger);font-weight:600;margin-top:2px;">逾耐放期 ${stageTiming.overDays} 天（老化減產中）</div>`;
+    }
   }
 
   const body = document.getElementById('inspectorBody');
@@ -3213,7 +3269,7 @@ function renderInspector() {
       </div>
       <div class="stats-box">
         <div class="stat-grid">
-          <div class="stat-item"><div class="stat-k"><span>階段／天數</span><button class="qbtn" data-q="growth">?</button></div><div class="stat-v">${c ? `${STAGE_NAMES[getCropStage(bed)]}・${bed.daysGrown}／${c.days} 天` : '—'}</div></div>
+          <div class="stat-item"><div class="stat-k"><span>階段／天數</span><button class="qbtn" data-q="growth">?</button></div><div class="stat-v">${stageStatHtml}</div></div>
           <div class="stat-item"><div class="stat-k"><span>水分／健康</span><button class="qbtn" data-q="health">?</button></div><div class="stat-v">${bed.water}% ／ ${bed.health}%</div></div>
           <div class="stat-item"><div class="stat-k"><span>土壤肥力</span><button class="qbtn" data-q="fert">?</button></div><div class="stat-v">${bed.fertLevel}%${bed.fertOrgUsed ? '（機肥）' : ''}</div></div>
           <div class="stat-item"><div class="stat-k"><span>今日台北一價</span><button class="qbtn" data-q="price">?</button></div><div class="stat-v">${c ? `${priceInfo.price} 元／kg${priceInfo.offSeason ? '（估）' : ''}` : '—'}</div></div>
@@ -3721,8 +3777,8 @@ function simulateOneDay() {
   if (disasterToday) {
     dayNotes.push({ cls: 'danger', bedIdx: -1, text: `臺北本地氣象災害：${disasterToday.eventName || DISASTERS[disasterToday.type].name}（${tmin}~${tmax}°C、雨 ${rain} mm）。` });
   } else if (externalEvent && dateStr === externalEvent.start) {
-    addLog(`全台產地快訊：${externalEvent.name}主要影響外縣市，臺北站今日雨量 ${rain} mm（本園無災損，留意菜價波動）。`);
-    dayNotes.push({ cls: '', bedIdx: -1, text: `全台產地快訊：${externalEvent.name}主要影響外縣市，臺北站今日降雨 ${rain} mm，本園無災損，但可留意批發菜價走揚。` });
+    addLog(`虛驚一場！${externalEvent.name}最終主要影響外縣市，臺北站今日僅降雨 ${rain} mm（本園平安無災損，但請留意全台菜價波動）。`);
+    dayNotes.push({ cls: 'ok', bedIdx: -1, text: `虛驚一場！${externalEvent.name}最終主要影響外縣市，臺北站今日降雨 ${rain} mm，本園平安無災損（但可留意批發菜價走揚）。` });
   }
 
   let autoIrrigSlots = 0;
@@ -4012,11 +4068,17 @@ function simulateOneDay() {
   }
 
   const upcoming = getUpcomingAlert(state.dayIdx);
-  if (upcoming && upcoming.isLocalDisaster && upcoming.dayOffset === 2 && state.beds.some(b => b.crop && b.daysGrown / CROPS[b.crop].days >= CROPS[b.crop].earlyRatio)) {
-    stopReasons.push(`預警：${upcoming.text}（可評估搶收）`);
+  if (upcoming && upcoming.isAdvisory && upcoming.dayOffset === 2 && state.beds.some(b => b.crop && b.daysGrown / CROPS[b.crop].days >= CROPS[b.crop].earlyRatio)) {
+    stopReasons.push(`${upcoming.text}（可評估是否搶收）`);
   }
 
-  return { stopped: stopReasons.length > 0, reason: [...new Set(stopReasons)].slice(0, 2).join('、'), notes: dayNotes, dateStr: displayDate };
+  return {
+    stopped: stopReasons.length > 0,
+    reason: [...new Set(stopReasons)].slice(0, 2).join('、'),
+    notes: dayNotes,
+    dateStr: displayDate,
+    publishedIssue: publishedToday || null
+  };
 }
 
 function openMorningReportModal(ran, allNotes, stopNote) {
@@ -4045,10 +4107,10 @@ function openMorningReportModal(ran, allNotes, stopNote) {
     <div style="font-weight:700;font-size:0.8125rem;">本次過夜（推進 ${ran} 天）田間變化摘要</div>
     <div class="report-list">${itemsHtml}</div>
     <div style="display:flex;justify-content:flex-end;">
-      <button class="btn btn-primary" id="btnCloseMorning">知道了，開始今天農務</button>
+      <button class="btn btn-primary" id="btnCloseMorning" title="關閉晨報（快捷鍵 Space）">知道了，開始今天農務<span class="kbd-hint">Space</span></button>
     </div>
   `;
-  openModal(`田間晨報・${dispDate}`, html);
+  openModal(`田間晨報・${dispDate}`, html, { replace: true });
   const okBtn = document.getElementById('btnCloseMorning');
   if (okBtn) okBtn.addEventListener('click', closeModal);
   document.querySelectorAll('[data-jump-bed]').forEach(btn => {
@@ -4065,24 +4127,36 @@ function advanceDays(n) {
   let ran = 0;
   let stopNote = '';
   let allNotes = [];
+  let newIssues = [];
   for (let i = 0; i < n; i++) {
     const res = simulateOneDay();
     ran++;
     if (res.notes && res.notes.length) {
       res.notes.forEach(item => allNotes.push({ ...item, date: res.dateStr }));
     }
+    if (res.publishedIssue) {
+      newIssues.push(res.publishedIssue);
+    }
     if (res.stopped) { stopNote = res.reason; break; }
   }
   renderAll();
-  openMorningReportModal(ran, allNotes, stopNote);
+  if (newIssues.length > 0) {
+    openNewsModal('current', false, {
+      autoPopup: true,
+      newCount: newIssues.length,
+      onContinue: () => openMorningReportModal(ran, allNotes, stopNote)
+    });
+  } else {
+    openMorningReportModal(ran, allNotes, stopNote);
+  }
 }
 
 /* Modals, Onboarding Tutorial, Newspaper, Shortcut Reference & Contextual (?) Help */
 const SHORTCUT_LIST = [
   { keys: '1 ~ 9 / 0', desc: '切換第 1 ~ 10 畦' },
-  { keys: 'Space', desc: '過一天' },
+  { keys: 'Space', desc: '過一天／關閉晨報與快訊' },
   { keys: 'F', desc: '依設定天數快轉' },
-  { keys: 'W', desc: '目前地塊澆水' },
+  { keys: 'W', desc: '目前地塊追肥（台肥 43 號）' },
   { keys: 'Shift + W', desc: '全園一併澆水' },
   { keys: 'Shift + B', desc: '全園追肥（購施肥機後）' },
   { keys: 'H', desc: '採收或搶收目前地塊' },
@@ -4520,7 +4594,8 @@ function openTopicHelp(topic, arg) {
     return openModal('2025 臺北站氣象與真實天災時間線', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         ${ev ? `<div style="padding:8px 10px;background:var(--warn-soft);border:1px solid #f5d08a;border-radius:8px;"><strong>目前焦點事件：${ev.name}（${ev.start} ~ ${ev.end}）</strong><br>${ev.summary}</div>` : ''}
-        <div><strong>臺北本地災害 vs 全台產地快訊</strong>：本園位於臺北氣象站（466920）區位，只有當日臺北實測達到豪雨（≥ 40 mm）、寒流（≤ 11°C）或酷熱無雨（≥ 36°C）時，才會對本園造成本地災損；若是中南部／花東的颱風豪雨且臺北無明顯風雨，只會以藍色「全台產地快訊」提醒你留意批發菜價波動，不會誤扣台北作物健康或防蟲網耐久。</div>
+        <div><strong>真實預報不確定性與「虛驚一場」</strong>：未來 1~3 天預警只會呈現氣象局式趨勢提醒（不會劇透精準雨量或氣溫），且收錄 2025 年實際發布警報但最終未在臺北成災的颱風（如丹娜絲、薇帕、楊柳、鳳凰），可能出現「虛驚一場」的真實農事抉擇。</div>
+        <div><strong>臺北本地災害判定</strong>：只有當日臺北站實測達到豪雨（≥ 40 mm）、寒流（≤ 11°C）或酷熱無雨（≥ 36°C）時，才會對本園造成災損；若最終僅影響外縣市，本園平安無災，但可留意全台批發菜價走揚。</div>
         <div><strong>年度循環</strong>：完成全年 365 天後會自動進入下一年（第 2 年、第 3 年…）並保留所有農地、資金與存貨。以下為收錄的 ${EVENTS_2025.events.length} 起 2025 真實重大氣象事件：</div>
         <div style="display:flex;flex-direction:column;gap:6px;">${evList}</div>
       </div>
@@ -4531,7 +4606,7 @@ function openTopicHelp(topic, arg) {
       <div>畫面各處都有 <strong>?</strong> 小問號按鈕，點一下就能查看該項目的詳細說明與透明算法；頂部「設定」可調整全局字體大小、自訂快轉天數、手機版排版與娛樂用「今天我生日！」。</div>
       <div><strong>農會金融與天災現金救助（<kbd>B</kbd>）</strong>：對標台灣農會信用部真實利率（活存 0.80%、30 天定存 1.45%、青農專案貸款 1.415%、紓困貸款 1.915%）；遇臺北 Lv.2 以上天災且損害率 ≥ 20% 時，可依《農業天然災害救助辦法》（非國賠）於 10 天內申報現金救助，審核 5 天後入帳。</div>
       <div><strong>分格灌溉與智慧自動化</strong>：噴灌／滴灌改為逐格鋪設與計價，另可購置雨感自動灌溉控制器、電動背負式施肥機（一鍵全園追肥 <kbd>Shift + B</kbd>）與水肥一體自動控制器。</div>
-      <div><strong>《台灣農情報》與年度循環</strong>：點「農情報紙」（<kbd>N</kbd>）閱讀已出刊的真實菜價與氣象大事；每 365 天循環一次 2025 實測週期，自動邁入下一年繼續經營。</div>
+      <div><strong>《台灣農情報》與年度循環</strong>：有新快訊出刊時會自動彈出報紙，隨時亦可點「農情報紙」（<kbd>N</kbd>）回顧；每 365 天循環一次 2025 實測週期，自動邁入下一年繼續經營。</div>
       <div><strong>多日對症防治與銀黑布</strong>：資材依對症效果分「特效／中效／微效」且持續 3~5 天（含餘期防護），不會全數一次清零；播種時可加鋪銀黑塑膠布驅蚜／葉蚤並保濕。</div>
       <div><strong>防蟲網真實折舊與健康恢復</strong>：防蟲網採收老化 -3%、天災風雨折損 -10%~-45%；無病蟲害、無天災、適溫且水肥 ≥ 50% 時健康每日自然恢復 +2%~+4%。</div>
       <div><strong>實拍圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），蟲類預設完全模糊、點一下才顯示；非實際菜種之幼苗與災損代表圖皆標註「（示意圖，非實際菜種）」。</div>
@@ -4546,7 +4621,7 @@ function openTopicHelp(topic, arg) {
   if (replayBtn) replayBtn.addEventListener('click', () => openTutorialModal(0, false));
 }
 
-function openNewsModal(tab = 'current', isTabSwitch = false) {
+function openNewsModal(tab = 'current', isTabSwitch = false, opts = {}) {
   const yr = state.year || 1;
   const published = getPublishedNewsForCurrentYear();
   const prevReadIdx = state.lastReadNewsIdx ?? -1;
@@ -4580,7 +4655,15 @@ function openNewsModal(tab = 'current', isTabSwitch = false) {
     `;
   }).join('') : '<div style="font-size:0.8125rem;color:var(--muted);">今年尚未出刊任何農情報紙。</div>';
 
+  const autoBannerHtml = opts.autoPopup
+    ? `<div style="padding:7px 10px;background:var(--accent-soft);border:1px solid #b7e4c7;border-radius:8px;font-size:0.8125rem;color:var(--accent);font-weight:700;">📰 新一期《台灣農情報》出刊快訊（共 ${opts.newCount || 1} 則新快訊）！</div>`
+    : '';
+  const continueFooterHtml = (opts.autoPopup && typeof opts.onContinue === 'function')
+    ? `<div style="display:flex;justify-content:flex-end;margin-top:4px;"><button class="btn btn-primary" id="btnNewsContinueMorning" title="查看今日田間晨報（快捷鍵 Space）">看完快訊，查看田間晨報<span class="kbd-hint">Space</span></button></div>`
+    : '';
+
   const html = `
+    ${autoBannerHtml}
     <div class="news-masthead">
       <div>
         <div class="news-masthead-title">台灣農情報</div>
@@ -4599,14 +4682,19 @@ function openNewsModal(tab = 'current', isTabSwitch = false) {
     ` : ''}
     ${activeTab === 'current' && nextIssue ? `<div style="font-size:0.75rem;color:var(--muted);">下一期預計將於 <strong>${nextIssue.date.slice(5)}</strong> 隨農事行情出刊；平時可透過本報掌握「菜土菜金」的高低檔週期。</div>` : ''}
     <div class="news-list">${cardsHtml}</div>
+    ${continueFooterHtml}
   `;
-  openModal('《台灣農情報》菜價與農事大事紀', html, {
+  openModal(opts.autoPopup ? '📰 《台灣農情報》新快訊出刊！' : '《台灣農情報》菜價與農事大事紀', html, {
     replace: isTabSwitch,
     restoreFn: () => openNewsModal(activeTab, false)
   });
   document.querySelectorAll('[data-nt]').forEach(b => {
-    b.addEventListener('click', () => openNewsModal(b.dataset.nt, true));
+    b.addEventListener('click', () => openNewsModal(b.dataset.nt, true, opts));
   });
+  const contBtn = document.getElementById('btnNewsContinueMorning');
+  if (contBtn && typeof opts.onContinue === 'function') {
+    contBtn.addEventListener('click', () => opts.onContinue());
+  }
 }
 
 function openBankModal(tab = 'credit', isTabSwitch = false) {
@@ -5075,7 +5163,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.1.0',
+    version: '0.1.1',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -5286,6 +5374,20 @@ document.addEventListener('keydown', e => {
     }
     return;
   }
+  if ((e.code === 'Space' || e.key === ' ') && modalOpen && !isEditable) {
+    const closeMorningBtn = document.getElementById('btnCloseMorning');
+    const newsContBtn = document.getElementById('btnNewsContinueMorning');
+    if (closeMorningBtn) {
+      e.preventDefault();
+      closeMorningBtn.click();
+      return;
+    }
+    if (newsContBtn) {
+      e.preventDefault();
+      newsContBtn.click();
+      return;
+    }
+  }
   if (e.key === 'Backspace' && modalOpen && !isEditable && modalHistory.length > 0) {
     e.preventDefault();
     goBackModal();
@@ -5320,8 +5422,8 @@ document.addEventListener('keydown', e => {
       waterAllBeds();
     } else {
       const bed = state.beds[state.selectedBed];
-      if (!bed || !bed.unlocked || !bed.crop) toast('目前選取地塊沒有作物可澆水');
-      else waterBed(state.selectedBed);
+      if (!bed || !bed.unlocked || !bed.crop) toast('目前選取地塊沒有作物可追肥');
+      else fertilizeBed(state.selectedBed, 'fert_43');
     }
     return;
   }
