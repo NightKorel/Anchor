@@ -1,0 +1,10 @@
+遊戲資料（2026-12-09 從 index.html 搬出來，內容一個字都沒改）
+
+weather_prices.js  2025 年臺北站逐日氣象＋台北一果菜批發市場逐日菜價（GAME_DATA）
+events_2025.js     2025 年重大氣象與天災時間線（EVENTS_2025）
+pests.js           病蟲害資料與出處（PEST_PROFILES）
+photos.js          實拍照片清單（PHOTOS）與每張照片的出處、作者、授權（PHOTO_META）
+trivia.js          過夜時出現的農業小知識（AGRI_TRIVIA）
+
+index.html 會依序讀進這些檔案。新增或修改資料直接改這裡。
+改完記得把 index.html 裡 data/*.js?v= 後面的版本號跟著遊戲版本一起改，不然瀏覽器會拿到舊資料。
