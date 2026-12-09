@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.0.11</title>
+<title>台灣農作科普小農園 v0.1.0</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -848,11 +848,70 @@
     cursor: pointer;
   }
 
+  /* v0.1.0: Credit Union, Relief, Automation, Mulch & Multi-Day IPM */
+  .bank-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bank-card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel-soft);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bank-card-title { font-size: 0.84375rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .bank-card-val { font-size: 1rem; font-weight: 800; color: var(--accent); }
+  .bank-card-val.debt { color: var(--danger); }
+  .bank-card-sub { font-size: 0.71875rem; color: var(--muted); line-height: 1.4; }
+  .bank-act-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .bank-input {
+    width: 6.5em;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .mulch-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-soft);
+    margin-bottom: 6px;
+    font-size: 0.75rem;
+  }
+  .mulch-bar.active { border-color: #93c5fd; background: var(--info-soft); }
+  .treat-list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .treat-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    font-size: 0.6875rem;
+  }
+  .treat-active-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  .irrig-mini-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+
   .mobile-tabs { display: none; }
   .mobile-bed-strip { display: none; }
 
   @media (max-width: 960px) {
     .kbd-hint { display: none; }
+    .bank-grid { grid-template-columns: 1fr; }
     body { font-size: 0.84375rem; }
     .app { height: 100dvh; max-height: 100dvh; overflow: hidden; padding: 6px; gap: 6px; }
     .topbar { padding: 6px 8px; gap: 6px; align-items: flex-start; }
@@ -1041,11 +1100,12 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <span class="ver">v0.0.11</span>
+      <span class="ver">v0.1.0</span>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns">
       <button class="btn btn-sm" id="btnShop" title="開啟農會倉庫（快捷鍵 S）">農會倉庫<span class="kbd-hint">S</span></button>
+      <button class="btn btn-sm" id="btnBank" title="農會信用部存貸、天災現金救助與自動化設定（快捷鍵 B）">農會金融<span class="news-dot" id="reliefDot" style="display:none;">助</span><span class="kbd-hint">B</span></button>
       <button class="btn btn-sm" id="btnReport" title="開啟經營報表（快捷鍵 R）">經營報表<span class="kbd-hint">R</span></button>
       <button class="btn btn-sm" id="btnNews" title="閱讀《台灣農情報》（快捷鍵 N）">農情報紙<span class="news-dot" id="newsUnreadDot" style="display:none;">新</span><span class="kbd-hint">N</span></button>
       <button class="btn btn-sm" id="btnGuide" title="開啟圖鑑授權（快捷鍵 G）">圖鑑授權<span class="kbd-hint">G</span></button>
@@ -1072,6 +1132,7 @@
         </div>
         <div class="nav-btns">
           <button class="btn btn-sm" id="btnWaterAll" title="全園需要澆水的地塊一併澆水（快捷鍵 Shift+W）">全園澆水<span class="kbd-hint">⇧W</span></button>
+          <button class="btn btn-sm" id="btnFertAll" style="display:none;" title="使用定量施肥器替全園肥力偏低地塊一併追肥（快捷鍵 Shift+B）">全園追肥<span class="kbd-hint">⇧B</span></button>
           <button class="btn btn-sm" id="btnNextIssue">找異常畦</button>
         </div>
       </div>
@@ -1142,8 +1203,8 @@ const PHOTOS = {"soil_empty": "images/soil_empty.jpg", "seedling": "images/seedl
 const PHOTO_META = {"soil_empty":{"source":"Wikimedia Commons","title":"Rich Soil Ploughed Field - geograph.org.uk - 7459628.jpg","artist":"Andy Beecroft","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg/960px-Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":39.5,"is_insect":false,"is_illustrative":true},"seedling":{"source":"Wikimedia Commons","title":"Young seedling of tomato emerging from soil - India.jpg","artist":"Ksheera Piraati","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Young_seedling_of_tomato_emerging_from_soil_-_India.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Young_seedling_of_tomato_emerging_from_soil_-_India.jpg/960px-Young_seedling_of_tomato_emerging_from_soil_-_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":29.8,"is_insect":false,"is_illustrative":true},"seedling_transplant":{"source":"Wikimedia Commons","title":"Person plants a young tomato seedling in soil on a sunny day in a garden setting.jpg","artist":"Shixart1985","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg/960px-Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.7,"is_insect":false,"is_illustrative":true},"crop_LB2":{"source":"Wikimedia Commons","title":"Bok Choy.JPG","artist":"JS and new VpuipV","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bok_Choy.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bok_Choy.JPG/960px-Bok_Choy.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":30.2,"is_insect":false,"is_illustrative":false},"crop_LF2":{"source":"Wikimedia Commons","title":"Arya-kangkung-ipomoea aquatica-Pilangsari 2019 01.jpg","artist":"Aris riyanto","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg/960px-Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":20.7,"is_insect":false,"is_illustrative":false},"crop_LH1":{"source":"Wikimedia Commons","title":"Espinac 5nov.JPG","artist":"Victor M. Vicente Selvas","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Espinac_5nov.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Espinac_5nov.JPG/960px-Espinac_5nov.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":48.6,"is_insect":false,"is_illustrative":false},"crop_SA3":{"source":"Wikimedia Commons","title":"Daikon.Japan.jpg","artist":"Chris 73","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Daikon.Japan.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/c/cb/Daikon.Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":14.8,"is_insect":false,"is_illustrative":false},"crop_FF1":{"source":"Wikimedia Commons","title":"Silk melon - first frost - P1100574.JPG","artist":"User:Vmenkov","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Silk_melon_-_first_frost_-_P1100574.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Silk_melon_-_first_frost_-_P1100574.JPG/960px-Silk_melon_-_first_frost_-_P1100574.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":37.7,"is_insect":false,"is_illustrative":false},"crop_74":{"source":"Wikimedia Commons","title":"'Kon Bilahi' or Cherry tomato or baby tomato harvest.jpg","artist":"AditiB08","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg/960px-%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":41.6,"is_insect":false,"is_illustrative":false},"disaster_typhoon":{"source":"Wikimedia Commons","title":"Storm damaged Oats - geograph.org.uk - 903291.jpg","artist":"Sarah Smith","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Storm_damaged_Oats_-_geograph.org.uk_-_903291.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/6/60/Storm_damaged_Oats_-_geograph.org.uk_-_903291.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":47.4,"is_insect":false,"is_illustrative":true},"disaster_flood":{"source":"Wikimedia Commons","title":"Flooded field of young crops - geograph.org.uk - 7669871.jpg","artist":"DS Pugh","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg/960px-Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":29.3,"is_insect":false,"is_illustrative":true},"disaster_drought":{"source":"Wikimedia Commons","title":"Drought.jpg","artist":"Tomas Castelazo","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Drought.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Drought.jpg/960px-Drought.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":61.8,"is_insect":false,"is_illustrative":true},"disaster_frost":{"source":"Wikimedia Commons","title":"Eis-Blatt (31210211890).jpg","artist":"-col-","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Eis-Blatt_(31210211890).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Eis-Blatt_%2831210211890%29.jpg/960px-Eis-Blatt_%2831210211890%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":54.2,"is_insect":false,"is_illustrative":true},"pest_aphid_1":{"source":"iNaturalist","title":"Myzus persicae observation #410628603","artist":"Pablo Adolfo González Enríquez","license":"CC BY","url":"https://www.inaturalist.org/observations/410628603","img_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/755246302/medium.jpg","size_kb":8.5,"is_insect":true,"is_illustrative":false},"pest_aphid_2":{"source":"Wikimedia Commons","title":"Black garden ant (Lasius niger) and green peach aphids (Myzus persicae) on a branch, Jardim da Fundação Calouste Gulbenkian, Lisbon, Portugal julesvernex2-2.jpg","artist":"Jules Verne Times Two","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Black_garden_ant_(Lasius_niger)_and_green_peach_aphids_(Myzus_persicae)_on_a_branch,_Jardim_da_Funda%C3%A7%C3%A3o_Calouste_Gulbenkian,_Lisbon,_Portugal_julesvernex2-2.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Black_garden_ant_%28Lasius_niger%29_and_green_peach_aphids_%28Myzus_persicae%29_on_a_branch%2C_Jardim_da_Funda%C3%A7%C3%A3o_Calouste_Gulbenkian%2C_Lisbon%2C_Portugal_julesvernex2-2.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":12.6,"is_insect":true,"is_illustrative":false},"dmg_aphid_1":{"source":"Wikimedia Commons","title":"American elm leaves with woolly elm aphid infestation .jpg","artist":"Account for test","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg/960px-American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":27.7,"is_insect":false,"is_illustrative":true},"dmg_aphid_2":{"source":"Wikimedia Commons","title":"Cryptomyzus ribis aphid damage on red currant leaves, by baby-bear.org.jpg","artist":"Natalka Ukraine","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves,_by_baby-bear.org.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves%2C_by_baby-bear.org.jpg/960px-Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves%2C_by_baby-bear.org.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":19.6,"is_insect":false,"is_illustrative":true},"pest_caterpillar_1":{"source":"Wikimedia Commons","title":"Oruga verde - Pieridae (7527065718).jpg","artist":"jacilluch","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Oruga_verde_-_Pieridae_(7527065718).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Oruga_verde_-_Pieridae_%287527065718%29.jpg/960px-Oruga_verde_-_Pieridae_%287527065718%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":22.9,"is_insect":true,"is_illustrative":false},"pest_caterpillar_2":{"source":"Wikimedia Commons","title":"Großer Kohlweißling Pieris brassicae.jpg","artist":"Holger Krisp","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg/960px-Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":17.5,"is_insect":true,"is_illustrative":false},"dmg_caterpillar_1":{"source":"Wikimedia Commons","title":"Ipomoea batatas, Lochfrass, Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Ipomoea_batatas,_Lochfrass,_Josef_Schlaghecken.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Ipomoea_batatas%2C_Lochfrass%2C_Josef_Schlaghecken.jpg/960px-Ipomoea_batatas%2C_Lochfrass%2C_Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.7,"is_insect":false,"is_illustrative":true},"dmg_caterpillar_2":{"source":"Wikimedia Commons","title":"Salbei Raupenfraß -2-Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg/960px-Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":33.6,"is_insect":true,"is_illustrative":true},"pest_mildew_1":{"source":"Wikimedia Commons","title":"5573619-PPT-powdery mildew (Leveillula taurica).jpg","artist":"Dr. Parthasarathy Seethapathy, Amrita School of Agricultural","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:5573619-PPT-powdery_mildew_(Leveillula_taurica).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg/960px-5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":27.3,"is_insect":false,"is_illustrative":false},"pest_mildew_2":{"source":"Wikimedia Commons","title":"Kürbis-Cucurbita-Echter Mehltau-Golovinomyces-4-JS.jpg","artist":"Schlaghecken Josef","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg/960px-K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":32.3,"is_insect":false,"is_illustrative":false},"dmg_mildew_1":{"source":"Wikimedia Commons","title":"Begonia Powdery mildew (16113650652).jpg","artist":"Scot Nelson from USA","license":"CC0","url":"https://commons.wikimedia.org/wiki/File:Begonia_Powdery_mildew_(16113650652).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Begonia_Powdery_mildew_%2816113650652%29.jpg/960px-Begonia_Powdery_mildew_%2816113650652%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":37.0,"is_insect":false,"is_illustrative":true},"dmg_mildew_2":{"source":"Wikimedia Commons","title":"Chinakohl 1-Echter Mehltau-DLR-jk.jpg","artist":"Jochen Kreiselmaier, Pflanzenschutzberater am Dienstleistung","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Chinakohl_1-Echter_Mehltau-DLR-jk.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Chinakohl_1-Echter_Mehltau-DLR-jk.jpg/960px-Chinakohl_1-Echter_Mehltau-DLR-jk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.9,"is_insect":false,"is_illustrative":true},"pest_bulbul_1":{"source":"Wikimedia Commons","title":"2014-03-26 Pycnonotus sinensis formosae (Light-vented Bulbul).jpg","artist":"Cataloging Nature","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:2014-03-26_Pycnonotus_sinensis_formosae_(Light-vented_Bulbul).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/2014-03-26_Pycnonotus_sinensis_formosae_%28Light-vented_Bulbul%29.jpg/960px-2014-03-26_Pycnonotus_sinensis_formosae_%28Light-vented_Bulbul%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":15.3,"is_insect":false,"is_illustrative":false},"pest_bulbul_2":{"source":"iNaturalist","title":"Pycnonotus sinensis observation #419344087","artist":"蝗莺","license":"CC0","url":"https://www.inaturalist.org/observations/419344087","img_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/772791761/medium.jpg","size_kb":17.9,"is_insect":false,"is_illustrative":false},"dmg_bird_1":{"source":"Wikimedia Commons","title":"Apple cultivation.jpg","artist":"Cwmhiraeth","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Apple_cultivation.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Apple_cultivation.jpg/960px-Apple_cultivation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":43.2,"is_insect":false,"is_illustrative":true},"dmg_bird_2":{"source":"Wikimedia Commons","title":"Damaged apples in bucket. - DPLA - a6859c8bfd8b2fcbf82557b79b264a65.jpg","artist":"Spencer, Donald A","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Damaged_apples_in_bucket._-_DPLA_-_a6859c8bfd8b2fcbf82557b79b264a65.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/d/db/Damaged_apples_in_bucket._-_DPLA_-_a6859c8bfd8b2fcbf82557b79b264a65.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":36.1,"is_insect":false,"is_illustrative":true},"pest_flea_beetle_1":{"title":"File:Phyllotreta striolata 01.JPG","author":"Sanja565658","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_01.JPG","is_insect":true,"is_illustrative":false,"caption":"黃條葉蚤成蟲實拍（1）","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_01.JPG","artist":"Sanja565658","source":"Wikimedia Commons"},"pest_flea_beetle_2":{"title":"File:Phyllotreta striolata P1210435a.jpg","author":"xpda","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_P1210435a.jpg","is_insect":true,"is_illustrative":false,"caption":"黃條葉蚤成蟲近拍（2）","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_P1210435a.jpg","artist":"xpda","source":"Wikimedia Commons"},"dmg_flea_beetle_1":{"title":"File:Rucola Erdflohschaden.jpg","author":"Schlaghecken Josef","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Rucola_Erdflohschaden.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：十字花科葉片細小圓形針孔食痕","url":"https://commons.wikimedia.org/wiki/File:Rucola_Erdflohschaden.jpg","artist":"Schlaghecken Josef","source":"Wikimedia Commons"},"dmg_flea_beetle_2":{"title":"File:Phyllotreta.vittula.jpg","author":"James K. Lindsey","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta.vittula.jpg","is_insect":true,"is_illustrative":true,"caption":"受害範例：葉蚤群聚啃食葉面針孔","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta.vittula.jpg","artist":"James K. Lindsey","source":"Wikimedia Commons"},"pest_soft_rot_1":{"title":"File:Napa Cabbage (Won Bok, Chinese Cabbage, Celery Cabbage) Bacterial soft rot (34795134544).jpg","author":"Scot Nelson from USA","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(34795134544).jpg","is_insect":false,"is_illustrative":true,"caption":"細菌性軟腐病實拍：白菜莖基軟化腐爛","url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(34795134544).jpg","artist":"Scot Nelson from USA","source":"Wikimedia Commons"},"pest_soft_rot_2":{"title":"File:Brokkoli Falscher Mehltau am Blatt-Foto Agroscope.jpg","author":"Agroscope Müller-Thurgau-Strasse 29 8820 Wädenswil Schweiz","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Brokkoli_Falscher_Mehltau_am_Blatt-Foto_Agroscope.jpg","is_insect":false,"is_illustrative":true,"caption":"露菌病斑近拍：葉背灰白菌絲與黃褐斑","url":"https://commons.wikimedia.org/wiki/File:Brokkoli_Falscher_Mehltau_am_Blatt-Foto_Agroscope.jpg","artist":"Agroscope Müller-Thurgau-Strasse 29 8820 Wädenswil Schweiz","source":"Wikimedia Commons"},"dmg_soft_rot_1":{"title":"File:Napa Cabbage (Won Bok, Chinese Cabbage, Celery Cabbage) Bacterial soft rot (35468272752).jpg","author":"Scot Nelson from USA","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(35468272752).jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：軟腐病蔓延造成菜心腐敗","url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(35468272752).jpg","artist":"Scot Nelson from USA","source":"Wikimedia Commons"},"dmg_soft_rot_2":{"title":"File:Chinakohl 3 Falscher Mehltau-Brand.jpg","author":"W. Brand, Pflanzenschutzberater Pfalzmarkt, Mutterstadt.","license":"CC BY 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Chinakohl_3_Falscher_Mehltau-Brand.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：高濕環境下葉片病斑擴散","url":"https://commons.wikimedia.org/wiki/File:Chinakohl_3_Falscher_Mehltau-Brand.jpg","artist":"W. Brand, Pflanzenschutzberater Pfalzmarkt, Mutterstadt.","source":"Wikimedia Commons"},"pest_snail_1":{"title":"File:Lissachatina fulica 171262761.jpg","author":"Ken-ichi Ueda","license":"CC BY 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_171262761.jpg","is_insect":false,"is_illustrative":false,"caption":"非洲大蝸牛夜間出沒實拍（1）","url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_171262761.jpg","artist":"Ken-ichi Ueda","source":"Wikimedia Commons"},"pest_snail_2":{"title":"File:Lissachatina fulica 222364342.jpg","author":"Andra Waagmeester","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_222364342.jpg","is_insect":false,"is_illustrative":false,"caption":"非洲大蝸牛潮濕地面實拍（2）","url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_222364342.jpg","artist":"Andra Waagmeester","source":"Wikimedia Commons"},"dmg_snail_1":{"title":"File:Etana Suomessa Snail in Finland 09.jpg","author":"Paasikivi","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Etana_Suomessa_Snail_in_Finland_09.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：蝸牛啃咬嫩葉與葉柄","url":"https://commons.wikimedia.org/wiki/File:Etana_Suomessa_Snail_in_Finland_09.jpg","artist":"Paasikivi","source":"Wikimedia Commons"},"dmg_snail_2":{"title":"File:Young broccoli plants with snail damage.jpg","author":"Downtowngal","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Young_broccoli_plants_with_snail_damage.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：十字花科幼苗葉緣缺刻受損","url":"https://commons.wikimedia.org/wiki/File:Young_broccoli_plants_with_snail_damage.jpg","artist":"Downtowngal","source":"Wikimedia Commons"},"crop_LA1":{"title":"Brassica oleracea capitata (iNaturalist #65270344)","artist":"葉子","source":"iNaturalist","license":"CC0","url":"https://www.inaturalist.org/observations/65270344","is_insect":false,"is_illustrative":false,"caption":"高麗菜（初秋甘藍）田間結球實拍"},"crop_FD1":{"title":"Cucumis sativus (iNaturalist #218311184)","artist":"Patricia Rose","source":"iNaturalist","license":"CC BY","url":"https://www.inaturalist.org/observations/218311184","is_insect":false,"is_illustrative":false,"caption":"小黃瓜（花胡瓜）瓜藤結瓜實拍"},"crop_FN1":{"title":"Phaseolus vulgaris pods (iNaturalist #193657260)","artist":"Emily Abrego","source":"iNaturalist","license":"CC BY","url":"https://www.inaturalist.org/observations/193657260","is_insect":false,"is_illustrative":false,"caption":"四季豆（敏豆）攀藤結莢實拍"},"stage_seed_brassica":{"title":"File:Raphanus sativus-Seeds sorted by quality-1-Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Raphanus_sativus-Seeds_sorted_by_quality-1-Josef_Schlaghecken.jpg","is_insect":false,"is_illustrative":true,"caption":"種子期實拍：蔬菜種子（十字花科實拍）"},"stage_seed_bean":{"title":"File:Bean germination.jpg","artist":"Doronenko","source":"Wikimedia Commons","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bean_germination.jpg","is_insect":false,"is_illustrative":true,"caption":"種子發芽實拍：裸露豆類種子伸出胚根"},"stage_sprout_brassica":{"title":"File:New life (49848912343).jpg","artist":"hedera.baltica from Wrocław, Poland","source":"Wikimedia Commons","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:New_life_(49848912343).jpg","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：十字花科破土展開兩片子葉"},"stage_sprout_cucurbit":{"title":"File:Cucumis sativus Olimp 2022-04-26 7560.jpg","artist":"Salicyna","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cucumis_sativus_Olimp_2022-04-26_7560.jpg","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：葫蘆科破土展開肥厚子葉"},"stage_sprout_bean":{"title":"File:Germinació Phaseolus4.JPG","artist":"Victor M. Vicente Selvas","source":"Wikimedia Commons","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Germinaci%C3%B3_Phaseolus4.JPG","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：豆科幼芽頂開土表伸展"},"stage_seedling_brassica":{"title":"File:Radish seedling with three (3) cotyledons (51152172046).jpg","artist":"hedera.baltica from Wrocław, Poland","source":"Wikimedia Commons","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Radish_seedling_with_three_(3)_cotyledons_(51152172046).jpg","is_insect":false,"is_illustrative":true,"caption":"苗期實拍：十字花科長出本葉進入幼苗期"},"stage_young_brassica":{"title":"File:Raphanus raphanistrum 15-p.bot-raph.raphan-49.jpg","artist":"Ayotte, Gilles, 1948-","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Raphanus_raphanistrum_15-p.bot-raph.raphan-49.jpg","is_insect":false,"is_illustrative":true,"caption":"嫩菜期實拍：十字花科葉菜抽葉成長中"}};
 /* __EMBEDDED_DATA_END__ */
 
-const SAVE_KEY = 'tw_farm_edu_v011_save';
-const PREV_SAVE_KEYS = ['tw_farm_edu_v010_save', 'tw_farm_edu_v009_save', 'tw_farm_edu_v008_save', 'tw_farm_edu_v007_save', 'tw_farm_edu_v006_save'];
+const SAVE_KEY = 'tw_farm_edu_v0100_save';
+const PREV_SAVE_KEYS = ['tw_farm_edu_v011_save', 'tw_farm_edu_v010_save', 'tw_farm_edu_v009_save', 'tw_farm_edu_v008_save', 'tw_farm_edu_v007_save', 'tw_farm_edu_v006_save'];
 const SETTINGS_KEY = 'tw_farm_edu_ui_settings_v1';
 
 const DEFAULT_SETTINGS = {
@@ -1286,19 +1347,29 @@ const SHOP_ITEMS = {
     desc: '有機質肥，溫和提升肥力（+8%）並降低該畦連作土傳風險。'
   },
   oil_neem: {
-    id: 'oil_neem', cat: 'consumable', name: '苦楝油（有機資材）',
-    packLabel: '500 ml／瓶', price: 700, packUnits: 10, unitLabel: '畦次（每次 50 ml）',
-    desc: '稀釋噴灑可有效防治蚜蟲與紋白蝶幼蟲；重度 Lv.3 需消耗 2 畦次。'
+    id: 'oil_neem', cat: 'consumable', name: '苦楝油（95% 農用冷壓）',
+    packLabel: '500 ml／瓶', price: 320, packUnits: 10, unitLabel: '畦次（每次 50 ml）',
+    desc: '農資行實價：稀釋 500~800 倍噴灑，持續 4 天抑蟲忌避；對蚜蟲特效、對菜青蟲幼蟲中效（須連續壓制）、對葉蚤微效。'
+  },
+  bt_bio: {
+    id: 'bt_bio', cat: 'consumable', name: '蘇力菌（Bt 生物製劑）',
+    packLabel: '500 g／包', price: 420, packUnits: 10, unitLabel: '畦次（每次 50 g）',
+    desc: '桃園農會 114 年實價：專治鱗翅目菜青蟲特效（胃毒 2 天停食、持續 3 天，怕紫外線須連續防範新孵化幼蟲）；對蚜蟲與病害無效。'
   },
   oil_sun: {
     id: 'oil_sun', cat: 'consumable', name: '葵克立 95% 葵花油乳劑',
     packLabel: '500 ml／瓶', price: 300, packUnits: 10, unitLabel: '畦次（每次 50 ml）',
-    desc: '物理阻隔孢子與小型害蟲，防治白粉病與蚜蟲；重度 Lv.3 需消耗 2 畦次。'
+    desc: '物理包覆窒息，持續 3 天：對白粉病特效、對蚜蟲中效；重度 Lv.3 每畦需消耗 2 畦次。'
   },
   meal_camellia: {
     id: 'meal_camellia', cat: 'consumable', name: '苦茶粕（有機驅蟲資材）',
     packLabel: '10 kg／袋', price: 350, packUnits: 5, unitLabel: '畦次（每次 2 kg）',
-    desc: '含天然茶皂素，撒施於畦面可防治黃條葉蚤與非洲大蝸牛／扁蝸牛（注意具魚毒性，勿排入魚池水溝）；重度 Lv.3 需消耗 2 畦次。'
+    desc: '含天然茶皂素，持續 4~5 天：對非洲大蝸牛特效、對黃條葉蚤土棲幼蟲中效（具魚毒性，勿排入魚池水溝）。'
+  },
+  mulch_silver: {
+    id: 'mulch_silver', cat: 'consumable', name: '農用銀黑塑膠布（銀黑布）',
+    packLabel: '4 尺 × 400 米／捲（鋪 12 畦）', price: 1200, packUnits: 12, unitLabel: '畦份',
+    desc: '進階覆蓋栽培：播種／定植時鋪設（採收後撕除）；銀面反光驅避蚜蟲與黃條葉蚤（風險 -55%），黑面抑草保濕（蒸散 -25%、肥損 -15%）。'
   },
   net_32: {
     id: 'net_32', cat: 'durable', name: '32 目防蟲防鳥網',
@@ -1306,14 +1377,29 @@ const SHOP_ITEMS = {
     desc: '耐久型資材：大幅降低蟲害與白頭翁鳥害機率，平時採收後可回收續用（每期僅輕微老化 -3%）；主要損耗來自臺北強風豪雨天災（-10% ~ -45%）。'
   },
   irrig_sprinkler: {
-    id: 'irrig_sprinkler', cat: 'durable', name: '田間噴灌管線組（全園升級）',
-    packLabel: '1 套（適用全園）', price: 1200, packUnits: 1, unitLabel: '套',
-    desc: '耐久型灌溉升級：單畦澆水成本自 NT$ 15 降至 NT$ 6，省力快速；惟高濕期葉面仍會沾水。'
+    id: 'irrig_sprinkler', cat: 'durable', name: '田間噴灌管線（分畦鋪設）',
+    packLabel: '1 畦份管線', price: 300, packUnits: 1, unitLabel: '畦管線',
+    desc: '分格耐久設備（每格獨立鋪設）：裝設後該格澆水費自 NT$ 15 降至 NT$ 6／畦次，並可與自動灌溉控制器連動；高濕期葉面仍會沾水。'
   },
   irrig_drip: {
-    id: 'irrig_drip', cat: 'durable', name: '精準滴灌系統（全園升級）',
-    packLabel: '1 套（適用全園）', price: 2600, packUnits: 1, unitLabel: '套',
-    desc: '耐久型進階灌溉：單畦澆水成本降至 NT$ 4，直接補水至根部不弄濕葉片，顯著降低軟腐病與病害風險。'
+    id: 'irrig_drip', cat: 'durable', name: '精準滴灌管線（分畦鋪設）',
+    packLabel: '1 畦份滴灌帶', price: 600, packUnits: 1, unitLabel: '畦管線',
+    desc: '分格進階灌溉（若該格已有噴灌只需補差額 NT$ 300／畦）：該格澆水費降至 NT$ 4／畦次，直達根部不濕葉片（降病害風險）且支援自動灌溉。'
+  },
+  auto_irrig_ctrl: {
+    id: 'auto_irrig_ctrl', cat: 'durable', name: '雨感自動灌溉定時控制器',
+    packLabel: '1 套（全園總機・含雨感）', price: 2400, packUnits: 1, unitLabel: '套',
+    desc: '解鎖「農會金融 → 自動化」自動灌溉功能：可自訂水分門檻（30%~75%）自動澆水，雨天（≥ 5 mm）自動停灌；僅對已鋪設噴灌／滴灌管線的地塊生效！'
+  },
+  tool_bulk_fert: {
+    id: 'tool_bulk_fert', cat: 'durable', name: '電動背負式施肥機（一鍵全園追肥）',
+    packLabel: '1 台（全園共用）', price: 1800, packUnits: 1, unitLabel: '台',
+    desc: '解鎖菜園總覽「全園追肥」一鍵按鈕（快捷鍵 Shift + B），一鍵替所有肥力偏低的種植地塊施用台肥 43 號。'
+  },
+  auto_fert_ctrl: {
+    id: 'auto_fert_ctrl', cat: 'durable', name: '水肥一體自動注入控制器',
+    packLabel: '1 套（全園自動施肥）', price: 4500, packUnits: 1, unitLabel: '套',
+    desc: '解鎖「農會金融 → 自動化」自動施肥功能：可自訂肥力門檻（30%~75%）與指定肥料（台肥 43 號／有機肥），每日過夜自動追肥。'
   },
   seed_LF2: { id: 'seed_LF2', cat: 'seed', name: '空心菜（小葉）種子包', packLabel: '1 包（播 2 畦）', price: 25, packUnits: 2, unitLabel: '畦份', desc: '農友種苗參考價，生長期 20 天，適溫 22~34°C。' },
   seed_LB2: { id: 'seed_LB2', cat: 'seed', name: '小白菜（蚵仔白）種子包', packLabel: '1 包（播 2 畦）', price: 25, packUnits: 2, unitLabel: '畦份', desc: '農友種苗參考價，生長期 25 天，適溫 16~28°C。' },
@@ -1324,6 +1410,60 @@ const SHOP_ITEMS = {
   seed_LA1: { id: 'seed_LA1', cat: 'seed', name: '初秋高麗菜穴盤苗', packLabel: '120 株／盤（定植 1 畦）', price: 145, packUnits: 1, unitLabel: '畦份（約 1.2 元／株）', desc: '常見平地甘藍穴盤苗行情，生長期 65 天，適溫 15~22°C，單畦產量高。' },
   seed_FD1: { id: 'seed_FD1', cat: 'seed', name: '小黃瓜（花胡瓜）種子包', packLabel: '1 包（播 2 畦）', price: 25, packUnits: 2, unitLabel: '畦份', desc: '農友種苗參考價，生長期 45 天，適溫 20~30°C。' },
   seed_FN1: { id: 'seed_FN1', cat: 'seed', name: '四季豆（敏豆）種子包', packLabel: '1 包（播 2 畦）', price: 25, packUnits: 2, unitLabel: '畦份', desc: '豆科輪作作物，生長期 50 天，適溫 18~28°C，採收後自動消除連作風險。' }
+};
+
+// 多日持續與對症分級防治資材特性（對應台灣農資行與防檢署有機／生物防治指引）
+const TREATMENT_PROFILES = {
+  bt_bio: {
+    itemId: 'bt_bio', shortName: '蘇力菌', duration: 3,
+    efficacy: { caterpillar: 'high' },
+    note: '鱗翅目菜青蟲特效（胃毒停食，持續 3 天）。'
+  },
+  oil_neem: {
+    itemId: 'oil_neem', shortName: '苦楝油', duration: 4,
+    efficacy: { aphid: 'high', caterpillar: 'med', flea_beetle: 'low' },
+    note: '持續 4 天：蚜蟲特效、菜青蟲中效、黃條葉蚤微效。'
+  },
+  oil_sun: {
+    itemId: 'oil_sun', shortName: '葵花油乳劑', duration: 3,
+    efficacy: { mildew: 'high', aphid: 'med' },
+    note: '持續 3 天：白粉病特效、蚜蟲中效。'
+  },
+  meal_camellia: {
+    itemId: 'meal_camellia', shortName: '苦茶粕', duration: 5,
+    efficacy: { snail: 'high', flea_beetle: 'med' },
+    note: '持續 5 天：蝸牛特效、黃條葉蚤中效（具魚毒性）。'
+  }
+};
+const EFFICACY_META = {
+  high: { label: '特效', tagCls: 'tag-ok', desc: '立刻降 1 級並於 1 日內壓制清零，防護期持續防復發' },
+  med: { label: '中效', tagCls: 'tag-warn', desc: '不會一次清除；立即止惡化、減損 65%，每 2 天降 1 級' },
+  low: { label: '微效', tagCls: 'tag-muted', desc: '僅略減損 40% 並緩慢壓制（每 3 天降 1 級），建議搭配特效資材或銀黑布' }
+};
+
+// 台灣農會信用部存貸款牌告利率（參照全國農業金庫與農業部農金署 113~115 年政策性專案農貸規定）
+const BANK_CONFIG = {
+  savingsRate: 0.0080,       // 活期儲蓄存款年利率 0.80%
+  fixedTermDays: 30,         // 短期定期儲蓄存款 30 天期
+  fixedRate: 0.0145,         // 30 天期定存年利率 1.45%
+  fixedEarlyPenalty: 0.8,    // 提前解約利息打 8 折
+  youthLoanRate: 0.01415,    // 青壯年農民從農貸款（週轉金）年利率 1.415%
+  youthLoanCapByTier: [30000, 60000, 120000],
+  reliefLoanRate: 0.01915,   // 農民紓困／農家綜合週轉貸款年利率 1.915%
+  reliefLoanCap: 50000
+};
+
+// 農業部《農業天然災害救助辦法》114 年（2025）蔬菜類現金救助標準（每畦 = 0.05 分地 = 0.005 公頃）
+const RELIEF_CONFIG = {
+  minDisasterLevel: 2,       // 須達中央／地方公告災害強度（臺北 Lv.2 以上）
+  minDamagePct: 20,          // 個別受災地塊損害率須達 20% 以上（健康度 ≤ 80%）
+  claimWindowDays: 10,       // 災後 10 天內向區公所申報勘查
+  payoutDelayDays: 5,        // 勘查審核後約 5 天撥款入帳
+  tiers: {
+    leaf_short: { name: '蔬菜一（短期葉菜／蘿蔔）', perHa: 29600, perBed: 148, crops: ['LF2', 'LB2', 'LH1', 'SA3'] },
+    veg_mid: { name: '蔬菜三（甘藍／瓜果／豆類）', perHa: 47000, perBed: 235, crops: ['LA1', 'FN1', 'FD1', 'FF1'] },
+    veg_high: { name: '蔬菜四（食用番茄）', perHa: 56000, perBed: 280, crops: ['74'] }
+  }
 };
 
 const ACTIVE_PEST_IDS = ['aphid', 'caterpillar', 'flea_beetle', 'mildew', 'soft_rot', 'snail', 'bulbul'];
@@ -1421,6 +1561,11 @@ function makeEmptyBed(id) {
     growthProgress: 0, // 預留擴充：細緻發芽／生長速度浮點累計欄位
     water: 70, fertLevel: 65, health: 100,
     fertBonus: 0, fertOrgUsed: false, netDurability: 0,
+    irrigLevel: 'manual', // 分格灌溉設施：'manual' | 'sprinkler' | 'drip'
+    mulch: false,         // 是否鋪設銀黑塑膠布（本期有效，採收後撕除）
+    treatments: [],       // 多日持續防治藥效：[{ itemId, daysLeft }]
+    reliefEligible: null, // 可申報天災現金救助資格：{ eventName, disasterTotalDay, deadlineTotalDay, cropCode, bedsCount, amount, damagePct }
+    reliefClaimedThisCrop: false,
     pest: null, disaster: null, lastFamily: null, sameFamilyStreak: 0, fallowActive: false, fallowDays: 0
   };
 }
@@ -1527,6 +1672,30 @@ const NEWS_ISSUES_2025 = [
   }
 ];
 
+function makeInitialBank() {
+  return {
+    savings: 0,
+    savingsAccrued: 0,
+    fixedDeposits: [],
+    youthLoan: 0,
+    reliefLoan: 0,
+    loanInterestAccrued: 0,
+    totalInterestEarned: 0,
+    totalInterestPaid: 0,
+    lastSettleDay: 0
+  };
+}
+
+function makeInitialAutomation() {
+  return {
+    autoIrrigEnabled: false,
+    autoIrrigThreshold: 45,
+    autoFertEnabled: false,
+    autoFertThreshold: 45,
+    autoFertItem: 'fert_43'
+  };
+}
+
 function createInitialState() {
   return {
     dayIdx: 0, year: 1, totalDays: 0, cash: 5000, totalRevenue: 0, totalExpense: 0,
@@ -1536,14 +1705,17 @@ function createInitialState() {
     lastReadNewsIdx: -1,
     farmTier: 0, // 0 = 半分地 (1 畦/格), 1 = 1 分地 (2 畦/格), 2 = 2 分地 (4 畦/格)
     world: { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail'] }, // 預留擴充：地點與批發據點狀態
+    bank: makeInitialBank(),
+    automation: makeInitialAutomation(),
+    reliefClaims: [],
     inv: {
-      fert_43: 4, fert_org: 3, oil_neem: 3, oil_sun: 3, meal_camellia: 2, net_32: 1,
-      irrig_sprinkler: 0, irrig_drip: 0,
+      fert_43: 4, fert_org: 3, oil_neem: 3, bt_bio: 2, oil_sun: 3, meal_camellia: 2, mulch_silver: 0, net_32: 1,
+      irrig_sprinkler: 0, irrig_drip: 0, auto_irrig_ctrl: 0, tool_bulk_fert: 0, auto_fert_ctrl: 0,
       seed_LF2: 2, seed_LB2: 2, seed_LH1: 2, seed_LA1: 0, seed_SA3: 0, seed_FF1: 0, seed_74: 0, seed_FD1: 0, seed_FN1: 2
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
-    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0 },
-    logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；倉庫備妥初期種子、肥料與 1 組防蟲網。']
+    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0 },
+    logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；倉庫備妥初期種子、肥料、蘇力菌與 1 組防蟲網。']
   };
 }
 
@@ -1557,28 +1729,44 @@ function normalizeState(parsed) {
     parsed.farmTier = 0;
   }
   const tierMult = (FARM_TIERS[parsed.farmTier] || FARM_TIERS[0]).mult;
+  const legacyIrrig = (parsed.irrigationMode === 'drip' || parsed.irrigationMode === 'sprinkler') ? parsed.irrigationMode : 'manual';
   parsed.beds.forEach((b, i) => {
     if (typeof b.slowTick !== 'number') b.slowTick = 0;
     if (typeof b.fertLevel !== 'number') b.fertLevel = Math.min(100, 65 + Math.round((b.fertBonus || 0) * 120));
     if (typeof b.unlocked !== 'boolean') b.unlocked = i < 4 || !!b.crop;
-    if (typeof b.plantedMult !== 'number' || b.plantedMult < 1) b.plantedMult = b.crop ? tierMult : tierMult;
+    if (typeof b.plantedMult !== 'number' || b.plantedMult < 1) b.plantedMult = tierMult;
     if (typeof b.growthProgress !== 'number') b.growthProgress = b.daysGrown || 0;
     if (typeof b.fallowActive !== 'boolean') b.fallowActive = (!b.crop && (b.fallowDays || 0) > 0);
+    if (b.irrigLevel !== 'manual' && b.irrigLevel !== 'sprinkler' && b.irrigLevel !== 'drip') {
+      b.irrigLevel = b.unlocked ? legacyIrrig : 'manual';
+    }
+    if (typeof b.mulch !== 'boolean') b.mulch = false;
+    if (!Array.isArray(b.treatments)) b.treatments = [];
+    if (typeof b.reliefEligible === 'undefined') b.reliefEligible = null;
+    if (typeof b.reliefClaimedThisCrop !== 'boolean') b.reliefClaimedThisCrop = false;
   });
   if (typeof parsed.tutorialSeen !== 'boolean') {
     parsed.tutorialSeen = (parsed.dayIdx > 0 || parsed.year > 1 || parsed.beds.some(b => !!b.crop));
   }
   if (!parsed.irrigationMode) parsed.irrigationMode = 'manual';
   if (!parsed.world) parsed.world = { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail'] };
+  parsed.bank = Object.assign(makeInitialBank(), parsed.bank || {});
+  if (!Array.isArray(parsed.bank.fixedDeposits)) parsed.bank.fixedDeposits = [];
+  parsed.automation = Object.assign(makeInitialAutomation(), parsed.automation || {});
+  parsed.automation.autoIrrigThreshold = Math.max(30, Math.min(75, Number(parsed.automation.autoIrrigThreshold) || 45));
+  parsed.automation.autoFertThreshold = Math.max(30, Math.min(75, Number(parsed.automation.autoFertThreshold) || 45));
+  if (parsed.automation.autoFertItem !== 'fert_43' && parsed.automation.autoFertItem !== 'fert_org') parsed.automation.autoFertItem = 'fert_43';
+  if (!Array.isArray(parsed.reliefClaims)) parsed.reliefClaims = [];
   if (parsed.inv) {
-    if (typeof parsed.inv.irrig_sprinkler !== 'number') parsed.inv.irrig_sprinkler = 0;
-    if (typeof parsed.inv.irrig_drip !== 'number') parsed.inv.irrig_drip = 0;
-  }
-  if (parsed.inv && typeof parsed.inv.meal_camellia !== 'number') parsed.inv.meal_camellia = 3;
-  if (parsed.inv) {
+    ['irrig_sprinkler', 'irrig_drip', 'auto_irrig_ctrl', 'tool_bulk_fert', 'auto_fert_ctrl', 'mulch_silver'].forEach(k => {
+      if (typeof parsed.inv[k] !== 'number') parsed.inv[k] = 0;
+    });
+    if (typeof parsed.inv.bt_bio !== 'number') parsed.inv.bt_bio = 2;
+    if (typeof parsed.inv.meal_camellia !== 'number') parsed.inv.meal_camellia = 2;
     ['seed_LA1', 'seed_FD1', 'seed_FN1'].forEach(k => { if (typeof parsed.inv[k] !== 'number') parsed.inv[k] = k === 'seed_FN1' ? 2 : 0; });
   }
-  if (!parsed.ledger) parsed.ledger = { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0 };
+  if (!parsed.ledger) parsed.ledger = { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0 };
+  if (typeof parsed.ledger.reliefReceived !== 'number') parsed.ledger.reliefReceived = 0;
   return parsed;
 }
 
@@ -1714,6 +1902,7 @@ let uiSettings = loadUiSettings();
 let mobileView = 'beds';
 let seedFilterTab = 'all'; // 'all' | 'season' | 'leaf' | 'fruit'
 let seedSortBy = 'season'; // 'season' | 'days_asc' | 'price_desc' | 'yield_desc'
+let useSilverMulchOnSow = false;
 let isTutorialModalOpen = false;
 let modalHistory = [];
 let currentModalRestore = null;
@@ -1745,6 +1934,52 @@ function canExpandFarm() {
   return getUnlockedSlotCount() === 10 && (state.farmTier || 0) < FARM_TIERS.length - 1;
 }
 
+/* Per-Plot Irrigation Helpers */
+function getBedIrrigMode(bed) {
+  const lv = (bed && bed.irrigLevel) || 'manual';
+  return IRRIG_MODES[lv] || IRRIG_MODES.manual;
+}
+
+function getBedIrrigUpgradeSpec(bed, targetLevel) {
+  const curLv = (bed && bed.irrigLevel) || 'manual';
+  const mult = getFarmMult();
+  if (targetLevel === 'sprinkler') {
+    if (curLv !== 'manual') return { already: true, cashCost: 0, stockUse: 0, itemId: 'irrig_sprinkler', need: 0 };
+    const stock = state.inv.irrig_sprinkler || 0;
+    const stockUse = Math.min(stock, mult);
+    const buyUnits = mult - stockUse;
+    return { already: false, itemId: 'irrig_sprinkler', need: mult, stockUse, buyUnits, cashCost: buyUnits * SHOP_ITEMS.irrig_sprinkler.price };
+  }
+  if (targetLevel === 'drip') {
+    if (curLv === 'drip') return { already: true, cashCost: 0, stockUse: 0, itemId: 'irrig_drip', need: 0 };
+    const stock = state.inv.irrig_drip || 0;
+    const stockUse = Math.min(stock, mult);
+    const buyUnits = mult - stockUse;
+    // Upgrading from sprinkler reuses main piping (NT$ 300/bed difference instead of NT$ 600/bed)
+    const unitCash = curLv === 'sprinkler' ? 300 : SHOP_ITEMS.irrig_drip.price;
+    return { already: false, itemId: 'irrig_drip', need: mult, stockUse, buyUnits, cashCost: buyUnits * unitCash, isDiffUpgrade: curLv === 'sprinkler' };
+  }
+  return { already: true, cashCost: 0, stockUse: 0, need: 0 };
+}
+
+function installBedIrrigation(idx, targetLevel) {
+  const bed = state.beds[idx];
+  if (!bed || !bed.unlocked) return toast('此格尚未開墾，請先整地開墾。');
+  const spec = getBedIrrigUpgradeSpec(bed, targetLevel);
+  if (spec.already) return toast('此格已安裝同等級或更高級灌溉管線');
+  if (state.cash < spec.cashCost) return toast(ERRORS.E01);
+  if (spec.stockUse > 0) state.inv[spec.itemId] -= spec.stockUse;
+  if (spec.cashCost > 0) {
+    state.cash -= spec.cashCost;
+    state.totalExpense += spec.cashCost;
+  }
+  bed.irrigLevel = targetLevel;
+  const label = targetLevel === 'drip' ? '精準滴灌管線' : '田間噴灌管線';
+  addLog(`${getSlotLabel(bed)}完成鋪設${label}（${spec.cashCost > 0 ? `花費 NT$ ${spec.cashCost.toLocaleString()}` : `使用庫存 ${spec.stockUse} 畦管線`}${spec.isDiffUpgrade ? '，折抵既有噴灌主幹' : ''}）。`);
+  toast(`${getSlotLabel(bed)}已升級為${label}`);
+  renderAll();
+}
+
 /* Extensible Purchase & Growth Hooks (Reserved for Wholesale & Fine-Grained Models) */
 function getItemPurchaseQuote(itemId, packs = 1, channelId = 'coop_retail') {
   const item = SHOP_ITEMS[itemId];
@@ -1766,6 +2001,11 @@ function getItemPurchaseQuote(itemId, packs = 1, channelId = 'coop_retail') {
 function buyShopItem(itemId, packs = 1, opts = {}) {
   const quote = getItemPurchaseQuote(itemId, packs, opts.channelId || 'coop_retail');
   if (!quote) return false;
+  const isOneTime = itemId === 'auto_irrig_ctrl' || itemId === 'tool_bulk_fert' || itemId === 'auto_fert_ctrl';
+  if (isOneTime && (state.inv[itemId] || 0) > 0) {
+    toast('此設備已購置完成，無須重複購買');
+    return false;
+  }
   if (state.cash < quote.totalPrice) {
     toast(ERRORS.E01);
     return false;
@@ -1773,8 +2013,8 @@ function buyShopItem(itemId, packs = 1, opts = {}) {
   state.cash -= quote.totalPrice;
   state.totalExpense += quote.totalPrice;
   state.inv[itemId] = (state.inv[itemId] || 0) + quote.totalUnits;
-  if (itemId === 'irrig_sprinkler' && state.irrigationMode === 'manual') state.irrigationMode = 'sprinkler';
-  if (itemId === 'irrig_drip') state.irrigationMode = 'drip';
+  if (itemId === 'auto_irrig_ctrl') state.automation.autoIrrigEnabled = true;
+  if (itemId === 'auto_fert_ctrl') state.automation.autoFertEnabled = true;
   const packWord = quote.packs > 1 ? ` × ${quote.packs}` : '';
   addLog(`購入${quote.item.name}（${quote.item.packLabel}${packWord}），入庫 +${quote.totalUnits} ${quote.item.unitLabel.split('（')[0]}，支出 NT$ ${quote.totalPrice.toLocaleString()}。`);
   if (!opts.silent) {
@@ -1815,18 +2055,214 @@ function evaluateCropGrowthStep(bed, crop, env) {
   return { daysDelta: 1, slowTick: 0, healthDelta: 0, healthFloor: 0, fit };
 }
 
-function getPestTreatSpec(bed) {
-  if (!bed || !bed.pest) return null;
+/* Multi-Day & Efficacy-Tiered IPM Helpers */
+function getPestTreatmentOptions(bed) {
+  if (!bed || !bed.pest) return [];
   const pid = bed.pest.id;
   const lvInfo = getPestLevelInfo(bed.pest);
   const activeMult = getBedActiveMult(bed);
   const needUnits = (lvInfo ? lvInfo.treat_units : 1) * activeMult;
-  if (pid === 'bulbul') return { free: true, pid, needUnits: 0, label: '驅鳥（免資材，架網更佳）' };
-  if (pid === 'soft_rot') return { free: true, pid, needUnits: 0, label: '拔除病株清園（免資材，健康 -8%）' };
-  const itemId = (pid === 'flea_beetle' || pid === 'snail') ? 'meal_camellia' : pid === 'mildew' ? 'oil_sun' : 'oil_neem';
-  const item = SHOP_ITEMS[itemId];
-  const stock = state.inv[itemId] || 0;
-  return { free: false, pid, itemId, item, needUnits, stock };
+  if (pid === 'bulbul') {
+    return [{ free: true, pid, itemId: 'scare_bird', shortName: '人工驅鳥', efficacy: 'high', duration: 2, needUnits: 0, stock: 0, label: '立即驅離並維持 2 天威嚇（根本解仍為架設 32 目防蟲網）' }];
+  }
+  if (pid === 'soft_rot') {
+    return [{ free: true, pid, itemId: 'clean_rot', shortName: '拔除病株清園', efficacy: 'high', duration: 0, needUnits: 0, stock: 0, label: '拔除病株並加強排水（免資材，健康 -8%，藥劑難救末期）' }];
+  }
+  const rankOrder = { high: 0, med: 1, low: 2 };
+  const opts = [];
+  Object.values(TREATMENT_PROFILES).forEach(prof => {
+    const eff = prof.efficacy[pid];
+    if (!eff) return;
+    const item = SHOP_ITEMS[prof.itemId];
+    const stock = state.inv[prof.itemId] || 0;
+    const def = Math.max(0, needUnits - stock);
+    const packs = def > 0 ? Math.ceil(def / item.packUnits) : 0;
+    const buyCost = packs * item.price;
+    opts.push({
+      free: false, pid, itemId: prof.itemId, shortName: prof.shortName,
+      efficacy: eff, effMeta: EFFICACY_META[eff], duration: prof.duration,
+      item, needUnits, stock, def, packs, buyCost
+    });
+  });
+  opts.sort((a, b) => (rankOrder[a.efficacy] ?? 9) - (rankOrder[b.efficacy] ?? 9));
+  return opts;
+}
+
+function getPestTreatSpec(bed) {
+  const opts = getPestTreatmentOptions(bed);
+  return opts.length ? opts[0] : null;
+}
+
+function getBestActiveTreatmentEfficacy(bed, pestId) {
+  if (!bed || !Array.isArray(bed.treatments) || !bed.treatments.length) return null;
+  let best = null;
+  const rank = { high: 3, med: 2, low: 1 };
+  bed.treatments.forEach(t => {
+    if ((t.daysLeft || 0) <= 0) return;
+    if (t.itemId === 'scare_bird' && pestId === 'bulbul') {
+      best = 'high';
+      return;
+    }
+    const prof = TREATMENT_PROFILES[t.itemId];
+    if (!prof) return;
+    const eff = prof.efficacy[pestId];
+    if (eff && (!best || rank[eff] > rank[best])) best = eff;
+  });
+  return best;
+}
+
+/* Farmers' Association Credit Union & Agricultural Disaster Relief Helpers */
+function getYouthLoanCap() {
+  return BANK_CONFIG.youthLoanCapByTier[state.farmTier || 0] || 30000;
+}
+
+function getCropReliefTier(cropCode) {
+  return Object.values(RELIEF_CONFIG.tiers).find(t => t.crops.includes(cropCode)) || RELIEF_CONFIG.tiers.leaf_short;
+}
+
+function getEligibleReliefBeds() {
+  return state.beds.filter(b => b.reliefEligible && state.totalDays <= b.reliefEligible.deadlineTotalDay);
+}
+
+function updateReliefBadge() {
+  const dot = document.getElementById('reliefDot');
+  if (!dot) return;
+  const hasEligible = getEligibleReliefBeds().length > 0;
+  dot.style.display = hasEligible ? '' : 'none';
+}
+
+function updateBulkFertBtn() {
+  const btn = document.getElementById('btnFertAll');
+  if (!btn) return;
+  btn.style.display = (state.inv && (state.inv.tool_bulk_fert || 0) > 0) ? '' : 'none';
+}
+
+function bankDepositSavings(amount) {
+  const amt = Math.floor(Number(amount) || 0);
+  if (amt <= 0) return toast('請輸入大於 0 的金額');
+  if (state.cash < amt) return toast(ERRORS.E01);
+  state.cash -= amt;
+  state.bank.savings += amt;
+  addLog(`農會信用部：存入活期儲蓄 NT$ ${amt.toLocaleString()}（活存餘額 NT$ ${state.bank.savings.toLocaleString()}）。`);
+  toast(`已存入活存 NT$ ${amt.toLocaleString()}`);
+  renderAll();
+  return true;
+}
+
+function bankWithdrawSavings(amount) {
+  const amt = Math.floor(Number(amount) || 0);
+  if (amt <= 0) return toast('請輸入大於 0 的金額');
+  if (state.bank.savings < amt) return toast('活期儲蓄餘額不足');
+  state.bank.savings -= amt;
+  state.cash += amt;
+  addLog(`農會信用部：提領活期儲蓄 NT$ ${amt.toLocaleString()}（剩餘活存 NT$ ${state.bank.savings.toLocaleString()}）。`);
+  toast(`已提領 NT$ ${amt.toLocaleString()} 至現金`);
+  renderAll();
+  return true;
+}
+
+function bankOpenFixedDeposit(amount) {
+  const amt = Math.floor(Number(amount) || 0);
+  if (amt < 1000) return toast('30 天期定存最低起存金額為 NT$ 1,000');
+  if (state.cash < amt) return toast(ERRORS.E01);
+  state.cash -= amt;
+  const id = `fd_${state.totalDays}_${Math.floor(Math.random() * 10000)}`;
+  state.bank.fixedDeposits.push({
+    id, principal: amt, startTotalDay: state.totalDays,
+    termDays: BANK_CONFIG.fixedTermDays, rate: BANK_CONFIG.fixedRate
+  });
+  addLog(`農會信用部：承作 30 天期定期儲蓄 NT$ ${amt.toLocaleString()}（年息 ${(BANK_CONFIG.fixedRate * 100).toFixed(2)}%）。`);
+  toast(`已開立 30 天定存 NT$ ${amt.toLocaleString()}`);
+  renderAll();
+  return true;
+}
+
+function bankBreakFixedDeposit(fdId) {
+  const idx = state.bank.fixedDeposits.findIndex(f => f.id === fdId);
+  if (idx < 0) return false;
+  const fd = state.bank.fixedDeposits[idx];
+  const heldDays = Math.max(0, state.totalDays - fd.startTotalDay);
+  const interest = Math.floor(fd.principal * fd.rate * (heldDays / 365) * BANK_CONFIG.fixedEarlyPenalty);
+  state.bank.fixedDeposits.splice(idx, 1);
+  state.cash += fd.principal + interest;
+  if (interest > 0) {
+    state.totalRevenue += interest;
+    state.bank.totalInterestEarned += interest;
+  }
+  addLog(`農會信用部：提前解約定存 NT$ ${fd.principal.toLocaleString()}（持有 ${heldDays} 天，利息打 8 折實領 NT$ ${interest}）。`);
+  toast(`定存已解約入帳 NT$ ${(fd.principal + interest).toLocaleString()}`);
+  renderAll();
+  return true;
+}
+
+function bankBorrowLoan(type, amount) {
+  const amt = Math.floor(Number(amount) || 0);
+  if (amt < 500) return toast('單次申貸金額最低為 NT$ 500');
+  if (type === 'youth') {
+    const cap = getYouthLoanCap();
+    const avail = Math.max(0, cap - state.bank.youthLoan);
+    if (amt > avail) return toast(`超過青壯年從農貸款剩餘額度（可借 NT$ ${avail.toLocaleString()}）`);
+    state.bank.youthLoan += amt;
+    state.cash += amt;
+    addLog(`農會信用部：核撥「青壯年農民從農貸款」NT$ ${amt.toLocaleString()}（年利率 1.415%）。`);
+    toast(`已撥款青農貸款 NT$ ${amt.toLocaleString()}`);
+  } else {
+    const avail = Math.max(0, BANK_CONFIG.reliefLoanCap - state.bank.reliefLoan);
+    if (amt > avail) return toast(`超過農民紓困週轉貸款剩餘額度（可借 NT$ ${avail.toLocaleString()}）`);
+    state.bank.reliefLoan += amt;
+    state.cash += amt;
+    addLog(`農會信用部：核撥「農民紓困週轉貸款」NT$ ${amt.toLocaleString()}（年利率 1.915%）。`);
+    toast(`已撥款紓困貸款 NT$ ${amt.toLocaleString()}`);
+  }
+  renderAll();
+  return true;
+}
+
+function bankRepayLoan(type, amount) {
+  const key = type === 'youth' ? 'youthLoan' : 'reliefLoan';
+  const curDebt = state.bank[key] || 0;
+  if (curDebt <= 0) return toast('此項貸款目前無欠款');
+  const amt = Math.min(curDebt, Math.floor(Number(amount) || 0));
+  if (amt <= 0) return toast('請輸入大於 0 的還款金額');
+  if (state.cash < amt) return toast(ERRORS.E01);
+  state.cash -= amt;
+  state.bank[key] -= amt;
+  const label = type === 'youth' ? '青壯年從農貸款' : '農民紓困貸款';
+  addLog(`農會信用部：償還${label}本金 NT$ ${amt.toLocaleString()}（剩餘本金 NT$ ${state.bank[key].toLocaleString()}）。`);
+  toast(`已償還${label} NT$ ${amt.toLocaleString()}`);
+  renderAll();
+  return true;
+}
+
+function submitReliefClaim(bedIdx) {
+  const bed = state.beds[bedIdx];
+  if (!bed || !bed.reliefEligible) return toast('此格目前無可申報的天然災害現金救助');
+  const el = bed.reliefEligible;
+  if (state.totalDays > el.deadlineTotalDay) {
+    bed.reliefEligible = null;
+    renderAll();
+    return toast('已超過災後 10 日申報期限，無法受理');
+  }
+  const c = CROPS[el.cropCode];
+  const claim = {
+    id: `rel_${state.totalDays}_${bed.id}`,
+    bedId: bed.id,
+    cropName: c ? c.name : el.cropCode,
+    eventName: el.eventName,
+    bedsCount: el.bedsCount,
+    damagePct: el.damagePct,
+    amount: el.amount,
+    submitTotalDay: state.totalDays,
+    payoutTotalDay: state.totalDays + RELIEF_CONFIG.payoutDelayDays,
+    status: 'pending'
+  };
+  state.reliefClaims.unshift(claim);
+  bed.reliefClaimedThisCrop = true;
+  bed.reliefEligible = null;
+  addLog(`區公所申報完成：第 ${bed.id} 畦（${claim.cropName}，損害率 ${claim.damagePct}%）申請農業天然災害現金救助 NT$ ${claim.amount.toLocaleString()}，預計 ${RELIEF_CONFIG.payoutDelayDays} 天後撥款。`);
+  toast(`已送出天災救助申報（審核通過後 5 天入帳 NT$ ${claim.amount.toLocaleString()}）`);
+  renderAll();
+  return true;
 }
 
 function toast(msg) {
@@ -2112,6 +2548,8 @@ function renderAll() {
   renderInspector();
   renderMobileNav();
   updateNewsUnreadBadge();
+  updateReliefBadge();
+  updateBulkFertBtn();
   document.getElementById('tickerMsg').textContent = state.logs[0] || '';
   saveState();
 }
@@ -2285,6 +2723,8 @@ function renderBeds() {
     const pInfo = getBedPhotoInfo(bed);
     const activeMult = getBedActiveMult(bed);
 
+    const hasRelief = !!(bed.reliefEligible && state.totalDays <= bed.reliefEligible.deadlineTotalDay);
+    const hasTreat = Array.isArray(bed.treatments) && bed.treatments.length > 0;
     let tags = '';
     if (c) tags += `<span class="tag tag-muted">${STAGE_NAMES[st]}</span>`;
     if (tier.mult > 1 && c && activeMult < tier.mult) tags += `<span class="tag tag-info">本期 ${activeMult} 畦</span>`;
@@ -2295,6 +2735,8 @@ function renderBeds() {
     else if (c && bed.water <= 30) tags += `<span class="tag tag-warn">缺水</span>`;
     else if (c && bed.fertLevel <= 25) tags += `<span class="tag tag-warn">缺肥</span>`;
     else if (fit && fit.status === 'severe') tags += `<span class="tag tag-warn">非適溫</span>`;
+    if (hasRelief) tags += `<span class="tag tag-warn">可救助</span>`;
+    else if (hasTreat && !bed.pest) tags += `<span class="tag tag-ok">防護中</span>`;
     if (bed.netDurability > 0 && bed.netDurability <= 40) {
       tags += `<span class="tag tag-warn">網 ${bed.netDurability}%</span>`;
     }
@@ -2303,6 +2745,8 @@ function renderBeds() {
     const fLow = bed.fertLevel <= 25 ? 'low' : '';
     const slotTitle = getSlotLabel(bed);
     const netText = bed.netDurability > 0 ? `・網 ${bed.netDurability}%` : '';
+    const irrigTxt = bed.irrigLevel === 'drip' ? '・滴灌' : bed.irrigLevel === 'sprinkler' ? '・噴灌' : '';
+    const mulchTxt = bed.mulch ? '・銀黑布' : '';
 
     return `
       <div class="${cls}" data-bed="${idx}">
@@ -2314,7 +2758,7 @@ function renderBeds() {
               <div class="bed-tags">${tags}</div>
             </div>
             <div class="bed-name">${c ? c.name : '空地待耕'}</div>
-            <div class="bed-subline">${c ? `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${netText}` : `${bed.fallowActive ? `曬田休耕 ${bed.fallowDays}／3 天` : '點擊播種或整地'}${netText}`}</div>
+            <div class="bed-subline">${c ? `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${netText}${irrigTxt}${mulchTxt}` : `${bed.fallowActive ? `曬田休耕 ${bed.fallowDays}／3 天` : '點擊播種或整地'}${netText}${irrigTxt}`}</div>
           </div>
         </div>
         <div class="bed-circles" title="藍圓：水分 ${bed.water}% ／ 黃圓：肥力 ${bed.fertLevel}%">
@@ -2391,6 +2835,20 @@ function buildNetCardSpec(bed, tier) {
   return { metaLine, btnsHtml };
 }
 
+function buildIrrigUpgradeBtnsHtml(bed) {
+  if (!bed || !bed.unlocked || bed.irrigLevel === 'drip') return '';
+  const btns = [];
+  if (bed.irrigLevel === 'manual') {
+    const sp = getBedIrrigUpgradeSpec(bed, 'sprinkler');
+    const lbl = sp.cashCost === 0 ? '裝庫存噴灌' : `升噴灌 NT$ ${sp.cashCost.toLocaleString()}`;
+    btns.push(`<button class="btn btn-sm" data-install-irrig="sprinkler" ${state.cash < sp.cashCost ? 'disabled' : ''}>${lbl}</button>`);
+  }
+  const dp = getBedIrrigUpgradeSpec(bed, 'drip');
+  const dLbl = dp.cashCost === 0 ? '裝庫存滴灌' : (dp.isDiffUpgrade ? `差額升滴灌 NT$ ${dp.cashCost.toLocaleString()}` : `升滴灌 NT$ ${dp.cashCost.toLocaleString()}`);
+  btns.push(`<button class="btn btn-sm" data-install-irrig="drip" ${state.cash < dp.cashCost ? 'disabled' : ''}>${dLbl}</button>`);
+  return `<div class="irrig-mini-row">${btns.join('')}</div>`;
+}
+
 function renderInspector() {
   const bed = state.beds[state.selectedBed];
   const tier = getFarmTier();
@@ -2400,6 +2858,7 @@ function renderInspector() {
   const fit = c ? getTempFit(c, tavg) : null;
   const slotTitle = getSlotLabel(bed);
   const upcomingAlert = getUpcomingAlert(state.dayIdx);
+  const bedIrrig = getBedIrrigMode(bed);
 
   document.getElementById('inspTitle').innerHTML = `${slotTitle}${!bed.unlocked ? '・尚未開墾' : c ? '・' + c.name : '・空地'}${c ? ` <button class="qbtn" data-q="crop" data-qarg="${c.code}" title="作物科普說明">?</button>` : ''}`;
   const batchNote = (c && activeMult < tier.mult) ? `・本期 ${activeMult} 畦（下期起 ${tier.mult} 畦）` : '';
@@ -2412,19 +2871,24 @@ function renderInspector() {
   const badgeArea = document.getElementById('inspBadgeArea');
   if (!bed.unlocked) {
     badgeArea.innerHTML = `<span class="tag tag-muted">待開墾</span>`;
-  } else if (bed.netDurability > 0) {
-    const dur = bed.netDurability;
-    const tagCls = dur <= 25 ? 'tag-danger' : dur <= 40 ? 'tag-warn' : 'tag-info';
-    const barCls = dur <= 25 ? 'crit' : dur <= 40 ? 'low' : '';
-    const warnTxt = dur <= 40 ? '（快破損）' : '';
-    badgeArea.innerHTML = `
-      <div class="net-badge-wrap" title="防蟲網平時採收僅輕微老化 -3%，天災強風豪雨折損 -10%~-45%，耐久 ≤ 60% 可換新網">
-        <span class="tag ${tagCls}">32 目防蟲網 ${dur}%${warnTxt}</span>
-        <div class="net-bar-track"><div class="net-bar-fill ${barCls}" style="width:${dur}%"></div></div>
-      </div>
-    `;
   } else {
-    badgeArea.innerHTML = `<span class="tag tag-muted">未架網</span>`;
+    const irrigTagCls = bed.irrigLevel === 'drip' ? 'tag-ok' : bed.irrigLevel === 'sprinkler' ? 'tag-info' : 'tag-muted';
+    const irrigTagHtml = `<span class="tag ${irrigTagCls}">${bedIrrig.name}</span>`;
+    const mulchTagHtml = bed.mulch ? `<span class="tag tag-info">銀黑布</span>` : '';
+    let netHtml = `<span class="tag tag-muted">未架網</span>`;
+    if (bed.netDurability > 0) {
+      const dur = bed.netDurability;
+      const tagCls = dur <= 25 ? 'tag-danger' : dur <= 40 ? 'tag-warn' : 'tag-info';
+      const barCls = dur <= 25 ? 'crit' : dur <= 40 ? 'low' : '';
+      const warnTxt = dur <= 40 ? '（快破損）' : '';
+      netHtml = `
+        <div class="net-badge-wrap" title="防蟲網平時採收僅輕微老化 -3%，天災強風豪雨折損 -10%~-45%，耐久 ≤ 60% 可換新網">
+          <span class="tag ${tagCls}">32 目防蟲網 ${dur}%${warnTxt}</span>
+          <div class="net-bar-track"><div class="net-bar-fill ${barCls}" style="width:${dur}%"></div></div>
+        </div>
+      `;
+    }
+    badgeArea.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">${irrigTagHtml}${mulchTagHtml}${netHtml}</div>`;
   }
 
   const photoInfo = getBedPhotoInfo(bed);
@@ -2448,9 +2912,11 @@ function renderInspector() {
   } else if (bed.pest) {
     const p = PESTS[bed.pest.id];
     const lvInfo = getPestLevelInfo(bed.pest);
+    const activeEff = getBestActiveTreatmentEfficacy(bed, bed.pest.id);
+    const effNote = activeEff ? `・<strong style="color:var(--accent);">${EFFICACY_META[activeEff].label}藥效壓制中</strong>` : '';
     bannerHtml = `
       <div class="issue-banner">
-        <span>${p.name}・${lvInfo.label}（${lvInfo.symptom}）</span>
+        <span>${p.name}・${lvInfo.label}（${lvInfo.symptom}）${effNote}</span>
         <button class="btn btn-sm" id="btnInspectPest">四格實拍</button>
       </div>`;
   } else if (c && bed.daysGrown > c.days + c.grace) {
@@ -2465,6 +2931,17 @@ function renderInspector() {
     bannerHtml = `<div class="issue-banner calm"><span>目前田間狀態穩定${c ? '，氣溫適合生長' : '，可選擇作物播種或翻土曬田'}。</span><button class="qbtn" data-q="rotation">?</button></div>`;
   }
 
+  let reliefBannerHtml = '';
+  if (bed.unlocked && bed.reliefEligible && state.totalDays <= bed.reliefEligible.deadlineTotalDay) {
+    const el = bed.reliefEligible;
+    const remDays = Math.max(0, el.deadlineTotalDay - state.totalDays);
+    reliefBannerHtml = `
+      <div class="issue-banner warn">
+        <span>符合農業天然災害現金救助（${el.eventName}・損害率 ${el.damagePct}%・約 NT$ ${el.amount.toLocaleString()}・剩 ${remDays} 天）</span>
+        <button class="btn btn-primary btn-sm" id="btnGoRelief">申報救助</button>
+      </div>`;
+  }
+
   let actionsHtml = '';
   const netSpec = buildNetCardSpec(bed, tier);
   if (!bed.unlocked) {
@@ -2477,6 +2954,11 @@ function renderInspector() {
     `;
   } else if (!c) {
     const needSeeds = tier.mult;
+    const mulchItem = SHOP_ITEMS.mulch_silver;
+    const mulchStock = state.inv.mulch_silver || 0;
+    const mulchDef = useSilverMulchOnSow ? Math.max(0, needSeeds - mulchStock) : 0;
+    const mulchPacks = mulchDef > 0 ? Math.ceil(mulchDef / mulchItem.packUnits) : 0;
+    const mulchBuyCost = mulchPacks * mulchItem.price;
     const seasonCount = Object.values(CROPS).filter(cr => evaluateCropSeasonality(cr, state.dayIdx).rank === 0).length;
     const cropRows = getSortedFilteredCrops(seedFilterTab, seedSortBy, state.dayIdx);
     const fallowMeta = bed.fallowActive
@@ -2485,10 +2967,21 @@ function renderInspector() {
     const fallowBtnHtml = bed.fallowActive
       ? `<button class="btn action-btn" disabled>曬田中（${bed.fallowDays}／3 天）</button>`
       : `<button class="btn action-btn" id="btnFallow">開始翻土曬田</button>`;
+    const irrigBtnsHtml = buildIrrigUpgradeBtnsHtml(bed);
+    const irrigMetaLine = bed.irrigLevel === 'drip'
+      ? `已安裝精準滴灌（每畦 NT$ 4、降潮濕病害風險）。`
+      : `${bedIrrig.name}（每畦 NT$ ${bedIrrig.cost}）・可單獨為此格鋪設噴灌／滴灌管線。`;
 
     actionsHtml = `
       <div class="action-group-title" style="justify-content:space-between;width:100%;">
         <span style="display:inline-flex;align-items:center;gap:5px;">選擇作物（需 ${needSeeds} 畦份・依未來生長期推薦當季）<button class="qbtn" data-q="temp" title="當季判斷與適溫規則">?</button></span>
+      </div>
+      <div class="mulch-bar">
+        <div class="mulch-bar-left">
+          <button class="btn btn-sm ${useSilverMulchOnSow ? 'btn-primary' : ''}" id="btnToggleMulch">${useSilverMulchOnSow ? '✓ 播種時鋪設銀黑布' : '播種時加鋪銀黑布'}</button>
+          <span class="mulch-bar-note">需 ${needSeeds}／剩 ${mulchStock} 畦份・驅蚜與葉蚤 -55%、水分蒸散 -25%、肥力流失 -15%（本期有效）</span>
+        </div>
+        <button class="btn btn-subbuy btn-sm" data-direct-buy="mulch_silver" ${state.cash < mulchItem.price ? 'disabled' : ''}>買 1 捲（NT$ ${mulchItem.price.toLocaleString()}／12 畦）</button>
       </div>
       <div class="seed-toolbar">
         <div class="seed-filter-row">
@@ -2512,17 +3005,22 @@ function renderInspector() {
           const sameWarnHtml = bed.lastFamily === cr.family ? `・<span class="warn-txt">同科連作風險</span>` : '';
           const deficit = Math.max(0, needSeeds - cnt);
           const packsNeeded = deficit > 0 ? Math.ceil(deficit / item.packUnits) : 0;
-          const buyUseCost = packsNeeded * item.price;
+          const seedBuyCost = packsNeeded * item.price;
+          const totalBuyUseCost = seedBuyCost + mulchBuyCost;
+          const needBuyAny = deficit > 0 || mulchDef > 0;
 
-          const buyCtrlHtml = deficit === 0
-            ? `<div class="seed-sub">每包 +${item.packUnits} 畦份・NT$ ${item.price.toLocaleString()}</div>
+          let lackParts = [];
+          if (deficit > 0) lackParts.push(`種子買 ${packsNeeded} 包`);
+          if (mulchDef > 0) lackParts.push(`銀黑布買 ${mulchPacks} 捲`);
+          const buyCtrlHtml = !needBuyAny
+            ? `<div class="seed-sub">每包 +${item.packUnits} 畦份・NT$ ${item.price.toLocaleString()}${useSilverMulchOnSow ? '・將鋪銀黑布' : ''}</div>
                <div class="card-btn-row">
-                 <button class="btn btn-primary" data-sow="${cr.code}">${cr.method}</button>
+                 <button class="btn btn-primary" data-sow="${cr.code}">${useSilverMulchOnSow ? `鋪布${cr.method}` : cr.method}</button>
                  <button class="btn btn-subbuy" data-direct-buy="${item.id}" ${state.cash < item.price ? 'disabled' : ''} title="購入 1 包入庫（NT$ ${item.price}）">補買</button>
                </div>`
-            : `<div class="inline-buy-note lack">庫存不足（需 ${needSeeds}）・買 ${packsNeeded} 包 NT$ ${buyUseCost.toLocaleString()}</div>
+            : `<div class="inline-buy-note lack">${lackParts.join('＋')} NT$ ${totalBuyUseCost.toLocaleString()}</div>
                <div class="card-btn-row">
-                 <button class="btn btn-primary" data-buy-sow="${cr.code}" ${state.cash < buyUseCost ? 'disabled' : ''}>買並${cr.method}</button>
+                 <button class="btn btn-primary" data-buy-sow="${cr.code}" ${state.cash < totalBuyUseCost ? 'disabled' : ''}>買並${cr.method}</button>
                  <button class="btn btn-subbuy" data-direct-buy="${item.id}" ${state.cash < item.price ? 'disabled' : ''}>買 1 包</button>
                </div>`;
 
@@ -2555,11 +3053,15 @@ function renderInspector() {
           ${fallowBtnHtml}
         </div>
         <div class="action-card">
+          <div class="action-meta"><strong>灌溉管線（分格鋪設）</strong><br>${irrigMetaLine}</div>
+          ${irrigBtnsHtml || '<button class="btn action-btn" disabled>已達最高級</button>'}
+        </div>
+        <div class="action-card">
           <div class="action-meta"><strong>32 目防蟲網</strong><br>${netSpec.metaLine}</div>
           <div style="display:flex;flex-direction:column;gap:4px;">${netSpec.btnsHtml}</div>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>農會資材行</strong><br>總覽全資材與灌溉管線升級</div>
+          <div class="action-meta"><strong>農會資材行</strong><br>總覽全資材與自動化控制設備</div>
           <button class="btn action-btn" id="btnQuickShop">倉庫</button>
         </div>
       </div>
@@ -2569,8 +3071,9 @@ function renderInspector() {
     const hasLocalHazard = !!(bed.disaster || (upcomingAlert && upcomingAlert.isLocalDisaster));
     const harvestTitle = ready ? '正式採收' : early ? (hasLocalHazard ? '天災前搶收' : '提早搶收') : '尚未成熟';
     const harvestLabel = ready ? '採收' : '搶收';
-    const mode = IRRIG_MODES[state.irrigationMode] || IRRIG_MODES.manual;
+    const mode = bedIrrig;
     const waterCost = mode.cost * activeMult;
+    const irrigBtnsHtml = buildIrrigUpgradeBtnsHtml(bed);
 
     // Fert 43 direct-buy helper
     const f43Item = SHOP_ITEMS.fert_43;
@@ -2608,30 +3111,62 @@ function renderInspector() {
            <button class="btn btn-subbuy" data-direct-buy="fert_org" ${state.cash < fOrgItem.price ? 'disabled' : ''}>買入庫</button>
          </div>`;
 
-    // Pest treatment direct-buy helper
-    const spec = getPestTreatSpec(bed);
-    let cureDesc = '目前無病蟲害';
-    let treatBtns = `<button class="btn action-btn" id="btnTreat" disabled>防治</button>`;
-    if (spec) {
-      if (spec.free) {
-        cureDesc = spec.label;
-        treatBtns = `<button class="btn btn-warn action-btn" id="btnTreat">防治</button>`;
-      } else {
-        const pDef = Math.max(0, spec.needUnits - spec.stock);
-        const pPacks = pDef > 0 ? Math.ceil(pDef / spec.item.packUnits) : 0;
-        const pBuyCost = pPacks * spec.item.price;
-        cureDesc = `${spec.item.name.split('（')[0]}・需 ${spec.needUnits}／剩 ${spec.stock} 畦次（每份 +${spec.item.packUnits} NT$ ${spec.item.price}）`;
-        treatBtns = pDef === 0
-          ? `<div class="card-btn-row">
-               <button class="btn btn-warn" id="btnTreat">防治</button>
-               <button class="btn btn-subbuy" data-direct-buy="${spec.itemId}" ${state.cash < spec.item.price ? 'disabled' : ''}>補買</button>
+    // Active residual treatments pills
+    const activeTreatPills = (bed.treatments || []).filter(t => t.daysLeft > 0).map(t => {
+      const name = t.itemId === 'scare_bird' ? '驅鳥威嚇' : (TREATMENT_PROFILES[t.itemId] ? TREATMENT_PROFILES[t.itemId].shortName : t.itemId);
+      return `<span class="tag tag-ok">${name} 剩 ${t.daysLeft} 天</span>`;
+    }).join('');
+    const activePillsHtml = activeTreatPills ? `<div class="treat-active-pills">${activeTreatPills}</div>` : '';
+
+    // Multi-day & efficacy-tiered pest treatment options
+    const treatOpts = getPestTreatmentOptions(bed);
+    let treatCardInner = '';
+    if (treatOpts.length) {
+      const rowsHtml = treatOpts.map(opt => {
+        if (opt.free) {
+          return `
+            <div class="treat-opt">
+              <div class="treat-opt-info">
+                <strong>${opt.shortName}</strong> <span class="tag tag-ok">免資材</span>
+                <div style="font-size:0.71875rem;color:var(--muted);">${opt.label}</div>
+              </div>
+              <button class="btn btn-warn btn-sm" data-treat-item="${opt.itemId}">執行</button>
+            </div>`;
+        }
+        const meta = opt.effMeta;
+        const btnGroup = opt.def === 0
+          ? `<div style="display:flex;gap:4px;align-items:center;">
+               <button class="btn btn-warn btn-sm" data-treat-item="${opt.itemId}">施用</button>
+               <button class="btn btn-subbuy btn-sm" data-direct-buy="${opt.itemId}" ${state.cash < opt.item.price ? 'disabled' : ''}>補買</button>
              </div>`
-          : `<div class="inline-buy-note lack">缺 ${pDef} 畦次・買 ${pPacks} 份 NT$ ${pBuyCost.toLocaleString()}</div>
-             <div class="card-btn-row">
-               <button class="btn btn-warn" id="btnBuyTreat" ${state.cash < pBuyCost ? 'disabled' : ''}>買並防治</button>
-               <button class="btn btn-subbuy" data-direct-buy="${spec.itemId}" ${state.cash < spec.item.price ? 'disabled' : ''}>買入庫</button>
+          : `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+               <button class="btn btn-warn btn-sm" data-buy-treat-item="${opt.itemId}" ${state.cash < opt.buyCost ? 'disabled' : ''}>買並施用（NT$ ${opt.buyCost.toLocaleString()}）</button>
              </div>`;
-      }
+        return `
+          <div class="treat-opt">
+            <div class="treat-opt-info">
+              <strong>${opt.shortName}</strong>
+              <span class="tag ${meta.tagCls}">${meta.label}</span>
+              <span class="tag tag-muted">持續 ${opt.duration} 天</span>
+              <div style="font-size:0.71875rem;color:var(--muted);">需 ${opt.needUnits}／剩 ${opt.stock} 畦次・${meta.desc}</div>
+            </div>
+            ${btnGroup}
+          </div>`;
+      }).join('');
+      treatCardInner = `
+        <div class="action-card" style="grid-column:1/-1;flex-direction:column;align-items:stretch;gap:6px;">
+          <div class="action-meta"><strong>病蟲害防治（多日藥效・對症分級）</strong>・${PESTS[bed.pest.id].name} Lv.${bed.pest.level}（不同資材對各害蟲效果不同，施用後持續數日壓制與防護）</div>
+          ${activePillsHtml}
+          <div class="treat-list">${rowsHtml}</div>
+        </div>
+      `;
+    } else {
+      treatCardInner = `
+        <div class="action-card">
+          <div class="action-meta"><strong>病蟲害防治</strong><br>目前無病蟲害${activePillsHtml}</div>
+          <button class="btn action-btn" disabled>防治</button>
+        </div>
+      `;
     }
 
     actionsHtml = `
@@ -2639,7 +3174,10 @@ function renderInspector() {
       <div class="action-grid">
         <div class="action-card">
           <div class="action-meta"><strong>${mode.name}</strong><br>水分 +${mode.waterGain}%（NT$ ${waterCost}／${activeMult} 畦）</div>
-          <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''} title="為此格澆水（快捷鍵 W）">澆水<span class="kbd-hint">W</span></button>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''} title="為此格澆水（快捷鍵 W）">澆水<span class="kbd-hint">W</span></button>
+            ${irrigBtnsHtml}
+          </div>
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>台肥 43 號</strong><br>需 ${f43Need}／剩 ${f43Stock} 畦次（肥 +30%・每包 NT$ ${f43Item.price}）</div>
@@ -2650,10 +3188,6 @@ function renderInspector() {
           <div style="display:flex;flex-direction:column;gap:4px;">${fOrgBtns}</div>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>病蟲害防治</strong><br>${cureDesc}</div>
-          <div style="display:flex;flex-direction:column;gap:4px;">${treatBtns}</div>
-        </div>
-        <div class="action-card">
           <div class="action-meta"><strong>32 目防蟲網</strong><br>${netSpec.metaLine}</div>
           <div style="display:flex;flex-direction:column;gap:4px;">${netSpec.btnsHtml}</div>
         </div>
@@ -2661,6 +3195,7 @@ function renderInspector() {
           <div class="action-meta"><strong>${harvestTitle}</strong><br>${canHarvest ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}` : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可提早搶收`}</div>
           <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button>
         </div>
+        ${treatCardInner}
       </div>
     `;
   }
@@ -2684,6 +3219,7 @@ function renderInspector() {
           <div class="stat-item"><div class="stat-k"><span>今日台北一價</span><button class="qbtn" data-q="price">?</button></div><div class="stat-v">${c ? `${priceInfo.price} 元／kg${priceInfo.offSeason ? '（估）' : ''}` : '—'}</div></div>
         </div>
         ${bannerHtml}
+        ${reliefBannerHtml}
       </div>
     </div>
     <div class="actions-section">${actionsHtml}</div>
@@ -2707,11 +3243,22 @@ function renderInspector() {
   body.querySelectorAll('[data-seed-filter]').forEach(btn => {
     btn.addEventListener('click', () => { seedFilterTab = btn.dataset.seedFilter; renderInspector(); });
   });
+  body.querySelectorAll('[data-install-irrig]').forEach(btn => {
+    btn.addEventListener('click', () => installBedIrrigation(state.selectedBed, btn.dataset.installIrrig));
+  });
+  body.querySelectorAll('[data-treat-item]').forEach(btn => {
+    btn.addEventListener('click', () => treatBed(state.selectedBed, btn.dataset.treatItem));
+  });
+  body.querySelectorAll('[data-buy-treat-item]').forEach(btn => {
+    btn.addEventListener('click', () => buyAndTreatBed(state.selectedBed, btn.dataset.buyTreatItem));
+  });
   const sortSel = document.getElementById('selSeedSort');
   if (sortSel) {
     sortSel.addEventListener('change', e => { seedSortBy = e.target.value; renderInspector(); });
   }
   const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  bind('btnToggleMulch', () => { useSilverMulchOnSow = !useSilverMulchOnSow; renderInspector(); });
+  bind('btnGoRelief', () => openBankModal('relief', false));
   bind('btnInspUnlock', () => unlockBed(state.selectedBed));
   bind('btnInspUnlockCard', () => unlockBed(state.selectedBed));
   bind('btnFallow', () => fallowBed(state.selectedBed));
@@ -2725,8 +3272,6 @@ function renderInspector() {
   bind('btnBuyFert43', () => buyAndFertilizeBed(state.selectedBed, 'fert_43'));
   bind('btnFertOrg', () => fertilizeBed(state.selectedBed, 'fert_org'));
   bind('btnBuyFertOrg', () => buyAndFertilizeBed(state.selectedBed, 'fert_org'));
-  bind('btnTreat', () => treatBed(state.selectedBed));
-  bind('btnBuyTreat', () => buyAndTreatBed(state.selectedBed));
   bind('btnHarvest', () => harvestBed(state.selectedBed));
 }
 
@@ -2738,7 +3283,15 @@ function sowCrop(idx, code) {
   if (bed.crop) return toast(ERRORS.E03);
   const need = getFarmMult();
   if ((state.inv[c.seedItem] || 0) < need) return toast(ERRORS.E02);
+  if (useSilverMulchOnSow && (state.inv.mulch_silver || 0) < need) {
+    return toast('銀黑塑膠布庫存不足，請先補買或取消勾選銀黑布');
+  }
   state.inv[c.seedItem] -= need;
+  let mulchUsed = false;
+  if (useSilverMulchOnSow) {
+    state.inv.mulch_silver -= need;
+    mulchUsed = true;
+  }
   bed.crop = code;
   bed.plantedMult = need;
   bed.daysGrown = 0;
@@ -2748,14 +3301,18 @@ function sowCrop(idx, code) {
   bed.water = Math.max(bed.water, 75);
   bed.fertBonus = 0;
   bed.fertOrgUsed = false;
+  bed.mulch = mulchUsed;
+  bed.treatments = [];
   bed.pest = null;
   bed.disaster = null;
+  bed.reliefEligible = null;
+  bed.reliefClaimedThisCrop = false;
   bed.fallowActive = false;
   bed.fallowDays = 0;
   if (bed.lastFamily === c.family) bed.sameFamilyStreak += 1;
   else { bed.lastFamily = c.family; bed.sameFamilyStreak = 1; }
-  addLog(`${getSlotLabel(bed)}完成${c.method}${c.name}（消耗 ${need} 畦份）。`);
-  toast(`${getSlotLabel(bed)}已${c.method}${c.name}`);
+  addLog(`${getSlotLabel(bed)}完成${c.method}${c.name}（消耗 ${need} 畦份${mulchUsed ? '，並鋪設銀黑塑膠布' : ''}）。`);
+  toast(`${getSlotLabel(bed)}已${mulchUsed ? '鋪布' : ''}${c.method}${c.name}`);
   renderAll();
 }
 
@@ -2765,13 +3322,16 @@ function buyAndSowCrop(idx, code) {
   if (!bed.unlocked) return toast('此格尚未開墾，請先整地開墾。');
   if (bed.crop) return toast(ERRORS.E03);
   const need = getFarmMult();
-  const have = state.inv[c.seedItem] || 0;
-  const deficit = Math.max(0, need - have);
-  if (deficit > 0) {
-    const item = SHOP_ITEMS[c.seedItem];
-    const packs = Math.ceil(deficit / item.packUnits);
-    if (!buyShopItem(item.id, packs, { silent: true, skipRender: true })) return;
-  }
+  const seedItem = SHOP_ITEMS[c.seedItem];
+  const seedDef = Math.max(0, need - (state.inv[c.seedItem] || 0));
+  const seedPacks = seedDef > 0 ? Math.ceil(seedDef / seedItem.packUnits) : 0;
+  const mulchItem = SHOP_ITEMS.mulch_silver;
+  const mulchDef = useSilverMulchOnSow ? Math.max(0, need - (state.inv.mulch_silver || 0)) : 0;
+  const mulchPacks = mulchDef > 0 ? Math.ceil(mulchDef / mulchItem.packUnits) : 0;
+  const totalCost = seedPacks * seedItem.price + mulchPacks * mulchItem.price;
+  if (state.cash < totalCost) return toast(ERRORS.E01);
+  if (seedPacks > 0 && !buyShopItem(seedItem.id, seedPacks, { silent: true, skipRender: true })) return;
+  if (mulchPacks > 0 && !buyShopItem('mulch_silver', mulchPacks, { silent: true, skipRender: true })) return;
   sowCrop(idx, code);
 }
 
@@ -2790,7 +3350,7 @@ function fallowBed(idx) {
 
 function waterBed(idx) {
   const bed = state.beds[idx];
-  const mode = IRRIG_MODES[state.irrigationMode] || IRRIG_MODES.manual;
+  const mode = getBedIrrigMode(bed);
   const activeMult = getBedActiveMult(bed);
   const cost = mode.cost * activeMult;
   if (state.cash < cost) return toast(ERRORS.E01);
@@ -2802,17 +3362,47 @@ function waterBed(idx) {
 }
 
 function waterAllBeds() {
-  const mode = IRRIG_MODES[state.irrigationMode] || IRRIG_MODES.manual;
   const targets = state.beds.filter(b => b.unlocked && b.crop && b.water < 85);
   if (!targets.length) return toast('目前沒有需要澆水的地塊');
   const totalBedsCount = targets.reduce((s, b) => s + getBedActiveMult(b), 0);
-  const totalCost = totalBedsCount * mode.cost;
+  const totalCost = targets.reduce((s, b) => s + getBedIrrigMode(b).cost * getBedActiveMult(b), 0);
   if (state.cash < totalCost) return toast(`現金不足（全園共 ${totalBedsCount} 畦需 NT$ ${totalCost.toLocaleString()}）`);
   state.cash -= totalCost;
   state.totalExpense += totalCost;
-  targets.forEach(b => { b.water = Math.min(100, b.water + mode.waterGain); });
-  addLog(`全園 ${targets.length} 格（共 ${totalBedsCount} 畦）完成${mode.name}（合計 NT$ ${totalCost.toLocaleString()}）。`);
+  targets.forEach(b => {
+    const m = getBedIrrigMode(b);
+    b.water = Math.min(100, b.water + m.waterGain);
+  });
+  addLog(`全園 ${targets.length} 格（共 ${totalBedsCount} 畦）依各格管線完成澆水（合計 NT$ ${totalCost.toLocaleString()}）。`);
   toast(`已為 ${targets.length} 格（${totalBedsCount} 畦）澆水（NT$ ${totalCost.toLocaleString()}）`);
+  renderAll();
+}
+
+function fertAllBeds() {
+  if ((state.inv.tool_bulk_fert || 0) <= 0) {
+    return toast('尚未購置「電動背負式施肥機」，請至農會倉庫購買');
+  }
+  const targets = state.beds.filter(b => b.unlocked && b.crop && (b.fertLevel ?? 65) < 70);
+  if (!targets.length) return toast('目前沒有肥力低於 70% 的地塊需要追肥');
+  let doneSlots = 0;
+  let usedUnits = 0;
+  let skippedSlots = 0;
+  targets.forEach(b => {
+    const need = getBedActiveMult(b);
+    if ((state.inv.fert_43 || 0) >= need) {
+      state.inv.fert_43 -= need;
+      b.fertLevel = Math.min(100, (b.fertLevel ?? 65) + 30);
+      b.fertBonus = Math.min(0.25, Math.round((b.fertBonus + 0.12) * 100) / 100);
+      doneSlots += 1;
+      usedUnits += need;
+    } else {
+      skippedSlots += 1;
+    }
+  });
+  if (doneSlots === 0) return toast('倉庫台肥 43 號複合肥庫存不足，請先補貨');
+  const skipTxt = skippedSlots > 0 ? `（另有 ${skippedSlots} 格因庫存不足略過）` : '';
+  addLog(`使用電動背負式施肥機全園追肥：完成 ${doneSlots} 格（消耗台肥 43 號 ${usedUnits} 畦次）${skipTxt}。`);
+  toast(`全園追肥完成 ${doneSlots} 格（耗 ${usedUnits} 畦次）${skipTxt}`);
   renderAll();
 }
 
@@ -2890,15 +3480,25 @@ function buyAndInstallNet(idx, allowReplace = false) {
   installNet(idx, allowReplace);
 }
 
-function treatBed(idx) {
+function upsertBedTreatment(bed, itemId, duration) {
+  if (!Array.isArray(bed.treatments)) bed.treatments = [];
+  const exist = bed.treatments.find(t => t.itemId === itemId);
+  if (exist) exist.daysLeft = Math.max(exist.daysLeft, duration);
+  else bed.treatments.push({ itemId, daysLeft: duration });
+}
+
+function treatBed(idx, chosenItemId = null) {
   const bed = state.beds[idx];
   if (!bed.pest) return toast(ERRORS.E04);
-  const spec = getPestTreatSpec(bed);
+  const opts = getPestTreatmentOptions(bed);
+  if (!opts.length) return toast(ERRORS.E04);
+  const spec = (chosenItemId && opts.find(o => o.itemId === chosenItemId)) || opts[0];
   const pid = spec.pid;
   if (pid === 'bulbul') {
     bed.pest = null;
-    addLog(`${getSlotLabel(bed)}完成白頭翁驅趕作業。`);
-    toast('已完成驅鳥');
+    upsertBedTreatment(bed, 'scare_bird', 2);
+    addLog(`${getSlotLabel(bed)}完成白頭翁驅趕作業（維持 2 天驅鳥威嚇，長遠建議架設防蟲網）。`);
+    toast('已完成驅鳥（威嚇持續 2 天）');
   } else if (pid === 'soft_rot') {
     bed.pest = null;
     bed.health = Math.max(15, bed.health - 8);
@@ -2907,19 +3507,39 @@ function treatBed(idx) {
   } else {
     if ((state.inv[spec.itemId] || 0) < spec.needUnits) return toast(ERRORS.E02);
     state.inv[spec.itemId] -= spec.needUnits;
-    bed.pest = null;
-    const itemShort = spec.item.name.split('（')[0];
-    addLog(`${getSlotLabel(bed)}使用${itemShort}（消耗 ${spec.needUnits} 畦次），控制${PESTS[pid].name}。`);
-    toast(`${PESTS[pid].name}已防治`);
+    upsertBedTreatment(bed, spec.itemId, spec.duration);
+    bed.pest.days = 0;
+    if (spec.efficacy === 'high') {
+      if (bed.pest.level > 1) {
+        bed.pest.level -= 1;
+        bed.pest.medTicks = 0;
+        addLog(`${getSlotLabel(bed)}施用${spec.shortName}（特效・耗 ${spec.needUnits} 畦次，藥效持續 ${spec.duration} 天）：${PESTS[pid].name}立刻壓降至 Lv.${bed.pest.level}，隔日持續壓制。`);
+        toast(`${spec.shortName}生效：降為 Lv.${bed.pest.level}（藥效 ${spec.duration} 天）`);
+      } else {
+        bed.pest.knockdown = true;
+        addLog(`${getSlotLabel(bed)}施用${spec.shortName}（特效・耗 ${spec.needUnits} 畦次，藥效持續 ${spec.duration} 天）：已制伏 Lv.1 ${PESTS[pid].name}，隔日清零並持續防護。`);
+        toast(`${spec.shortName}生效：已制伏（藥效持續 ${spec.duration} 天）`);
+      }
+    } else if (spec.efficacy === 'med') {
+      bed.pest.medTicks = bed.pest.medTicks || 0;
+      addLog(`${getSlotLabel(bed)}施用${spec.shortName}（中效・耗 ${spec.needUnits} 畦次，藥效持續 ${spec.duration} 天）：已止住${PESTS[pid].name}惡化並減損 65%，每 2 天降 1 級。`);
+      toast(`${spec.shortName}（中效）：止惡化並持續壓制 ${spec.duration} 天`);
+    } else {
+      bed.pest.medTicks = bed.pest.medTicks || 0;
+      addLog(`${getSlotLabel(bed)}施用${spec.shortName}（微效・耗 ${spec.needUnits} 畦次，藥效持續 ${spec.duration} 天）：略減${PESTS[pid].name}損害 40%，每 3 天降 1 級（建議換特效資材）。`);
+      toast(`${spec.shortName}（微效）：緩慢壓制 ${spec.duration} 天`);
+    }
   }
   if (state.ledger) state.ledger.pestTreated += 1;
   renderAll();
 }
 
-function buyAndTreatBed(idx) {
+function buyAndTreatBed(idx, chosenItemId = null) {
   const bed = state.beds[idx];
   if (!bed.pest) return toast(ERRORS.E04);
-  const spec = getPestTreatSpec(bed);
+  const opts = getPestTreatmentOptions(bed);
+  const spec = (chosenItemId && opts.find(o => o.itemId === chosenItemId)) || opts[0];
+  if (!spec) return toast(ERRORS.E04);
   if (!spec.free) {
     const deficit = Math.max(0, spec.needUnits - spec.stock);
     if (deficit > 0) {
@@ -2927,7 +3547,7 @@ function buyAndTreatBed(idx) {
       if (!buyShopItem(spec.itemId, packs, { silent: true, skipRender: true })) return;
     }
   }
-  treatBed(idx);
+  treatBed(idx, spec.itemId);
 }
 
 function harvestBed(idx) {
@@ -2973,12 +3593,16 @@ function harvestBed(idx) {
   bed.health = 100;
   bed.fertBonus = 0;
   bed.fertOrgUsed = false;
+  bed.mulch = false;
+  bed.treatments = [];
   bed.pest = null;
   bed.disaster = null;
+  bed.reliefEligible = null;
+  bed.reliefClaimedThisCrop = false;
   renderAll();
 }
 
-/* Day Simulation: Endless 365-Day Cycle + Strict Taipei Local Hazards + 3-Day Fallow + Natural Recovery */
+/* Day Simulation: Endless 365-Day Cycle + Credit Union + Auto-Water/Fert + Relief + Multi-Day IPM */
 function simulateOneDay() {
   let rolledYear = false;
   if (state.dayIdx >= GAME_DATA.weather.length - 1) {
@@ -3010,6 +3634,82 @@ function simulateOneDay() {
     dayNotes.push({ cls: 'ok', bedIdx: -1, text: `完成第 ${state.year - 1} 年 365 天，邁入第 ${state.year} 年！農園進度完整保留並循環新年度。` });
   }
   checkBirthdayReward(dayNotes);
+
+  // Farmers' Association Credit Union daily accrual, fixed-deposit maturity & 30-day interest settlement
+  const bank = state.bank;
+  if (bank) {
+    if (bank.savings > 0) {
+      bank.savingsAccrued = (bank.savingsAccrued || 0) + bank.savings * (BANK_CONFIG.savingsRate / 365);
+    }
+    if (Array.isArray(bank.fixedDeposits) && bank.fixedDeposits.length) {
+      const stillActive = [];
+      bank.fixedDeposits.forEach(fd => {
+        if (state.totalDays - fd.startTotalDay >= fd.termDays) {
+          const interest = Math.max(1, Math.floor(fd.principal * fd.rate * (fd.termDays / 365)));
+          bank.savings += fd.principal + interest;
+          state.totalRevenue += interest;
+          bank.totalInterestEarned = (bank.totalInterestEarned || 0) + interest;
+          addLog(`農會信用部：30 天定存到期，本金 NT$ ${fd.principal.toLocaleString()} ＋ 利息 NT$ ${interest} 已轉入活存帳戶。`);
+          dayNotes.push({ cls: 'ok', bedIdx: -1, text: `農會信用部：30 天定存到期入帳活存 NT$ ${(fd.principal + interest).toLocaleString()}（含息 NT$ ${interest}）。` });
+        } else {
+          stillActive.push(fd);
+        }
+      });
+      bank.fixedDeposits = stillActive;
+    }
+    if ((bank.youthLoan || 0) > 0 || (bank.reliefLoan || 0) > 0) {
+      bank.loanInterestAccrued = (bank.loanInterestAccrued || 0)
+        + (bank.youthLoan || 0) * (BANK_CONFIG.youthLoanRate / 365)
+        + (bank.reliefLoan || 0) * (BANK_CONFIG.reliefLoanRate / 365);
+    }
+    if (state.totalDays - (bank.lastSettleDay || 0) >= 30) {
+      bank.lastSettleDay = state.totalDays;
+      const earnInt = Math.floor(bank.savingsAccrued || 0);
+      if (earnInt >= 1) {
+        bank.savings += earnInt;
+        bank.savingsAccrued -= earnInt;
+        state.totalRevenue += earnInt;
+        bank.totalInterestEarned = (bank.totalInterestEarned || 0) + earnInt;
+        addLog(`農會信用部：30 日活存結息入帳 NT$ ${earnInt.toLocaleString()}。`);
+        dayNotes.push({ cls: 'ok', bedIdx: -1, text: `農會信用部：活期儲蓄結息 NT$ ${earnInt.toLocaleString()} 已存入活存。` });
+      }
+      const dueInt = (bank.loanInterestAccrued || 0) >= 1 ? Math.ceil(bank.loanInterestAccrued) : 0;
+      if (dueInt >= 1) {
+        bank.loanInterestAccrued = 0;
+        state.totalExpense += dueInt;
+        bank.totalInterestPaid = (bank.totalInterestPaid || 0) + dueInt;
+        let remain = dueInt;
+        if (state.cash >= remain) {
+          state.cash -= remain;
+          remain = 0;
+        } else {
+          remain -= state.cash;
+          state.cash = 0;
+          const fromSav = Math.min(bank.savings || 0, remain);
+          bank.savings -= fromSav;
+          remain -= fromSav;
+          if (remain > 0) bank.reliefLoan = (bank.reliefLoan || 0) + remain;
+        }
+        addLog(`農會信用部：30 日貸款利息結算 NT$ ${dueInt.toLocaleString()}${remain > 0 ? `（餘額不足，其中 NT$ ${remain} 轉列紓困本金）` : ''}。`);
+        dayNotes.push({ cls: 'warn', bedIdx: -1, text: `農會信用部：本期專案農貸結息扣款 NT$ ${dueInt.toLocaleString()}。` });
+      }
+    }
+  }
+
+  // Agricultural Natural Disaster Cash Relief payouts (5-day review delay)
+  if (Array.isArray(state.reliefClaims) && state.reliefClaims.length) {
+    state.reliefClaims.forEach(cl => {
+      if (cl.status === 'pending' && state.totalDays >= cl.payoutTotalDay) {
+        cl.status = 'paid';
+        state.cash += cl.amount;
+        state.totalRevenue += cl.amount;
+        if (state.ledger) state.ledger.reliefReceived = (state.ledger.reliefReceived || 0) + cl.amount;
+        addLog(`農業部天然災害現金救助撥款：第 ${cl.bedId} 畦（${cl.cropName}）核撥 NT$ ${cl.amount.toLocaleString()} 入帳。`);
+        dayNotes.push({ cls: 'ok', bedIdx: -1, text: `天災現金救助撥款入帳：第 ${cl.bedId} 畦（${cl.cropName}）實領 NT$ ${cl.amount.toLocaleString()}。` });
+      }
+    });
+  }
+
   const publishedToday = NEWS_ISSUES_2025.find(n => n.dayIdx === state.dayIdx);
   if (publishedToday) {
     addLog(`📰 《台灣農情報》第 ${publishedToday.issueNo} 期出刊：${publishedToday.title}`);
@@ -3025,8 +3725,16 @@ function simulateOneDay() {
     dayNotes.push({ cls: '', bedIdx: -1, text: `全台產地快訊：${externalEvent.name}主要影響外縣市，臺北站今日降雨 ${rain} mm，本園無災損，但可留意批發菜價走揚。` });
   }
 
+  let autoIrrigSlots = 0;
+  let autoIrrigCost = 0;
+  let autoFertSlots = 0;
+  let autoFertUnits = 0;
+
   state.beds.forEach((bed, bIdx) => {
     if (!bed.unlocked) return;
+    if (bed.reliefEligible && state.totalDays > bed.reliefEligible.deadlineTotalDay) {
+      bed.reliefEligible = null;
+    }
     if (!bed.crop) {
       if (bed.fallowActive) {
         bed.fallowDays += 1;
@@ -3042,6 +3750,7 @@ function simulateOneDay() {
       return;
     }
     const c = CROPS[bed.crop];
+    const activeMult = getBedActiveMult(bed);
     const prevStage = getCropStage(bed);
     const step = evaluateCropGrowthStep(bed, c, { tavg, tmax, tmin, rh, rain, dateStr, stage: prevStage });
     bed.slowTick = step.slowTick;
@@ -3051,22 +3760,57 @@ function simulateOneDay() {
       bed.health = Math.max(step.healthFloor || 15, bed.health + step.healthDelta);
     }
 
-    // Stage- & crop-specific water and fertilizer consumption + natural rainfall
+    // Stage- & crop-specific water and fertilizer consumption + silver-black mulch conservation + natural rainfall
     const curStage = getCropStage(bed);
     const stMult = STAGE_CONSUMPTION[curStage] || STAGE_CONSUMPTION[2];
     if (curStage > prevStage) {
       dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}成長進入「${STAGE_NAMES[curStage]}」期！` });
     }
     const baseEvap = 7 + Math.max(0, tmax - 21) * 0.75 - (rh > 80 ? 2.5 : 0);
-    const waterLoss = Math.max(3, Math.round(baseEvap * (c.waterNeed || 1) * stMult.water));
+    let waterLoss = Math.max(3, Math.round(baseEvap * (c.waterNeed || 1) * stMult.water));
+    if (bed.mulch) waterLoss = Math.max(2, Math.round(waterLoss * 0.75));
     const rainGain = Math.min(75, Math.round(rain * 1.5));
     let nextWater = Math.max(0, Math.min(100, bed.water - waterLoss + rainGain));
-    // Heavy rain / flood saturates soil so a flooded bed never simultaneously reports drought
     if (rain >= 40) nextWater = Math.max(nextWater, 88);
     bed.water = nextWater;
 
-    const fertLoss = Math.max(1, Math.round(2.6 * (c.fertNeed || 1) * stMult.fert));
+    let fertLoss = Math.max(1, Math.round(2.6 * (c.fertNeed || 1) * stMult.fert));
+    if (bed.mulch) fertLoss = Math.max(1, Math.round(fertLoss * 0.85));
     bed.fertLevel = Math.max(0, (bed.fertLevel ?? 65) - fertLoss);
+
+    // Rain-sensing auto-irrigation controller (wired beds only, rain < 5 mm, below user threshold)
+    if ((state.inv.auto_irrig_ctrl || 0) > 0 && state.automation.autoIrrigEnabled && rain < 5 && bed.irrigLevel !== 'manual' && bed.water < state.automation.autoIrrigThreshold) {
+      const m = getBedIrrigMode(bed);
+      const cost = m.cost * activeMult;
+      if (state.cash >= cost) {
+        state.cash -= cost;
+        state.totalExpense += cost;
+        bed.water = Math.min(100, bed.water + m.waterGain);
+        autoIrrigSlots += 1;
+        autoIrrigCost += cost;
+      }
+    }
+
+    // Auto-fertilization controller (when below user threshold and warehouse has stock)
+    if ((state.inv.auto_fert_ctrl || 0) > 0 && state.automation.autoFertEnabled && bed.fertLevel < state.automation.autoFertThreshold) {
+      let useItem = state.automation.autoFertItem === 'fert_org' ? 'fert_org' : 'fert_43';
+      if (useItem === 'fert_org' && bed.fertOrgUsed) useItem = 'fert_43';
+      if ((state.inv[useItem] || 0) >= activeMult) {
+        state.inv[useItem] -= activeMult;
+        if (useItem === 'fert_43') {
+          bed.fertLevel = Math.min(100, bed.fertLevel + 30);
+          bed.fertBonus = Math.min(0.25, Math.round((bed.fertBonus + 0.12) * 100) / 100);
+        } else {
+          bed.fertOrgUsed = true;
+          bed.fertLevel = Math.min(100, bed.fertLevel + 20);
+          bed.fertBonus = Math.min(0.25, Math.round((bed.fertBonus + 0.08) * 100) / 100);
+          bed.sameFamilyStreak = Math.max(1, bed.sameFamilyStreak - 1);
+        }
+        autoFertSlots += 1;
+        autoFertUnits += activeMult;
+      }
+    }
+
     if (bed.water <= 25) {
       bed.health = Math.max(10, bed.health - 6);
       stopReasons.push(`${getSlotLabel(bed)}嚴重缺水`);
@@ -3103,23 +3847,89 @@ function simulateOneDay() {
       }
     }
 
-    // Severity-tiered pest escalation & neighbor spread
+    // Agricultural Natural Disaster Cash Relief qualification (Lv.2+ local disaster & damage >= 20%)
+    if (bed.disaster && bed.disaster.level >= RELIEF_CONFIG.minDisasterLevel && bed.health <= (100 - RELIEF_CONFIG.minDamagePct) && !bed.reliefClaimedThisCrop) {
+      const rt = getCropReliefTier(bed.crop);
+      const amount = rt.perBed * activeMult;
+      const damagePct = 100 - bed.health;
+      const evName = bed.disaster.eventName || DISASTERS[bed.disaster.type].name;
+      const isNewQual = !bed.reliefEligible;
+      bed.reliefEligible = {
+        eventName: evName,
+        disasterTotalDay: state.totalDays,
+        deadlineTotalDay: state.totalDays + RELIEF_CONFIG.claimWindowDays,
+        cropCode: bed.crop,
+        bedsCount: activeMult,
+        amount,
+        damagePct
+      };
+      if (isNewQual) {
+        addLog(`${getSlotLabel(bed)}${c.name}受${evName}影響損害率達 ${damagePct}%，符合農業天然災害現金救助申報資格（約 NT$ ${amount.toLocaleString()}，10 天內至「農會金融」申報）。`);
+        dayNotes.push({ cls: 'warn', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}損害率 ${damagePct}%，符合天災現金救助資格（約 NT$ ${amount.toLocaleString()}，限 10 天內申報）。` });
+      }
+    }
+
+    // Multi-day & efficacy-tiered IPM resolution + residual protection + neighbor spread
     if (bed.pest) {
-      bed.pest.days += 1;
-      if (bed.pest.days >= 4 && bed.pest.level < 3) bed.pest.level = 3;
-      else if (bed.pest.days >= 2 && bed.pest.level < 2) bed.pest.level = 2;
+      const pName = PESTS[bed.pest.id].name;
       const lvInfo = getPestLevelInfo(bed.pest);
-      bed.health = Math.max(10, bed.health - lvInfo.daily_health_loss);
-      if (lvInfo.spread_days > 0 && bed.pest.days % lvInfo.spread_days === 0) {
-        spreadQueue.push({ fromIdx: bIdx, pestId: bed.pest.id });
+      const eff = getBestActiveTreatmentEfficacy(bed, bed.pest.id);
+      if (eff === 'high') {
+        if (bed.pest.knockdown || bed.pest.level <= 1) {
+          bed.pest = null;
+          addLog(`${getSlotLabel(bed)}${c.name}的${pName}已在特效資材藥效下完全清除。`);
+          dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}的${pName}已完全清除，藥效餘期持續防護中。` });
+        } else {
+          bed.pest.level -= 1;
+          bed.pest.days = 0;
+          dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${pName}受特效藥效壓制，已降至 Lv.${bed.pest.level}。` });
+        }
+      } else if (eff === 'med') {
+        const dmg = Math.floor(lvInfo.daily_health_loss * 0.35);
+        if (dmg > 0) bed.health = Math.max(10, bed.health - dmg);
+        bed.pest.medTicks = (bed.pest.medTicks || 0) + 1;
+        if (bed.pest.medTicks >= 2) {
+          bed.pest.medTicks = 0;
+          bed.pest.level -= 1;
+          if (bed.pest.level <= 0) {
+            bed.pest = null;
+            addLog(`${getSlotLabel(bed)}${c.name}的${pName}在中效資材連日壓制下已清除。`);
+            dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}的${pName}經中效藥劑壓制已清除！` });
+          } else {
+            dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${pName}在中效壓制下緩慢降至 Lv.${bed.pest.level}。` });
+          }
+        }
+      } else if (eff === 'low') {
+        const dmg = Math.floor(lvInfo.daily_health_loss * 0.6);
+        if (dmg > 0) bed.health = Math.max(10, bed.health - dmg);
+        bed.pest.medTicks = (bed.pest.medTicks || 0) + 1;
+        if (bed.pest.medTicks >= 3) {
+          bed.pest.medTicks = 0;
+          bed.pest.level -= 1;
+          if (bed.pest.level <= 0) {
+            bed.pest = null;
+            addLog(`${getSlotLabel(bed)}${c.name}的${pName}已清除。`);
+            dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}的${pName}已緩慢清除。` });
+          }
+        }
+      } else {
+        bed.pest.days += 1;
+        if (bed.pest.days >= 4 && bed.pest.level < 3) bed.pest.level = 3;
+        else if (bed.pest.days >= 2 && bed.pest.level < 2) bed.pest.level = 2;
+        const nextLv = getPestLevelInfo(bed.pest);
+        bed.health = Math.max(10, bed.health - nextLv.daily_health_loss);
+        if (nextLv.spread_days > 0 && bed.pest.days % nextLv.spread_days === 0) {
+          spreadQueue.push({ fromIdx: bIdx, pestId: bed.pest.id });
+        }
       }
     } else {
       let risk = 4;
       if (bed.sameFamilyStreak >= 2) risk += (bed.sameFamilyStreak - 1) * 4;
       if (rh >= 80 && tavg >= 18 && tavg <= 28) risk += 3;
-      const irrigRisk = (IRRIG_MODES[state.irrigationMode] || IRRIG_MODES.manual).wetRisk;
+      const irrigRisk = getBedIrrigMode(bed).wetRisk;
       if (rh >= 78) risk = Math.max(1, risk + irrigRisk);
       if (bed.netDurability > 0) risk = Math.max(1, Math.round(risk * 0.35));
+      if (bed.mulch) risk = Math.max(1, Math.round(risk * 0.85));
       state.prdCounter += risk;
       if (state.prdCounter >= 100) {
         state.prdCounter -= 100;
@@ -3134,13 +3944,22 @@ function simulateOneDay() {
             if (hot.length) preferred = hot;
           }
           const pick = preferred[(state.dayIdx + bed.id) % preferred.length];
-          bed.pest = { id: pick.id, level: 1, days: 1 };
-          if (state.ledger) state.ledger.pestEvents += 1;
-          stopReasons.push(`${getSlotLabel(bed)}出現${pick.name}`);
-          addLog(`${getSlotLabel(bed)}偵測到${pick.name}（Lv.1 初期），請儘早處理以免惡化或擴散。`);
-          dayNotes.push({ cls: 'danger', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}出現${pick.name}（Lv.1 初期）！` });
+          const deflectedByMulch = bed.mulch && (pick.id === 'aphid' || pick.id === 'flea_beetle') && (((state.dayIdx * 7 + bed.id * 3) % 100) < 55);
+          const blockedByTreat = ['high', 'med'].includes(getBestActiveTreatmentEfficacy(bed, pick.id));
+          if (!deflectedByMulch && !blockedByTreat) {
+            bed.pest = { id: pick.id, level: 1, days: 1 };
+            if (state.ledger) state.ledger.pestEvents += 1;
+            stopReasons.push(`${getSlotLabel(bed)}出現${pick.name}`);
+            addLog(`${getSlotLabel(bed)}偵測到${pick.name}（Lv.1 初期），請儘早處理以免惡化或擴散。`);
+            dayNotes.push({ cls: 'danger', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}出現${pick.name}（Lv.1 初期）！` });
+          }
         }
       }
+    }
+
+    // Decrement active treatment residual durations
+    if (Array.isArray(bed.treatments) && bed.treatments.length) {
+      bed.treatments = bed.treatments.map(t => ({ ...t, daysLeft: (t.daysLeft || 0) - 1 })).filter(t => t.daysLeft > 0);
     }
 
     // Natural daily health recovery when well-cared-for (no pest/disaster, optimal temp, water & fert >= 50%, not overripe)
@@ -3162,12 +3981,22 @@ function simulateOneDay() {
     }
   });
 
+  if (autoIrrigSlots > 0) {
+    addLog(`雨感自動灌溉控制器：已自動為 ${autoIrrigSlots} 格裝管地塊補水（扣款 NT$ ${autoIrrigCost.toLocaleString()}）。`);
+    dayNotes.push({ cls: 'ok', bedIdx: -1, text: `雨感自動灌溉：已自動為 ${autoIrrigSlots} 格地塊補水（NT$ ${autoIrrigCost.toLocaleString()}）。` });
+  }
+  if (autoFertSlots > 0) {
+    addLog(`水肥一體自動控制器：已自動為 ${autoFertSlots} 格地塊追肥（消耗倉庫 ${autoFertUnits} 畦次）。`);
+    dayNotes.push({ cls: 'ok', bedIdx: -1, text: `自動施肥控制器：已自動為 ${autoFertSlots} 格地塊追肥（耗 ${autoFertUnits} 畦次）。` });
+  }
+
   // Apply neighbor spread from untreated Lv.2/Lv.3 pests
   spreadQueue.forEach(sp => {
     const neighbors = [sp.fromIdx - 1, sp.fromIdx + 1].filter(i => i >= 0 && i < 10);
     for (const ni of neighbors) {
       const nb = state.beds[ni];
-      if (nb.unlocked && nb.crop && !nb.pest && nb.netDurability === 0 && PESTS[sp.pestId].targets.includes(nb.crop)) {
+      const nbBlocked = ['high', 'med'].includes(getBestActiveTreatmentEfficacy(nb, sp.pestId));
+      if (nb.unlocked && nb.crop && !nb.pest && nb.netDurability === 0 && !nbBlocked && PESTS[sp.pestId].targets.includes(nb.crop)) {
         nb.pest = { id: sp.pestId, level: 1, days: 1 };
         if (state.ledger) state.ledger.pestSpreads += 1;
         stopReasons.push(`${PESTS[sp.pestId].name}擴散至${getSlotLabel(nb)}`);
@@ -3255,7 +4084,9 @@ const SHORTCUT_LIST = [
   { keys: 'F', desc: '依設定天數快轉' },
   { keys: 'W', desc: '目前地塊澆水' },
   { keys: 'Shift + W', desc: '全園一併澆水' },
+  { keys: 'Shift + B', desc: '全園追肥（購施肥機後）' },
   { keys: 'H', desc: '採收或搶收目前地塊' },
+  { keys: 'B', desc: '開啟農會金融／自動化' },
   { keys: 'S', desc: '開啟農會倉庫' },
   { keys: 'R', desc: '開啟經營報表' },
   { keys: 'N', desc: '閱讀《台灣農情報》' },
@@ -3278,25 +4109,25 @@ const TUTORIAL_STEPS = [
   {
     title: '歡迎開園！無債起步的 NT$ 5,000 週轉金',
     bullets: [
-      '為了不背債，你把積蓄幾乎都投入在整好眼前的 <strong>4 畦農地</strong>、添購基本農具與少量初期種子、肥料和 1 組防蟲網，所以手邊只剩 <strong>NT$ 5,000</strong> 週轉金。',
-      '建議初期先種生長期短的葉菜類（如小白菜 25 天、菠菜 35 天），等資金回籠後再依序開墾第 5 ~ 10 畦（半分地）。',
-      '開墾滿 10 畦後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面升級成 1 分地（每格 2 畦）與 2 分地（每格 4 畦）。'
+      '為了不背債，你把積蓄幾乎都投入在整好眼前的 <strong>4 畦農地</strong>、添購基本農具與少量初期種子、肥料、蘇力菌和 1 組防蟲網，所以手邊只剩 <strong>NT$ 5,000</strong> 週轉金。',
+      '建議初期先種生長期短的當季葉菜（如小白菜 25 天、菠菜 35 天）；資金吃緊或想提早擴建時，也可到頂部<strong>「農會金融」</strong>（<kbd>B</kbd>）申辦低利專案農貸或存定存生息。',
+      '開墾滿 10 畦（半分地）後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面升級成 1 分地（每格 2 畦）與 2 分地（每格 4 畦）。'
     ]
   },
   {
-    title: '日常照顧、本頁直購與健康自然恢復',
+    title: '分格管線、銀黑布、多日防治與健康自然恢復',
     bullets: [
-      '點選任一地塊即可播種、澆水、追肥、防治與架網；遇到種子或資材缺貨時，直接在操作頁點<strong>「買並使用」</strong>即可補貨並立即施用，不必來回切換倉庫。',
-      '作物若曾受缺水、病蟲害或風雨扣損健康度，只要先清除病蟲害，並在適溫期維持<strong>水分 ≥ 50%、肥力 ≥ 50%</strong>，健康度就會每天自然恢復 <strong>+2% ~ +4%</strong>（上限 100%）。',
-      '防蟲網平時相當耐用（採收僅老化 <strong>-3%</strong>），但遇臺北天災強風豪雨會大幅受損（<strong>-10% ~ -45%</strong>）；耐久降到 <strong>≤ 60%</strong> 時可主動換新。'
+      '點選任一地塊即可播種（可勾選<strong>鋪設銀黑塑膠布</strong>保濕又驅蚜／葉蚤）、單獨為該格鋪設<strong>噴灌／滴灌管線</strong>，並可於倉庫購置<strong>雨感自動灌溉、一鍵施肥機與自動施肥控制器</strong>。',
+      '病蟲害防治採<strong>真實多日藥效與對症分級</strong>：例如蘇力菌對菜青蟲特效、苦楝油對蚜蟲特效但對菜青蟲僅中效（需連日壓制而非一次清零），藥效期內並能防復發。',
+      '作物若曾受缺水、病蟲害或風雨扣損，只要清除病蟲害並在適溫期維持<strong>水分與肥力 ≥ 50%</strong>，健康度每日自然恢復 <strong>+2% ~ +4%</strong>。'
     ]
   },
   {
-    title: '2025 實測行情、農情報紙與實用工具',
+    title: '2025 實測行情、農情報紙與天災現金救助',
     bullets: [
-      '天氣與批發菜價全數對應 <strong>2025 年臺北站實測氣象</strong>與<strong>台北一果菜批發市場</strong>真實行情；可隨時點頂部<strong>「農情報紙」</strong>（快捷鍵 <kbd>N</kbd>）掌握已發生的菜價崩盤、天價與農情大事。',
-      '下方時間列可自由選擇<strong>快轉天數（2 ~ 30 天）</strong>並自動記憶，遇成熟、嚴重缺水、病蟲害或天災時仍會自動煞車提醒。',
-      '頂部「設定」可調整全局字體、手機排版與娛樂用「今天我生日！」；「存檔」支援<strong>下載／匯入 .json 存檔檔</strong>，電腦版按鈕旁也直接標註快捷鍵。'
+      '天氣與批發菜價對應 <strong>2025 年臺北站實測氣象</strong>與<strong>台北一果菜批發市場</strong>真實行情；可點頂部<strong>「農情報紙」</strong>（<kbd>N</kbd>）掌握已發生的菜價崩盤與天價節點。',
+      '若臺北本地遇 Lv.2 以上天災且受損達 <strong>20% 以上</strong>（健康 ≤ 80%），可於 10 天內至「農會金融」申報<strong>農業部天然災害現金救助</strong>（非國賠，依作物按實測面積核撥）。',
+      '下方時間列可自訂快轉天數（2 ~ 30 天）；頂部「設定」提供全局字體、手機排版與娛樂用「今天我生日！」，「存檔」支援 .json 檔案匯出與匯入。'
     ]
   }
 ];
@@ -3620,7 +4451,8 @@ function openTopicHelp(topic, arg) {
   if (topic === 'health') {
     return openModal('水分與健康度算法', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>每日水分</strong>：依 2025 臺北站當日最高溫與溼度計算蒸散量，再補上當日實測雨量（豪雨 ≥ 40 mm 時土壤會充分濕潤，不會同時缺水）；水分低於 25% 時每日健康 -6% 並觸發自動煞車提醒。</div>
+        <div><strong>每日水分與銀黑布保濕</strong>：依 2025 臺北站當日最高溫與溼度計算蒸散量，再補上當日實測雨量（豪雨 ≥ 40 mm 時土壤會充分濕潤，不會同時缺水）；鋪設<strong>銀黑塑膠布</strong>可減少 <strong>25%</strong> 水分蒸散與 <strong>15%</strong> 肥力流失。水分低於 25% 時每日健康 -6% 並觸發自動煞車提醒。</div>
+        <div><strong>分格灌溉與雨感自動補水</strong>：每格可單獨鋪設噴灌（NT$ 300／畦）或精準滴灌（NT$ 600／畦，由噴灌升級僅補差額 NT$ 300／畦）；購置「雨感定時自動灌溉控制器」後，非雨日（雨量 &lt; 5 mm）會自動為已鋪管地塊補水。</div>
         <div><strong>健康度自然恢復</strong>：當該格無病蟲害、無天災、處於適溫區間、未超過採收緩衝期，且水分與肥力皆 ≥ 50% 時，健康度每日自然恢復 <strong>+2%</strong>；若水分與肥力皆 ≥ 70%，升為每日 <strong>+3%</strong>；本期有施用生技有機肥再額外 <strong>+1%</strong>（最高 100%）。</div>
         <div><strong>健康度直接影響產量</strong>：採收量 ＝ 單畦基準產量 × 本期畦數倍數 × 搶收係數 × 逾期係數 ×（健康度 ÷ 100）× 肥力係數 × 病蟲害產量上限。</div>
       </div>
@@ -3631,6 +4463,7 @@ function openTopicHelp(topic, arg) {
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>台肥黑旺特 43 號複合肥</strong>：整包 40 kg／470 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +30%。</div>
         <div><strong>台肥生技 1 號有機肥</strong>：整包 20 kg／290 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +20%、降低 1 層連作風險，並讓健康自然恢復額外 +1%／天。</div>
+        <div><strong>全園追肥與自動施肥</strong>：購置「電動背負式施肥機」（NT$ 1,800）可解鎖「全園追肥」（<kbd>Shift + B</kbd>）；購置「水肥一體自動注入控制器」（NT$ 4,500）後，可於「農會金融 → 自動化」自訂低於幾 % 自動追肥與指定肥料。</div>
         <div><strong>規模放大</strong>：全園翻倍為每格 2 畦或 4 畦時，每次施用會等比例消耗 2 或 4 畦次；庫存不足可直接在操作頁點選購買。</div>
       </div>
     `, { restoreFn: restore });
@@ -3654,11 +4487,13 @@ function openTopicHelp(topic, arg) {
     `, { restoreFn: restore });
   }
   if (topic === 'warehouse') {
-    return openModal('倉庫整包資材：消耗型 vs 耐久型', `
+    return openModal('倉庫資材、多日防治與自動化設備', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>使用頁直購</strong>：播種、施肥、病蟲害防治與架網頁面在庫存不足或想補貨時，都能直接點選購入並立即使用或入庫，不必來回切換農會倉庫。</div>
-        <div><strong>消耗型資材</strong>：肥料、苦楝油、葵花油乳劑、苦茶粕與種子包皆整包購入，田間施用時依該格實際畦數按比例扣庫存。重度 Lv.3 病蟲害防治每畦需消耗 2 畦次。</div>
-        <div><strong>耐久型防蟲網折舊與換新</strong>：32 目防蟲防鳥網整捲 1,400 元（可架 2 畦），平時沒有天災時相當耐用，每期採收僅輕微老化 <strong>-3%</strong>；遇臺北豪雨或強風天災時才會大幅受損（Lv.1 <strong>-10%</strong>／Lv.2 <strong>-22%</strong>／Lv.3 <strong>-45%</strong>）。耐久降至 ≤ 40% 會顯示警示，降至 <strong>≤ 60%</strong> 即可主動更換新網（或買並換網）。</div>
+        <div><strong>使用頁直購</strong>：播種、施肥、病蟲害防治、銀黑布與架網頁面在庫存不足或想補貨時，都能直接點選購入並立即使用或入庫，不必來回切換農會倉庫。</div>
+        <div><strong>對症分級與多日藥效防治</strong>：苦楝油（500 ml／NT$ 320，持續 4 天：蚜蟲特效、菜青蟲中效、葉蚤微效）、蘇力菌 Bt（500 g／NT$ 420，持續 3 天：菜青蟲特效）、葵花油乳劑（持續 3 天：白粉病特效、蚜蟲中效）、苦茶粕（持續 5 天：蝸牛特效、葉蚤中效）。特效會立刻降 1 級並於 1 日內壓制清零；中效／微效不會一次清除，而是減損並每 2~3 天緩慢降級，藥效餘期並能防止復發。</div>
+        <div><strong>銀黑塑膠布</strong>：整捲 4 尺 × 400 m（NT$ 1,200／12 畦），播種時勾選鋪設，本期可驅避蚜蟲與黃條葉蚤（-55%）、減少水分蒸散 -25% 與肥力流失 -15%，採收後撕除。</div>
+        <div><strong>分格灌溉與自動化</strong>：噴灌（NT$ 300／畦）與滴灌（NT$ 600／畦，噴灌升滴灌僅補差額 NT$ 300／畦）可逐格鋪設；「雨感自動灌溉控制器」「電動背負式施肥機」「水肥一體自動控制器」皆為全園一次性設備。</div>
+        <div><strong>耐久型防蟲網折舊與換新</strong>：32 目防蟲防鳥網整捲 1,400 元（可架 2 畦），平時沒有天災時相當耐用，每期採收僅輕微老化 <strong>-3%</strong>；遇臺北豪雨或強風天災時才會大幅受損（Lv.1 <strong>-10%</strong>／Lv.2 <strong>-22%</strong>／Lv.3 <strong>-45%</strong>）。耐久降至 ≤ 40% 會顯示警示，降至 <strong>≤ 60%</strong> 即可主動更換新網。</div>
       </div>
     `, { restoreFn: restore });
   }
@@ -3694,12 +4529,11 @@ function openTopicHelp(topic, arg) {
   openModal('系統說明、透明公式與快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
       <div>畫面各處都有 <strong>?</strong> 小問號按鈕，點一下就能查看該項目的詳細說明與透明算法；頂部「設定」可調整全局字體大小、自訂快轉天數、手機版排版與娛樂用「今天我生日！」。</div>
-      <div><strong>《台灣農情報》</strong>：點頂部「農情報紙」（快捷鍵 <kbd>N</kbd>）即可閱讀當年度已出刊的真實菜價與氣象大事（含高麗菜崩盤、颱風季天價與復耕回檔等關鍵節點）。</div>
-      <div><strong>年度無限循環</strong>：每 365 天循環一次 2025 年實測氣象與批發菜價，過完年末自動邁入第 2 年、第 3 年繼續經營，不會強制結束遊戲。</div>
-      <div><strong>土地開墾與全園翻倍</strong>：無債起步攜帶 NT$ 5,000 週轉金，開局 4 畦逐步開墾滿 10 畦（半分地）後，可依序全園翻倍擴建為 1 分地（每格 2 畦）與 2 分地（每格 4 畦），消耗與產量皆等比例放大。</div>
-      <div><strong>防蟲網真實折舊</strong>：平時無天災採收僅老化 -3%，遇臺北強風豪雨天災才會大幅折損（-10% ~ -45%）。</div>
-      <div><strong>健康自然恢復</strong>：無病蟲害、無天災、適溫且水分與肥力 ≥ 50% 時，每日健康自然恢復 +2% ~ +4%（上限 100%）。</div>
-      <div><strong>病蟲害嚴重程度分級</strong>：採保底遞增機制（無純亂數），未防治會由 Lv.1 惡化至 Lv.2、Lv.3；Lv.3 每畦需消耗 2 畦次資材，且 Lv.2／Lv.3 拖延會向相鄰未架網的地塊擴散。</div>
+      <div><strong>農會金融與天災現金救助（<kbd>B</kbd>）</strong>：對標台灣農會信用部真實利率（活存 0.80%、30 天定存 1.45%、青農專案貸款 1.415%、紓困貸款 1.915%）；遇臺北 Lv.2 以上天災且損害率 ≥ 20% 時，可依《農業天然災害救助辦法》（非國賠）於 10 天內申報現金救助，審核 5 天後入帳。</div>
+      <div><strong>分格灌溉與智慧自動化</strong>：噴灌／滴灌改為逐格鋪設與計價，另可購置雨感自動灌溉控制器、電動背負式施肥機（一鍵全園追肥 <kbd>Shift + B</kbd>）與水肥一體自動控制器。</div>
+      <div><strong>《台灣農情報》與年度循環</strong>：點「農情報紙」（<kbd>N</kbd>）閱讀已出刊的真實菜價與氣象大事；每 365 天循環一次 2025 實測週期，自動邁入下一年繼續經營。</div>
+      <div><strong>多日對症防治與銀黑布</strong>：資材依對症效果分「特效／中效／微效」且持續 3~5 天（含餘期防護），不會全數一次清零；播種時可加鋪銀黑塑膠布驅蚜／葉蚤並保濕。</div>
+      <div><strong>防蟲網真實折舊與健康恢復</strong>：防蟲網採收老化 -3%、天災風雨折損 -10%~-45%；無病蟲害、無天災、適溫且水肥 ≥ 50% 時健康每日自然恢復 +2%~+4%。</div>
       <div><strong>實拍圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），蟲類預設完全模糊、點一下才顯示；非實際菜種之幼苗與災損代表圖皆標註「（示意圖，非實際菜種）」。</div>
       <div style="margin-top:4px;font-weight:700;">電腦版鍵盤快捷鍵（於輸入框中自動停用）</div>
       ${renderShortcutLegendHtml()}
@@ -3775,10 +4609,277 @@ function openNewsModal(tab = 'current', isTabSwitch = false) {
   });
 }
 
+function openBankModal(tab = 'credit', isTabSwitch = false) {
+  const bank = state.bank;
+  const auto = state.automation;
+  const eligibleBeds = getEligibleReliefBeds();
+  const fdTotal = (bank.fixedDeposits || []).reduce((s, f) => s + f.principal, 0);
+  const totalDebt = (bank.youthLoan || 0) + (bank.reliefLoan || 0);
+  const nextSettleIn = Math.max(0, 30 - (state.totalDays - (bank.lastSettleDay || 0)));
+  const youthCap = getYouthLoanCap();
+  const youthAvail = Math.max(0, youthCap - (bank.youthLoan || 0));
+  const reliefAvail = Math.max(0, BANK_CONFIG.reliefLoanCap - (bank.reliefLoan || 0));
+
+  let content = '';
+  if (tab === 'credit') {
+    const fdRows = (bank.fixedDeposits || []).length
+      ? bank.fixedDeposits.map(fd => {
+          const held = Math.max(0, state.totalDays - fd.startTotalDay);
+          const rem = Math.max(0, fd.termDays - held);
+          const estInt = Math.max(1, Math.floor(fd.principal * fd.rate * (fd.termDays / 365)));
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;background:var(--panel-soft);border:1px solid var(--border);border-radius:6px;font-size:0.75rem;">
+              <span><strong>NT$ ${fd.principal.toLocaleString()}</strong>（已存 ${held}／${fd.termDays} 天，剩 ${rem} 天，到期估息 NT$ ${estInt}）</span>
+              <button class="btn btn-sm" data-break-fd="${fd.id}">提前解約</button>
+            </div>`;
+        }).join('')
+      : `<div style="font-size:0.75rem;color:var(--muted);">目前尚無進行中的定期儲蓄存款。</div>`;
+
+    content = `
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+        <div class="stat-item"><div class="stat-k">手邊現金</div><div class="stat-v" style="font-size:0.875rem;">NT$ ${state.cash.toLocaleString()}</div></div>
+        <div class="stat-item"><div class="stat-k">活存＋定存</div><div class="stat-v" style="font-size:0.875rem;color:var(--accent);">NT$ ${(bank.savings + fdTotal).toLocaleString()}</div></div>
+        <div class="stat-item"><div class="stat-k">專案農貸負債</div><div class="stat-v" style="font-size:0.875rem;color:${totalDebt > 0 ? 'var(--danger)' : 'var(--text)'};">NT$ ${totalDebt.toLocaleString()}</div></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);padding:6px 9px;background:var(--panel-soft);border:1px solid var(--border);border-radius:7px;">
+        牌告利率參照全國農業金庫與農業部專案農貸實務・距離下次 30 日結息還有 <strong>${nextSettleIn} 天</strong>（累計息收 NT$ ${(bank.totalInterestEarned || 0).toLocaleString()} ／ 累計息支 NT$ ${(bank.totalInterestPaid || 0).toLocaleString()}）。
+      </div>
+      <div class="bank-grid">
+        <div class="bank-card">
+          <h4>活期儲蓄存款（年息 0.80%）</h4>
+          <div style="font-size:0.75rem;color:var(--muted);">目前餘額：<strong>NT$ ${bank.savings.toLocaleString()}</strong>・按日計息、每 30 天結息轉存，可隨時提領。</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="number" class="bank-input" id="inpSavAmt" min="100" step="500" value="1000" aria-label="活存存取金額">
+            <button class="btn btn-primary btn-sm" id="btnSavDeposit">存入</button>
+            <button class="btn btn-sm" id="btnSavWithdraw" ${bank.savings <= 0 ? 'disabled' : ''}>提領</button>
+            <button class="btn btn-sm" id="btnSavWithdrawAll" ${bank.savings <= 0 ? 'disabled' : ''}>全領</button>
+          </div>
+        </div>
+        <div class="bank-card">
+          <h4>30 天期定期儲蓄（年息 1.45%）</h4>
+          <div style="font-size:0.75rem;color:var(--muted);">最低起存 NT$ 1,000；到期本息自動入活存，提前解約按實存天數利息打 8 折。</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="number" class="bank-input" id="inpFdAmt" min="1000" step="1000" value="3000" aria-label="定存金額">
+            <button class="btn btn-primary btn-sm" id="btnFdOpen" ${state.cash < 1000 ? 'disabled' : ''}>開立定存</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">${fdRows}</div>
+        </div>
+        <div class="bank-card">
+          <h4>青壯年農民從農貸款（年息 1.415%）</h4>
+          <div style="font-size:0.75rem;color:var(--muted);">目前欠款：<strong>NT$ ${(bank.youthLoan || 0).toLocaleString()}</strong>・依農園規模核貸上限 NT$ ${youthCap.toLocaleString()}（尚可借 NT$ ${youthAvail.toLocaleString()}）。</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="number" class="bank-input" id="inpYouthAmt" min="500" step="1000" value="5000" aria-label="青農貸款金額">
+            <button class="btn btn-primary btn-sm" id="btnYouthBorrow" ${youthAvail < 500 ? 'disabled' : ''}>申貸</button>
+            <button class="btn btn-sm" id="btnYouthRepay" ${(bank.youthLoan || 0) <= 0 ? 'disabled' : ''}>還款</button>
+            <button class="btn btn-sm" id="btnYouthClear" ${(bank.youthLoan || 0) <= 0 || state.cash < (bank.youthLoan || 0) ? 'disabled' : ''}>清償</button>
+          </div>
+        </div>
+        <div class="bank-card">
+          <h4>農民紓困週轉貸款（年息 1.915%）</h4>
+          <div style="font-size:0.75rem;color:var(--muted);">目前欠款：<strong>NT$ ${(bank.reliefLoan || 0).toLocaleString()}</strong>・緊急週轉上限 NT$ ${BANK_CONFIG.reliefLoanCap.toLocaleString()}（尚可借 NT$ ${reliefAvail.toLocaleString()}）。</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="number" class="bank-input" id="inpReliefLoanAmt" min="500" step="1000" value="5000" aria-label="紓困貸款金額">
+            <button class="btn btn-warn btn-sm" id="btnReliefBorrow" ${reliefAvail < 500 ? 'disabled' : ''}>申貸</button>
+            <button class="btn btn-sm" id="btnReliefRepay" ${(bank.reliefLoan || 0) <= 0 ? 'disabled' : ''}>還款</button>
+            <button class="btn btn-sm" id="btnReliefClear" ${(bank.reliefLoan || 0) <= 0 || state.cash < (bank.reliefLoan || 0) ? 'disabled' : ''}>清償</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'relief') {
+    const eligHtml = eligibleBeds.length
+      ? eligibleBeds.map(b => {
+          const idx = state.beds.indexOf(b);
+          const el = b.reliefEligible;
+          const c = CROPS[el.cropCode];
+          const rem = Math.max(0, el.deadlineTotalDay - state.totalDays);
+          return `
+            <div class="shop-row">
+              <div class="shop-info">
+                <div class="shop-name">${getSlotLabel(b)}・${c ? c.name : el.cropCode}（${el.eventName}）</div>
+                <div class="shop-desc">損害率 <strong>${el.damagePct}%</strong>（達 20% 門檻）・共 ${el.bedsCount} 畦・預估現金救助 <strong>NT$ ${el.amount.toLocaleString()}</strong>・申報截止剩 <strong>${rem} 天</strong></div>
+              </div>
+              <button class="btn btn-primary btn-sm" data-claim-relief="${idx}">向區公所申報</button>
+            </div>`;
+        }).join('')
+      : `<div style="padding:8px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;font-size:0.78125rem;color:var(--muted);">目前沒有符合申報資格的受災地塊。須同時滿足：<strong>(1) 臺北本地達 Lv.2 以上天災</strong>、<strong>(2) 單格損害率 ≥ 20%（健康度 ≤ 80%）</strong>、<strong>(3) 災後 10 天內申報</strong>。</div>`;
+
+    const claimsHtml = (state.reliefClaims || []).length
+      ? state.reliefClaims.slice(0, 12).map(cl => {
+          const wait = Math.max(0, cl.payoutTotalDay - state.totalDays);
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--panel-soft);border:1px solid var(--border);border-radius:7px;font-size:0.75rem;">
+              <span>第 ${cl.bedId} 畦・${cl.cropName}（${cl.eventName}・損害率 ${cl.damagePct}%）・<strong>NT$ ${cl.amount.toLocaleString()}</strong></span>
+              ${cl.status === 'paid' ? '<span class="tag tag-ok">已撥款入帳</span>' : `<span class="tag tag-warn">審核撥款中（剩 ${wait} 天）</span>`}
+            </div>`;
+        }).join('')
+      : `<div style="font-size:0.75rem;color:var(--muted);">尚無申報紀錄。</div>`;
+
+    content = `
+      <div style="padding:9px 11px;background:var(--warn-soft);border:1px solid #f5d08a;border-radius:8px;font-size:0.78125rem;display:flex;flex-direction:column;gap:4px;">
+        <div><strong>科普說明：農災為什麼不是「國賠」？</strong></div>
+        <div>國家賠償法僅適用於公務員違法失職或公共設施管理欠缺；農民遇颱風、豪雨、寒害等天然災害，實務上是依農業部《<strong>農業天然災害救助辦法</strong>》申請<strong>現金救助</strong>。門檻並不寬鬆：須達公告災害強度（臺北 Lv.2 以上）、個別農地損害率達 <strong>20% 以上</strong>、<strong>10 天內</strong>向公所申報勘查，且救助金僅補貼部分復耕成本，無法全額彌補市價損失。</div>
+      </div>
+      <div style="font-weight:700;font-size:0.8125rem;">114 年（2025）農業部蔬菜類現金救助標準（每畦 0.05 分地 ＝ 0.005 公頃）</div>
+      <table class="attr-table">
+        <thead><tr><th>救助類別</th><th>每公頃標準</th><th>折算每畦額度</th><th>適用本園作物</th></tr></thead>
+        <tbody>
+          ${Object.values(RELIEF_CONFIG.tiers).map(t => `
+            <tr><td>${t.name}</td><td>NT$ ${t.perHa.toLocaleString()}</td><td><strong>NT$ ${t.perBed}／畦</strong></td><td>${t.crops.map(code => CROPS[code].name).join('、')}</td></tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="font-weight:700;font-size:0.8125rem;">目前可申報地塊（${eligibleBeds.length} 格）</div>
+      <div class="shop-list">${eligHtml}</div>
+      <div style="font-weight:700;font-size:0.8125rem;">申報與撥款進度（累計已領 NT$ ${(state.ledger.reliefReceived || 0).toLocaleString()}）</div>
+      <div style="display:flex;flex-direction:column;gap:5px;">${claimsHtml}</div>
+    `;
+  } else {
+    const hasAutoIrrig = (state.inv.auto_irrig_ctrl || 0) > 0;
+    const hasBulkFert = (state.inv.tool_bulk_fert || 0) > 0;
+    const hasAutoFert = (state.inv.auto_fert_ctrl || 0) > 0;
+    const wiredCount = state.beds.filter(b => b.unlocked && b.irrigLevel !== 'manual').length;
+    const unlockedCount = getUnlockedSlotCount();
+
+    content = `
+      <div style="font-size:0.78125rem;color:var(--muted);">在此集中管理全園自動化設備與門檻設定。目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・已鋪設噴灌／滴灌管線地塊：<strong>${wiredCount}／${unlockedCount} 格</strong>。</div>
+      <div class="setting-group">
+        <div class="setting-head">
+          <span class="setting-title">雨感定時自動灌溉控制器</span>
+          <span class="tag ${hasAutoIrrig ? (auto.autoIrrigEnabled ? 'tag-ok' : 'tag-warn') : 'tag-muted'}">${hasAutoIrrig ? (auto.autoIrrigEnabled ? '運作中' : '已暫停') : '尚未購置'}</span>
+        </div>
+        <div class="setting-desc">每日過夜若非雨日（雨量 &lt; 5 mm），自動為「已鋪設噴灌或滴灌管線」且水分低於門檻的地塊補水並依各格管線費率扣款；人工澆水地塊不會自動補水。</div>
+        ${hasAutoIrrig ? `
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-sm ${auto.autoIrrigEnabled ? 'btn-primary' : ''}" id="btnToggleAutoIrrig">${auto.autoIrrigEnabled ? '✓ 自動灌溉已開啟' : '開啟自動灌溉'}</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;">
+              低於水分 <strong id="valAutoIrrigTh">${auto.autoIrrigThreshold}%</strong> 自動補水
+              <input type="range" id="rngAutoIrrigTh" min="30" max="75" step="5" value="${auto.autoIrrigThreshold}">
+            </label>
+          </div>
+        ` : `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.75rem;color:var(--muted);">售價 NT$ ${SHOP_ITEMS.auto_irrig_ctrl.price.toLocaleString()}（全園共用一套，請記得先為地塊鋪設噴灌或滴灌）</span>
+            <button class="btn btn-primary btn-sm" data-auto-buy="auto_irrig_ctrl" ${state.cash < SHOP_ITEMS.auto_irrig_ctrl.price ? 'disabled' : ''}>購置（NT$ ${SHOP_ITEMS.auto_irrig_ctrl.price.toLocaleString()}）</button>
+          </div>
+        `}
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-head">
+          <span class="setting-title">電動背負式施肥機（一鍵全園追肥）</span>
+          <span class="tag ${hasBulkFert ? 'tag-ok' : 'tag-muted'}">${hasBulkFert ? '已啟用' : '尚未購置'}</span>
+        </div>
+        <div class="setting-desc">購置後於「農園總覽」頂部解鎖「全園追肥」按鈕（快捷鍵 <kbd>Shift + B</kbd>），一鍵對全園肥力 &lt; 70% 的地塊施用台肥 43 號複合肥。</div>
+        ${hasBulkFert ? `
+          <div style="font-size:0.75rem;color:var(--accent);font-weight:600;">已購置啟用，隨時可於菜園總覽點「全園追肥」或按 Shift + B。</div>
+        ` : `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.75rem;color:var(--muted);">售價 NT$ ${SHOP_ITEMS.tool_bulk_fert.price.toLocaleString()}（一次性購置）</span>
+            <button class="btn btn-primary btn-sm" data-auto-buy="tool_bulk_fert" ${state.cash < SHOP_ITEMS.tool_bulk_fert.price ? 'disabled' : ''}>購置（NT$ ${SHOP_ITEMS.tool_bulk_fert.price.toLocaleString()}）</button>
+          </div>
+        `}
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-head">
+          <span class="setting-title">水肥一體自動注入控制器</span>
+          <span class="tag ${hasAutoFert ? (auto.autoFertEnabled ? 'tag-ok' : 'tag-muted') : 'tag-muted'}">${hasAutoFert ? (auto.autoFertEnabled ? '運作中' : '已暫停') : '尚未購置'}</span>
+        </div>
+        <div class="setting-desc">每日過夜自動檢查肥力低於設定門檻的地塊，直接從倉庫消耗指定肥料自動追肥（若指定生技有機肥但該期已施過，會自動改用台肥 43 號）。</div>
+        ${hasAutoFert ? `
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-sm ${auto.autoFertEnabled ? 'btn-primary' : ''}" id="btnToggleAutoFert">${auto.autoFertEnabled ? '✓ 自動施肥已開啟' : '開啟自動施肥'}</button>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;">
+              低於肥力 <strong id="valAutoFertTh">${auto.autoFertThreshold}%</strong> 自動追肥
+              <input type="range" id="rngAutoFertTh" min="30" max="75" step="5" value="${auto.autoFertThreshold}">
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;">
+              指定肥料
+              <select class="bday-select" id="selAutoFertItem">
+                <option value="fert_43" ${auto.autoFertItem === 'fert_43' ? 'selected' : ''}>台肥 43 號（剩 ${state.inv.fert_43 || 0} 畦次）</option>
+                <option value="fert_org" ${auto.autoFertItem === 'fert_org' ? 'selected' : ''}>生技有機肥（剩 ${state.inv.fert_org || 0} 畦次）</option>
+              </select>
+            </label>
+          </div>
+        ` : `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.75rem;color:var(--muted);">售價 NT$ ${SHOP_ITEMS.auto_fert_ctrl.price.toLocaleString()}（一次性購置）</span>
+            <button class="btn btn-primary btn-sm" data-auto-buy="auto_fert_ctrl" ${state.cash < SHOP_ITEMS.auto_fert_ctrl.price ? 'disabled' : ''}>購置（NT$ ${SHOP_ITEMS.auto_fert_ctrl.price.toLocaleString()}）</button>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  const html = `
+    <div class="tabs">
+      <button class="tab-btn ${tab === 'credit' ? 'active' : ''}" data-bt="credit">信用部存貸</button>
+      <button class="tab-btn ${tab === 'relief' ? 'active' : ''}" data-bt="relief">天災現金救助${eligibleBeds.length ? `（${eligibleBeds.length}）` : ''}</button>
+      <button class="tab-btn ${tab === 'auto' ? 'active' : ''}" data-bt="auto">智慧自動化設定</button>
+    </div>
+    ${content}
+  `;
+  openModal('農會金融、天災救助與自動化中心', html, {
+    replace: isTabSwitch,
+    restoreFn: () => openBankModal(tab, false)
+  });
+
+  document.querySelectorAll('[data-bt]').forEach(b => b.addEventListener('click', () => openBankModal(b.dataset.bt, true)));
+  if (tab === 'credit') {
+    const num = id => Number(document.getElementById(id).value || 0);
+    const bindB = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => { if (fn()) openBankModal('credit', true); }); };
+    bindB('btnSavDeposit', () => bankDepositSavings(num('inpSavAmt')));
+    bindB('btnSavWithdraw', () => bankWithdrawSavings(num('inpSavAmt')));
+    bindB('btnSavWithdrawAll', () => bankWithdrawSavings(state.bank.savings));
+    bindB('btnFdOpen', () => bankOpenFixedDeposit(num('inpFdAmt')));
+    bindB('btnYouthBorrow', () => bankBorrowLoan('youth', num('inpYouthAmt')));
+    bindB('btnYouthRepay', () => bankRepayLoan('youth', num('inpYouthAmt')));
+    bindB('btnYouthClear', () => bankRepayLoan('youth', state.bank.youthLoan));
+    bindB('btnReliefBorrow', () => bankBorrowLoan('relief', num('inpReliefLoanAmt')));
+    bindB('btnReliefRepay', () => bankRepayLoan('relief', num('inpReliefLoanAmt')));
+    bindB('btnReliefClear', () => bankRepayLoan('relief', state.bank.reliefLoan));
+    document.querySelectorAll('[data-break-fd]').forEach(b => {
+      b.addEventListener('click', () => { if (bankBreakFixedDeposit(b.dataset.breakFd)) openBankModal('credit', true); });
+    });
+  } else if (tab === 'relief') {
+    document.querySelectorAll('[data-claim-relief]').forEach(b => {
+      b.addEventListener('click', () => { if (submitReliefClaim(Number(b.dataset.claimRelief))) openBankModal('relief', true); });
+    });
+  } else {
+    document.querySelectorAll('[data-auto-buy]').forEach(b => {
+      b.addEventListener('click', () => { if (buyShopItem(b.dataset.autoBuy, 1)) openBankModal('auto', true); });
+    });
+    const tIrr = document.getElementById('btnToggleAutoIrrig');
+    if (tIrr) tIrr.addEventListener('click', () => { state.automation.autoIrrigEnabled = !state.automation.autoIrrigEnabled; saveState(); openBankModal('auto', true); });
+    const rIrr = document.getElementById('rngAutoIrrigTh');
+    if (rIrr) rIrr.addEventListener('input', e => {
+      state.automation.autoIrrigThreshold = Math.max(30, Math.min(75, Number(e.target.value) || 45));
+      const v = document.getElementById('valAutoIrrigTh');
+      if (v) v.textContent = `${state.automation.autoIrrigThreshold}%`;
+      saveState();
+    });
+    const tFert = document.getElementById('btnToggleAutoFert');
+    if (tFert) tFert.addEventListener('click', () => { state.automation.autoFertEnabled = !state.automation.autoFertEnabled; saveState(); openBankModal('auto', true); });
+    const rFert = document.getElementById('rngAutoFertTh');
+    if (rFert) rFert.addEventListener('input', e => {
+      state.automation.autoFertThreshold = Math.max(30, Math.min(75, Number(e.target.value) || 45));
+      const v = document.getElementById('valAutoFertTh');
+      if (v) v.textContent = `${state.automation.autoFertThreshold}%`;
+      saveState();
+    });
+    const sFert = document.getElementById('selAutoFertItem');
+    if (sFert) sFert.addEventListener('change', e => {
+      state.automation.autoFertItem = e.target.value === 'fert_org' ? 'fert_org' : 'fert_43';
+      saveState();
+    });
+  }
+}
+
 function openShopModal(activeTab = 'consumable', isRefresh = false) {
   const tabs = [
-    { id: 'consumable', label: '消耗型資材（肥料／油劑）' },
-    { id: 'durable', label: '耐久型資材（防蟲網／灌溉）' },
+    { id: 'consumable', label: '消耗型資材（肥料／油劑／布）' },
+    { id: 'durable', label: '耐久與自動化（網／管線／自動）' },
     { id: 'seed', label: '種子包與穴盤苗（當季優先）' }
   ];
   let items = Object.values(SHOP_ITEMS).filter(x => x.cat === activeTab);
@@ -3792,16 +4893,20 @@ function openShopModal(activeTab = 'consumable', isRefresh = false) {
     });
     items = items.slice().sort((a, b) => (orderIdx[a.id] ?? 99) - (orderIdx[b.id] ?? 99));
   }
+  const durableTip = activeTab === 'durable'
+    ? `<div style="font-size:0.75rem;color:var(--accent);padding:6px 9px;background:var(--accent-soft);border:1px solid #b7e4c7;border-radius:7px;">提示：噴灌與滴灌管線改為<strong>分格鋪設</strong>，可在各格操作頁直接單獨升級（已有噴灌升滴灌僅補差額 NT$ 300／畦）；自動化設備購置後可至頂部「農會金融 → 智慧自動化設定」調整門檻。</div>`
+    : '';
   const html = `
     <div class="tabs">
       ${tabs.map(t => `<button class="tab-btn ${t.id === activeTab ? 'active' : ''}" data-st="${t.id}">${t.label}</button>`).join('')}
       <button class="qbtn" data-q="warehouse" title="消耗型與耐久型差異">?</button>
     </div>
     <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・所有價格皆對標台灣農會與種苗行整包行情，購入後存於倉庫按畦扣除（亦可在播種、施肥與防治頁直接購買）。</div>
+    ${durableTip}
     <div class="shop-list">
       ${items.map(it => {
-        const isOneTimeIrrig = it.id === 'irrig_sprinkler' || it.id === 'irrig_drip';
-        const alreadyOwned = isOneTimeIrrig && (state.inv[it.id] || 0) > 0;
+        const isOneTimeGear = it.id === 'auto_irrig_ctrl' || it.id === 'tool_bulk_fert' || it.id === 'auto_fert_ctrl';
+        const alreadyOwned = isOneTimeGear && (state.inv[it.id] || 0) > 0;
         const sm = seedMetaMap[it.id];
         const seaBadge = sm ? ` <span class="tag ${sm.sea.tagCls}">${sm.sea.label}</span>` : '';
         const seaLine = sm ? `<div class="shop-desc" style="color:${sm.sea.rank === 0 ? 'var(--accent)' : sm.sea.rank === 1 ? 'var(--warn)' : 'var(--muted)'};">通常適種：${sm.crop.seasonLabel}・未來 ${sm.crop.days} 天適溫率 ${sm.sea.pct}%（今日批發價 ${sm.priceInfo.price} 元／kg）</div>` : '';
@@ -3815,7 +4920,7 @@ function openShopModal(activeTab = 'consumable', isRefresh = false) {
             </div>
             <div class="shop-buy">
               <div class="shop-price"><strong>NT$ ${it.price.toLocaleString()}</strong><span>+${it.packUnits} ${it.unitLabel.split('（')[0]}</span></div>
-              <button class="btn btn-primary" data-buy="${it.id}" ${alreadyOwned || state.cash < it.price ? 'disabled' : ''}>${alreadyOwned ? '已安裝' : '購入'}</button>
+              <button class="btn btn-primary" data-buy="${it.id}" ${alreadyOwned || state.cash < it.price ? 'disabled' : ''}>${alreadyOwned ? '已購置' : '購入'}</button>
             </div>
           </div>
         `;
@@ -3970,7 +5075,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.0.11',
+    version: '0.1.0',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -4085,7 +5190,10 @@ function openSaveModal() {
 }
 
 function openReportModal() {
-  const L = state.ledger || { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0 };
+  const L = state.ledger || { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0 };
+  const bank = state.bank || makeInitialBank();
+  const fdTotal = (bank.fixedDeposits || []).reduce((s, f) => s + f.principal, 0);
+  const totalDebt = (bank.youthLoan || 0) + (bank.reliefLoan || 0);
   const tier = getFarmTier();
   const yr = state.year || 1;
   const net = state.totalRevenue - state.totalExpense;
@@ -4113,8 +5221,9 @@ function openReportModal() {
       <div class="stat-item"><div class="stat-k">目前淨損益</div><div class="stat-v" style="font-size:0.8125rem;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">${net >= 0 ? '+' : ''}NT$ ${net.toLocaleString()}</div></div>
       <div class="stat-item"><div class="stat-k">累計產量／均價</div><div class="stat-v" style="font-size:0.8125rem;">${L.totalKg} kg（${avgPrice} 元／kg）</div></div>
     </div>
-    <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;">
-      農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害發生 <strong>${L.pestEvents}</strong> 次・已完成防治 <strong>${L.pestTreated}</strong> 次・鄰畦擴散 <strong>${L.pestSpreads}</strong> 次
+    <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:4px;">
+      <div>農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害發生 <strong>${L.pestEvents}</strong> 次・已完成防治 <strong>${L.pestTreated}</strong> 次・鄰畦擴散 <strong>${L.pestSpreads}</strong> 次</div>
+      <div>農會金融：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・累計息收／息支 NT$ ${(bank.totalInterestEarned || 0).toLocaleString()}／${(bank.totalInterestPaid || 0).toLocaleString()}・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong></div>
     </div>
     <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
     ${harvestTable}
@@ -4134,6 +5243,7 @@ function openLogsModal() {
 
 /* Global Event Bindings */
 document.getElementById('btnShop').addEventListener('click', () => openShopModal('consumable', false));
+document.getElementById('btnBank').addEventListener('click', () => openBankModal('credit', false));
 document.getElementById('btnReport').addEventListener('click', openReportModal);
 document.getElementById('btnNews').addEventListener('click', () => openNewsModal('current', false));
 document.getElementById('btnGuide').addEventListener('click', () => openGuideModal('pests', false));
@@ -4145,6 +5255,7 @@ document.getElementById('btnModalBack').addEventListener('click', goBackModal);
 document.getElementById('btnCloseModal').addEventListener('click', closeModal);
 document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
 document.getElementById('btnWaterAll').addEventListener('click', waterAllBeds);
+document.getElementById('btnFertAll').addEventListener('click', fertAllBeds);
 document.getElementById('btnNextIssue').addEventListener('click', () => {
   const idx = state.beds.findIndex((b, i) => i !== state.selectedBed && bedHasIssue(b));
   if (idx >= 0) { state.selectedBed = idx; mobileView = 'inspect'; renderAll(); }
@@ -4212,6 +5323,12 @@ document.addEventListener('keydown', e => {
       if (!bed || !bed.unlocked || !bed.crop) toast('目前選取地塊沒有作物可澆水');
       else waterBed(state.selectedBed);
     }
+    return;
+  }
+  if (lower === 'b') {
+    e.preventDefault();
+    if (e.shiftKey) fertAllBeds();
+    else openBankModal('credit', false);
     return;
   }
   if (lower === 'h') {
