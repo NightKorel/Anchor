@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.0</title>
+<title>台灣農作科普小農園 v0.3.1</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -1098,7 +1098,7 @@
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 12px;
-    max-width: min(860px, 94vw);
+    max-width: min(1180px, 96vw);
     max-height: 92vh;
     width: auto;
     display: flex;
@@ -1116,24 +1116,8 @@
     font-weight: 700;
     font-size: 0.875rem;
   }
-  .lightbox-img-wrap {
-    background: #141814;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px;
-    max-height: 68vh;
-    overflow: hidden;
-  }
-  .lightbox-img-wrap img {
-    max-width: min(820px, 88vw);
-    max-height: 64vh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    border-radius: 6px;
-  }
+  .lightbox-img-wrap { background: #141814; display: flex; align-items: center; justify-content: center; padding: 10px; max-height: 82vh; overflow: hidden; }
+  .lightbox-img-wrap img { width: auto; height: auto; min-width: min(560px, 86vw); max-width: 94vw; max-height: 78vh; object-fit: contain; border-radius: 6px; }
   .lightbox-meta {
     padding: 9px 14px;
     font-size: 0.75rem;
@@ -1409,7 +1393,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.2.1</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.1</button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns">
@@ -1530,11 +1514,14 @@
       <div id="dayLoaderText"></div>
       <div class="day-loader-src" id="dayLoaderSource"></div>
     </div>
-    <div style="display:flex;flex-direction:column;gap:5px;">
-      <div class="day-loader-bar-track"><div class="day-loader-bar-fill" id="dayLoaderBar"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:0.6875rem;color:var(--muted);">
-        <span>正在結算氣候、水肥、病蟲害與市場行情…</span>
-        <span>點擊或按 Space 略過</span>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="day-loader-bar-track" id="dayLoaderBarWrap"><div class="day-loader-bar-fill" id="dayLoaderBar"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.75rem;color:var(--muted);">
+        <label id="lblTriviaAutoSkip" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;">
+          <input type="checkbox" id="chkTriviaAutoSkip" style="width:15px;height:15px;cursor:pointer;">
+          <span>自動 3 秒後跳過</span>
+        </label>
+        <button class="btn btn-primary btn-sm" id="btnDayLoaderNext">看完了，繼續<span class="kbd-hint">Space</span></button>
       </div>
     </div>
   </div>
@@ -1559,7 +1546,8 @@ const DEFAULT_SETTINGS = {
   fontScale: 100,            // 全局字體縮放比例（%），範圍 85 ~ 140
   mobileBedsLayout: 'grid2', // 'grid2'（兩欄並排緊湊）或 'list1'（單欄條列）
   fastDays: 5,               // 自訂快轉天數，範圍 2 ~ 30
-  dayTransitionMs: 600,      // 過夜載入小知識顯示時長（ms）：0 / 250 / 600 / 1000
+  dayTransitionMs: 1,        // 0 = 關閉過夜小知識；> 0 = 開啟（預設停留至按 Space，勾選自動跳過則 3 秒）
+  triviaAutoSkip: false,     // 勾選後過夜小知識於 3 秒後自動跳過
   birthdayEnabled: false,    // 「今天我生日！」娛樂設定開關
   birthdayMonth: 1,          // 生日月份（1 ~ 12）
   birthdayDay: 1             // 生日日期（1 ~ 當月最大日數）
@@ -1613,8 +1601,9 @@ const SHOP_CHANNELS = {
     travelRequired: true,
     travelCost: 120,
     bulkTiers: [
-      { minPacks: 5, discount: 0.88, label: '5 組以上批發 88 折' },
-      { minPacks: 10, discount: 0.80, label: '10 組以上大宗 80 折' }
+      { minPacks: 10, discount: 0.88, label: '10 組以上批發 88 折' },
+      { minPacks: 30, discount: 0.82, label: '30 組以上大宗 82 折' },
+      { minPacks: 50, discount: 0.78, label: '50 組以上批發 78 折' }
     ]
   }
 };
@@ -2041,9 +2030,20 @@ const AGRI_TRIVIA = [
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.1',
+    date: '手感與介面大修補：單畦價值排序・不跳頂部・大燈箱・小知識圖鑑・年約與剷除重種',
+    latest: true,
+    notes: [
+      '播種排序新增「單畦預估價值（高→低）」，並修正篩選按鈕的葉菜／瓜果作物數量為動態顯示。',
+      '修正每次點按鈕、加減批發數量或切換設定就跳回頁面／視窗最上方的問題，完整保留目前捲動位置！',
+      '過夜農業小知識改為「預設停留讓你慢慢看完按空白鍵／點繼續」，並附「自動 3 秒後跳過」勾選開關（同步收錄進圖鑑第 5 分頁，可依台灣／全球瀏覽全部 80 則）。',
+      '圖鑑作物詳細資訊補入各生長時期（芽／苗／嫩菜／成菜）實拍照片列，且燈箱原圖大幅放大檢視更過癮。',
+      '找回「放棄／剷除此期作物」按鈕（含二次確認防誤觸）；批發市場升級為 10 組起跳（+10／+50／+100）與自由填入組數輸入框（最高 50 組 78 折）；在地農業師傅合約新增「年約 365 天（8 折 NT$ 43,800）」。'
+    ]
+  },
+  {
     ver: 'v0.3.0',
     date: '跨 AI 協作大擴充：19 種作物・12 種病蟲害・116 張實拍圖・80 則小知識',
-    latest: true,
     notes: [
       '一口氣新增 10 種非十字花科台灣代表蔬果（青蔥、地瓜葉、油麥菜／A 菜、麻荸茄、白玉苦瓜、甜玉米、胡蘿蔔、青椒、香菜、黃秋葵），全數對接 2025 年台北一市場真實逐日批發價（含香菜與秋葵天價波動），輪作選擇大幅翻倍！',
       '新增 5 種台灣農田關鍵病蟲害（茄科青枯病、亞洲玉米螟、甜菜夜蛾／管仔蟲、瓜實蠅、斜紋夜蛾／黑肚蟲）與 20 張四格實拍（蟲類維持模糊保護），對應蘇力菌 Bt、苦楝油與清園套袋防治。',
@@ -3090,18 +3090,54 @@ function hireCustomTillageService() {
 
 const CONTRACTOR_COST = 4500;
 const CONTRACTOR_DAYS = 30;
-function hireFieldContractor() {
-  if (state.cash < CONTRACTOR_COST) {
-    toast(`現金不足（農業師傅定期巡田合約 30 天需 NT$ ${CONTRACTOR_COST.toLocaleString()}）`);
+const CONTRACTOR_YEAR_COST = 43800; // 365 天年約約享 8 折優惠（原 12.16 個月 NT$ 54,750）
+const CONTRACTOR_YEAR_DAYS = 365;
+function hireFieldContractor(days = CONTRACTOR_DAYS) {
+  const isYear = days >= CONTRACTOR_YEAR_DAYS;
+  const addDays = isYear ? CONTRACTOR_YEAR_DAYS : CONTRACTOR_DAYS;
+  const cost = isYear ? CONTRACTOR_YEAR_COST : CONTRACTOR_COST;
+  const planName = isYear ? '年度合約（365 天・8 折）' : '短期合約（30 天）';
+  if (state.cash < cost) {
+    toast(`現金不足（農業師傅${planName}需 NT$ ${cost.toLocaleString()}）`);
     return false;
   }
-  state.cash -= CONTRACTOR_COST;
-  state.totalExpense += CONTRACTOR_COST;
-  state.contractorDaysLeft = (state.contractorDaysLeft || 0) + CONTRACTOR_DAYS;
-  addLog(`簽訂「在地農業師傅定期巡田合約」（+${CONTRACTOR_DAYS} 天，支出 NT$ ${CONTRACTOR_COST.toLocaleString()}）：合約期間自動除草、緩解土壤酸化、維護防蟲網採收不老化，並使作物每日健康自然恢復額外 +1%。`);
-  toast(`已聘請農業師傅定期巡田（累計剩餘 ${state.contractorDaysLeft} 天）`);
+  state.cash -= cost;
+  state.totalExpense += cost;
+  state.contractorDaysLeft = (state.contractorDaysLeft || 0) + addDays;
+  addLog(`簽訂「在地農業師傅定期巡田${planName}」（+${addDays} 天，支出 NT$ ${cost.toLocaleString()}）：合約期間自動除草、緩解酸化、維護防蟲網採收不老化，並使健康自然恢復額外 +1%。`);
+  toast(`已簽訂農業師傅${planName}（累計剩餘 ${state.contractorDaysLeft} 天）`);
   renderAll();
   return true;
+}
+
+let confirmAbandonBedIdx = -1;
+function abandonGrowingCrop(idx) {
+  const bed = state.beds[idx];
+  if (!bed || !bed.unlocked || !bed.crop || bed.dead) return;
+  if (confirmAbandonBedIdx !== idx) {
+    confirmAbandonBedIdx = idx;
+    renderInspector();
+    toast('請再點一次「確認剷除重種」以放棄目前作物（不會獲得收入）');
+    return;
+  }
+  confirmAbandonBedIdx = -1;
+  const cName = CROPS[bed.crop] ? CROPS[bed.crop].name : bed.crop;
+  bed.crop = null;
+  bed.daysGrown = 0;
+  bed.slowTick = 0;
+  bed.growthProgress = 0;
+  bed.health = 100;
+  bed.pest = null;
+  bed.disaster = null;
+  bed.treatments = [];
+  bed.mulchType = 'none';
+  bed.mulch = false;
+  bed.fertOrgUsed = false;
+  bed.fertBonus = 0;
+  bed.idleDays = 0;
+  addLog(`${getSlotLabel(bed)}已人工剷除放棄本期「${cName}」，整理為空地可重新播種。`);
+  toast(`已剷除${getSlotLabel(bed)}的${cName}，可重新整地播種`);
+  renderAll();
 }
 
 function applySoilLime(idx) {
@@ -3652,11 +3688,18 @@ function getSortedFilteredCrops(filter = 'all', sortBy = 'season', dayIdx = stat
     return true;
   });
   filtered.sort((a, b) => {
+    if (sortBy === 'value_desc') {
+      const va = getExpectedBedYieldKg(a.crop, 1) * a.priceInfo.price;
+      const vb = getExpectedBedYieldKg(b.crop, 1) * b.priceInfo.price;
+      return vb - va || a.sea.rank - b.sea.rank;
+    }
     if (sortBy === 'days_asc') return a.crop.days - b.crop.days || a.sea.rank - b.sea.rank;
     if (sortBy === 'price_desc') return b.priceInfo.price - a.priceInfo.price || a.sea.rank - b.sea.rank;
     if (sortBy === 'yield_desc') return b.crop.baseYield - a.crop.baseYield || a.sea.rank - b.sea.rank;
-    // Default 'season': 當季 → 換季 → 非當季, then higher future optimal-temp %, then shorter days
-    return (a.sea.rank - b.sea.rank) || (b.sea.ratio - a.sea.ratio) || (a.crop.days - b.crop.days);
+    // Default 'season': 當季 → 換季 → 非當季, then higher single-bed value
+    const va = getExpectedBedYieldKg(a.crop, 1) * a.priceInfo.price;
+    const vb = getExpectedBedYieldKg(b.crop, 1) * b.priceInfo.price;
+    return (a.sea.rank - b.sea.rank) || (vb - va);
   });
   return filtered;
 }
@@ -4160,7 +4203,12 @@ function buildIrrigUpgradeBtnsHtml(bed) {
   return `<div class="irrig-mini-row">${btns.join('')}</div>`;
 }
 
+let lastInspectorBedIdx = -1;
 function renderInspector() {
+  const bodyElPrev = document.getElementById('inspectorBody');
+  const preserveInspScroll = (lastInspectorBedIdx === state.selectedBed) && bodyElPrev ? bodyElPrev.scrollTop : 0;
+  if (lastInspectorBedIdx !== state.selectedBed) confirmAbandonBedIdx = -1;
+  lastInspectorBedIdx = state.selectedBed;
   const bed = state.beds[state.selectedBed];
   const tier = getFarmTier();
   const activeMult = getBedActiveMult(bed);
@@ -4388,15 +4436,16 @@ function renderInspector() {
       </div>
       <div class="seed-toolbar">
         <div class="seed-filter-row">
-          <button class="btn btn-sm ${seedFilterTab === 'all' ? 'btn-primary' : ''}" data-seed-filter="all" style="padding:2px 7px;font-size:0.6875rem;">全部（9）</button>
+          <button class="btn btn-sm ${seedFilterTab === 'all' ? 'btn-primary' : ''}" data-seed-filter="all" style="padding:2px 7px;font-size:0.6875rem;">全部（${Object.keys(CROPS).length}）</button>
           <button class="btn btn-sm ${seedFilterTab === 'season' ? 'btn-primary' : ''}" data-seed-filter="season" style="padding:2px 7px;font-size:0.6875rem;">當季推薦（${seasonCount}）</button>
-          <button class="btn btn-sm ${seedFilterTab === 'leaf' ? 'btn-primary' : ''}" data-seed-filter="leaf" style="padding:2px 7px;font-size:0.6875rem;">葉菜（4）</button>
-          <button class="btn btn-sm ${seedFilterTab === 'fruit' ? 'btn-primary' : ''}" data-seed-filter="fruit" style="padding:2px 7px;font-size:0.6875rem;">瓜果根豆（5）</button>
+          <button class="btn btn-sm ${seedFilterTab === 'leaf' ? 'btn-primary' : ''}" data-seed-filter="leaf" style="padding:2px 7px;font-size:0.6875rem;">葉菜（${Object.values(CROPS).filter(x => x.cat === 'leaf').length}）</button>
+          <button class="btn btn-sm ${seedFilterTab === 'fruit' ? 'btn-primary' : ''}" data-seed-filter="fruit" style="padding:2px 7px;font-size:0.6875rem;">瓜果根豆（${Object.values(CROPS).filter(x => x.cat === 'fruit').length}）</button>
         </div>
         <select class="seed-sort-select" id="selSeedSort" aria-label="排序方式">
           <option value="season" ${seedSortBy === 'season' ? 'selected' : ''}>排序：當季優先</option>
+          <option value="value_desc" ${seedSortBy === 'value_desc' ? 'selected' : ''}>排序：單畦預估價值高→低</option>
+          <option value="price_desc" ${seedSortBy === 'price_desc' ? 'selected' : ''}>排序：今日單價（元/kg）高→低</option>
           <option value="days_asc" ${seedSortBy === 'days_asc' ? 'selected' : ''}>排序：生長期短→長</option>
-          <option value="price_desc" ${seedSortBy === 'price_desc' ? 'selected' : ''}>排序：今日菜價高→低</option>
           <option value="yield_desc" ${seedSortBy === 'yield_desc' ? 'selected' : ''}>排序：單畦產量高→低</option>
         </select>
       </div>
@@ -4639,7 +4688,10 @@ function renderInspector() {
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>${uiIcon('harvest')}${harvestTitle}</strong><br>${harvestSub}</div>
-          <div class="action-foot"><button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button></div>
+          <div class="action-foot" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button>
+            <button class="btn btn-sm ${confirmAbandonBedIdx === state.selectedBed ? 'btn-warn' : ''}" id="btnAbandonCrop" title="放棄並剷除目前生長中的作物（無收入，可重新播種）">${confirmAbandonBedIdx === state.selectedBed ? '確認剷除重種？' : '放棄剷除'}</button>
+          </div>
         </div>
         ${buildSoilCareCardHtml()}
         ${treatCardInner}
@@ -4753,6 +4805,8 @@ function renderInspector() {
   bind('btnInspUnlockCard', () => unlockBed(state.selectedBed));
   bind('btnClearDeadTop', () => clearDeadCrop(state.selectedBed));
   bind('btnClearDeadCard', () => clearDeadCrop(state.selectedBed));
+  bind('btnAbandonCrop', () => abandonGrowingCrop(state.selectedBed));
+  if (preserveInspScroll > 0 && body) body.scrollTop = preserveInspScroll;
   bind('btnClearWeedsTop', () => clearWeeds(state.selectedBed));
   bind('btnSowGreenManure', () => sowGreenManure(state.selectedBed));
   bind('btnBuySowGreenManure', () => buyAndSowGreenManure(state.selectedBed));
@@ -5842,27 +5896,24 @@ function executeAdvanceDaysCore(n) {
 
 function advanceDays(n) {
   if (isAdvancingDay) return;
-  const durMs = clampDayTransitionMs(uiSettings.dayTransitionMs);
   const loader = document.getElementById('dayLoaderBackdrop');
-  if (durMs <= 0 || !loader) {
+  if (Number(uiSettings.dayTransitionMs) === 0 || !loader) {
     executeAdvanceDaysCore(n);
     return;
   }
   isAdvancingDay = true;
   const trivia = pickNextAgriTrivia();
-  document.getElementById('dayLoaderTitle').textContent = n === 1 ? '過夜推進中（+1 天）' : `快轉推進中（最多 ${n} 天）`;
+  document.getElementById('dayLoaderTitle').textContent = n === 1 ? '過夜農業小知識（+1 天）' : `快轉農業小知識（最多 ${n} 天）`;
   const scopeEl = document.getElementById('dayLoaderScope');
   scopeEl.textContent = trivia ? `${trivia.scope}農業小知識・${trivia.topic}` : '農業小知識';
   document.getElementById('dayLoaderText').textContent = trivia ? trivia.text : '';
   document.getElementById('dayLoaderSource').textContent = trivia ? `資料來源：${trivia.source}` : '';
+
   const bar = document.getElementById('dayLoaderBar');
-  bar.style.transition = 'none';
-  bar.style.width = '0%';
-  loader.classList.add('open');
-  requestAnimationFrame(() => {
-    bar.style.transition = `width ${durMs}ms linear`;
-    bar.style.width = '100%';
-  });
+  const barWrap = document.getElementById('dayLoaderBarWrap');
+  const chk = document.getElementById('chkTriviaAutoSkip');
+  if (chk) chk.checked = !!uiSettings.triviaAutoSkip;
+
   let done = false;
   let timer = null;
   const finish = () => {
@@ -5874,8 +5925,39 @@ function advanceDays(n) {
     isAdvancingDay = false;
     executeAdvanceDaysCore(n);
   };
+  const syncAutoSkipTimer = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (uiSettings.triviaAutoSkip) {
+      if (barWrap) barWrap.style.display = '';
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        bar.style.transition = 'width 3000ms linear';
+        bar.style.width = '100%';
+      });
+      timer = setTimeout(finish, 3000);
+    } else {
+      if (barWrap) barWrap.style.display = 'none';
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+    }
+  };
+
+  if (chk) {
+    chk.onchange = () => {
+      uiSettings.triviaAutoSkip = !!chk.checked;
+      applyUiSettings();
+      syncAutoSkipTimer();
+    };
+  }
+  const nextBtn = document.getElementById('btnDayLoaderNext');
+  if (nextBtn) nextBtn.onclick = (e) => { e.stopPropagation(); finish(); };
+  const lbl = document.getElementById('lblTriviaAutoSkip');
+  if (lbl) lbl.onclick = (e) => e.stopPropagation();
+
+  loader.classList.add('open');
   activeDayTransitionFinish = finish;
-  timer = setTimeout(finish, durMs);
+  syncAutoSkipTimer();
 }
 
 /* Modals, Lightbox, Changelog, Onboarding Tutorial, Newspaper, Shortcut Reference & Contextual (?) Help */
@@ -5993,8 +6075,9 @@ function openModal(title, html, opts = {}) {
   isTutorialModalOpen = !!opts.isTutorial;
   document.getElementById('modalTitle').textContent = title;
   const bodyEl = document.getElementById('modalBody');
+  const prevScrollTop = (wasOpen && opts.replace && !opts.resetScroll) ? bodyEl.scrollTop : 0;
   bodyEl.innerHTML = html;
-  bodyEl.scrollTop = 0;
+  bodyEl.scrollTop = prevScrollTop;
   backdrop.classList.add('open');
   updateModalBackBtn();
   bindContextHelps(bodyEl);
@@ -6072,13 +6155,12 @@ function openSettingsModal(isRefresh = false) {
   ];
   const fastPresets = [2, 3, 5, 7, 10, 15, 30];
   const transPresets = [
-    { val: 0, label: '關閉（瞬間）' },
-    { val: 250, label: '快速 0.25 秒' },
-    { val: 600, label: '標準 0.6 秒' },
-    { val: 1000, label: '悠閒 1.0 秒' }
+    { val: 0, label: '關閉小知識（瞬間過日）' },
+    { val: 1, label: '手動閱讀（按 Space 繼續）' },
+    { val: 3000, label: '自動 3 秒後跳過' }
   ];
-  const curTransMs = clampDayTransitionMs(uiSettings.dayTransitionMs);
-  const transLabel = curTransMs === 0 ? '已關閉' : `${(curTransMs / 1000).toFixed(2).replace(/0$/, '')} 秒`;
+  const curTransMode = Number(uiSettings.dayTransitionMs) === 0 ? 0 : (uiSettings.triviaAutoSkip ? 3000 : 1);
+  const transLabel = curTransMode === 0 ? '已關閉' : (curTransMode === 3000 ? '自動 3 秒跳過' : '手動停留（按 Space）');
   const bMonth = clampBirthdayMonth(uiSettings.birthdayMonth);
   const bMaxDay = getDaysInMonth2025(bMonth);
   const bDay = clampBirthdayDay(bMonth, uiSettings.birthdayDay);
@@ -6110,7 +6192,7 @@ function openSettingsModal(isRefresh = false) {
       </div>
       <div class="setting-desc">按下「過一天」或快轉時短暫顯示經考證的台灣／全球農業科普小知識（期間可點畫面或按 <kbd>Space</kbd> 立即略過）。</div>
       <div class="preset-row">
-        ${transPresets.map(p => `<button class="btn btn-sm ${curTransMs === p.val ? 'btn-primary' : ''}" data-trans-preset="${p.val}">${p.label}</button>`).join('')}
+        ${transPresets.map(p => `<button class="btn btn-sm ${curTransMode === p.val ? 'btn-primary' : ''}" data-trans-preset="${p.val}">${p.label}</button>`).join('')}
       </div>
     </div>
 
@@ -6225,10 +6307,13 @@ function openSettingsModal(isRefresh = false) {
   });
   document.querySelectorAll('[data-trans-preset]').forEach(b => {
     b.addEventListener('click', () => {
-      uiSettings.dayTransitionMs = clampDayTransitionMs(Number(b.dataset.transPreset));
+      const v = Number(b.dataset.transPreset);
+      if (v === 0) { uiSettings.dayTransitionMs = 0; uiSettings.triviaAutoSkip = false; }
+      else if (v === 3000) { uiSettings.dayTransitionMs = 3000; uiSettings.triviaAutoSkip = true; }
+      else { uiSettings.dayTransitionMs = 1; uiSettings.triviaAutoSkip = false; }
       applyUiSettings();
       openSettingsModal(true);
-      toast(uiSettings.dayTransitionMs === 0 ? '已關閉過夜小知識過場' : `過夜小知識過場已設為 ${(uiSettings.dayTransitionMs / 1000).toFixed(2).replace(/0$/, '')} 秒`);
+      toast(v === 0 ? '已關閉過夜小知識' : (v === 3000 ? '過夜小知識已設為自動 3 秒後跳過' : '過夜小知識已設為停留至按空白鍵繼續'));
     });
   });
   document.querySelectorAll('[data-fast-preset]').forEach(b => {
@@ -6396,6 +6481,30 @@ function openTopicHelp(topic, arg) {
           <div><strong>農藝特性</strong>：${c.note}</div>
         </div>
       </div>
+      ${(() => {
+        const stages = [];
+        const candidates = [
+          { key: `stage_sprout_${c.code}`, label: '芽期（專用實拍）' },
+          { key: `stage_seedling_${c.code}`, label: '苗期（專用實拍）' },
+          { key: `stage_young_${c.code}`, label: c.code === '74' ? '開花／綠果期' : '幼株／嫩菜期' },
+          { key: c.photo, label: '成菜成熟期' }
+        ];
+        candidates.forEach(st => { if (PHOTOS[st.key]) stages.push(st); });
+        if (stages.length <= 1) return '';
+        return `
+          <div style="margin-top:8px;">
+            <div style="font-weight:700;font-size:0.78125rem;margin-bottom:6px;">各生長階段實拍對照（點擊可放大檢視原圖）</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;">
+              ${stages.map(st => `
+                <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel-soft);">
+                  <img src="${PHOTOS[st.key]}" alt="${c.name}・${st.label}" class="zoomable-img" data-lightbox-key="${st.key}" data-lightbox-title="${c.name}・${st.label}" style="width:100%;height:92px;object-fit:cover;display:block;">
+                  <div style="padding:4px 6px;font-size:0.6875rem;text-align:center;color:var(--muted);font-weight:600;">${st.label}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      })()}
     `, { restoreFn: restore });
   }
   if (topic === 'weather') {
@@ -6413,7 +6522,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.0</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.1</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
       <div><strong>五大功能分工</strong>：<strong>資材行</strong>（<kbd>S</kbd>）零買種子、肥料、防治與土質資材；<strong>批發市場</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -6886,8 +6995,11 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
         </div>
         <div class="setting-desc">參考農業部「農業缺工好幫手／農業師傅」制度，每月定期巡田養護（堅持零除草劑）：合約期間每日自動割除空地雜草、減緩採收後土壤酸化、採收時維護 32 目防蟲網不老化，並使無病蟲害作物每日健康自然恢復額外 <strong>+1%</strong>。可重複續約累加天數。</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:0.75rem;color:var(--muted);">30 天定期維護合約：<strong>NT$ ${CONTRACTOR_COST.toLocaleString()}</strong></span>
-          <button class="btn btn-primary btn-sm" id="btnHireContractor" ${state.cash < CONTRACTOR_COST ? 'disabled' : ''}>${cDays > 0 ? `續約 +30 天（NT$ ${CONTRACTOR_COST.toLocaleString()}）` : `簽約 30 天（NT$ ${CONTRACTOR_COST.toLocaleString()}）`}</button>
+          <span style="font-size:0.75rem;color:var(--muted);">30 天短期 NT$ ${CONTRACTOR_COST.toLocaleString()}・<strong>365 天年約 8 折 NT$ ${CONTRACTOR_YEAR_COST.toLocaleString()}</strong></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnHireContractor" ${state.cash < CONTRACTOR_COST ? 'disabled' : ''}>${cDays > 0 ? `續約 +30 天（NT$ ${CONTRACTOR_COST.toLocaleString()}）` : `簽 30 天（NT$ ${CONTRACTOR_COST.toLocaleString()}）`}</button>
+            <button class="btn btn-primary btn-sm" id="btnHireContractorYear" ${state.cash < CONTRACTOR_YEAR_COST ? 'disabled' : ''}>${cDays > 0 ? `續年約 +365 天（NT$ ${CONTRACTOR_YEAR_COST.toLocaleString()}）` : `簽年約 365 天・8 折（NT$ ${CONTRACTOR_YEAR_COST.toLocaleString()}）`}</button>
+          </div>
         </div>
       </div>
     `;
@@ -6960,7 +7072,9 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
     const bTill = document.getElementById('btnHireTillage');
     if (bTill) bTill.addEventListener('click', () => { if (hireCustomTillageService()) openEquipmentModal('service', true); });
     const bCon = document.getElementById('btnHireContractor');
-    if (bCon) bCon.addEventListener('click', () => { if (hireFieldContractor()) openEquipmentModal('service', true); });
+    if (bCon) bCon.addEventListener('click', () => { if (hireFieldContractor(CONTRACTOR_DAYS)) openEquipmentModal('service', true); });
+    const bConYr = document.getElementById('btnHireContractorYear');
+    if (bConYr) bConYr.addEventListener('click', () => { if (hireFieldContractor(CONTRACTOR_YEAR_DAYS)) openEquipmentModal('service', true); });
   } else {
     document.querySelectorAll('[data-equip-buy]').forEach(b => {
       b.addEventListener('click', () => {
@@ -7090,7 +7204,7 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
     <div style="padding:8px 10px;background:var(--accent-soft);border:1px solid #b7d8c2;border-radius:8px;font-size:0.78125rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
       ${PHOTOS.wholesale_market ? `<img src="${PHOTOS.wholesale_market}" alt="台北農產運銷批發市場實景" class="shop-thumb zoomable-img" data-lightbox-key="wholesale_market" data-lightbox-title="台北農產運銷批發市場（實拍）" title="點擊放大檢視原圖">` : ''}
       <div style="flex:1;min-width:200px;">
-        <strong>區域農資批發市場（大宗採購）</strong>・單品一次訂購 <strong>5 組享 88 折</strong>、<strong>10 組享 80 折</strong>。
+        <strong>區域農資批發市場（大宗採購）</strong>・大宗 10 組起跳折扣：<strong>10 組 88 折</strong>、<strong>30 組 82 折</strong>、<strong>50 組以上 78 折</strong>（可自由填入任意組數！）。
         每趟結帳固定運費 <strong>${hasTruck ? 'NT$ 0（小貨卡自運免運）' : `NT$ ${freightCost}`}</strong>，適合 1~2 分地一次囤貨！
       </div>
       <span style="font-weight:700;">現金 NT$ ${state.cash.toLocaleString()}</span>
@@ -7102,28 +7216,31 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
       ${items.map(it => {
         const qty = wholesaleCart[it.id] || 0;
         const q = qty > 0 ? getItemPurchaseQuote(it.id, qty, 'wholesale_market') : null;
-        const p5 = Math.round(it.price * 0.88);
-        const p10 = Math.round(it.price * 0.80);
+        const p10 = Math.round(it.price * 0.88);
+        const p30 = Math.round(it.price * 0.82);
+        const p50 = Math.round(it.price * 0.78);
         const sm = seedMetaMap[it.id];
         const perBedLine = sm ? `<div class="shop-desc">今日 ${sm.priceInfo.price} 元／kg・<strong>${formatPerBedPriceTag(sm.crop.code, sm.priceInfo.price, mult)}</strong></div>` : '';
         const itemPhotoKey = PHOTOS[it.id] ? it.id : (sm ? sm.crop.photo : null);
         const thumbHtml = itemPhotoKey
           ? `<img src="${PHOTOS[itemPhotoKey]}" alt="${it.name}" class="shop-thumb zoomable-img" data-lightbox-key="${itemPhotoKey}" data-lightbox-title="${it.name}（實拍）" title="點擊放大檢視原圖">`
           : '';
-        const tierBadge = q ? (q.discount <= 0.8 ? '<span class="tag tag-ok">80 折</span>' : q.discount <= 0.88 ? '<span class="tag tag-info">88 折</span>' : '<span class="tag tag-muted">原價</span>') : '';
+        const tierBadge = q ? (q.discount <= 0.78 ? '<span class="tag tag-ok">78 折</span>' : q.discount <= 0.82 ? '<span class="tag tag-ok">82 折</span>' : q.discount <= 0.88 ? '<span class="tag tag-info">88 折</span>' : '<span class="tag tag-muted">未滿 10 組原價</span>') : '';
         return `
           <div class="shop-row">
             ${thumbHtml}
             <div class="shop-info">
               <div class="shop-name">${it.name}（${it.packLabel}） ${tierBadge}</div>
               ${perBedLine}
-              <div class="shop-desc">零售 NT$ ${it.price}／組 → 5 組 <strong>NT$ ${p5}</strong>／組 → 10 組 <strong>NT$ ${p10}</strong>／組・倉庫現有 <strong>${state.inv[it.id] || 0}</strong> ${it.unitLabel.split('（')[0]}</div>
+              <div class="shop-desc">零售 NT$ ${it.price} → 10 組 <strong>NT$ ${p10}</strong> → 30 組 <strong>NT$ ${p30}</strong> → 50 組 <strong>NT$ ${p50}</strong>／組・倉庫現有 <strong>${state.inv[it.id] || 0}</strong> ${it.unitLabel.split('（')[0]}</div>
               ${q ? `<div class="shop-desc" style="color:var(--accent);font-weight:600;">已選 ${qty} 組（+${q.totalUnits} ${it.unitLabel.split('（')[0]}）・小計 NT$ ${q.totalPrice.toLocaleString()}（省 NT$ ${q.saved.toLocaleString()}）</div>` : ''}
             </div>
-            <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto;">
-              <button class="btn btn-sm" data-ws-add="${it.id}:5">+5 組</button>
-              <button class="btn btn-sm btn-primary" data-ws-add="${it.id}:10">+10 組</button>
-              ${qty > 0 ? `<button class="btn btn-sm" data-ws-add="${it.id}:-5">-5</button><button class="btn btn-sm" data-ws-clear="${it.id}">歸零</button>` : ''}
+            <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:flex-end;flex:0 0 auto;">
+              <input type="number" class="fast-input" min="0" max="999" step="10" value="${qty}" data-ws-input="${it.id}" aria-label="${it.name}購買組數" title="直接輸入組數（建議 10 組起）" style="width:62px;">
+              <button class="btn btn-sm" data-ws-add="${it.id}:10">+10</button>
+              <button class="btn btn-sm btn-primary" data-ws-add="${it.id}:50">+50</button>
+              <button class="btn btn-sm" data-ws-add="${it.id}:100">+100</button>
+              ${qty > 0 ? `<button class="btn btn-sm" data-ws-clear="${it.id}">歸零</button>` : ''}
             </div>
           </div>
         `;
@@ -7151,7 +7268,16 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
       const [itemId, deltaStr] = b.dataset.wsAdd.split(':');
       const next = Math.max(0, (wholesaleCart[itemId] || 0) + Number(deltaStr));
       if (next <= 0) delete wholesaleCart[itemId];
-      else wholesaleCart[itemId] = Math.min(200, next);
+      else wholesaleCart[itemId] = Math.min(999, next);
+      openWholesaleModal(validTab, true);
+    });
+  });
+  document.querySelectorAll('[data-ws-input]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const itemId = inp.dataset.wsInput;
+      const val = Math.max(0, Math.min(999, Math.floor(Number(inp.value) || 0)));
+      if (val <= 0) delete wholesaleCart[itemId];
+      else wholesaleCart[itemId] = val;
       openWholesaleModal(validTab, true);
     });
   });
@@ -7288,6 +7414,7 @@ function openDisasterModal(disaster) {
   });
 }
 
+let guideTriviaFilter = 'all';
 function openGuideModal(tab = 'pests', isTabSwitch = false) {
   let content = '';
   if (tab === 'pests') {
@@ -7336,6 +7463,31 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
         `).join('')}
       </div>
     `;
+  } else if (tab === 'trivia') {
+    const twCnt = AGRI_TRIVIA.filter(t => t.scope === '台灣').length;
+    const glCnt = AGRI_TRIVIA.length - twCnt;
+    const list = AGRI_TRIVIA.filter(t => guideTriviaFilter === 'all' || (guideTriviaFilter === 'tw' ? t.scope === '台灣' : t.scope !== '台灣'));
+    content = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:0.78125rem;color:var(--muted);">收錄 ${AGRI_TRIVIA.length} 則經查證的台灣與全球農業小知識（過夜畫面亦會隨機出現）。</span>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-sm ${guideTriviaFilter === 'all' ? 'btn-primary' : ''}" data-tf="all">全部（${AGRI_TRIVIA.length}）</button>
+          <button class="btn btn-sm ${guideTriviaFilter === 'tw' ? 'btn-primary' : ''}" data-tf="tw">台灣（${twCnt}）</button>
+          <button class="btn btn-sm ${guideTriviaFilter === 'global' ? 'btn-primary' : ''}" data-tf="global">全球（${glCnt}）</button>
+        </div>
+      </div>
+      <div class="shop-list">
+        ${list.map((t, i) => `
+          <div class="shop-row" style="align-items:flex-start;">
+            <div class="shop-info">
+              <div class="shop-name"><span class="tag ${t.scope === '台灣' ? 'tag-ok' : 'tag-info'}">${t.scope}</span> ${t.topic}</div>
+              <div class="shop-desc" style="color:var(--text);font-size:0.78125rem;line-height:1.5;">${t.text}</div>
+              <div class="shop-desc">資料來源：${t.source}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
   } else {
     content = `
       <div style="font-size:0.75rem;color:var(--muted);">全遊戲 100% 採用公開授權實拍圖（CC0／CC BY／CC BY-SA／公有領域），零 AI 生成圖片。</div>
@@ -7352,18 +7504,21 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 
   const html = `
     <div class="tabs">
-      <button class="tab-btn ${tab === 'pests' ? 'active' : ''}" data-gt="pests">病蟲害與害獸</button>
-      <button class="tab-btn ${tab === 'crops' ? 'active' : ''}" data-gt="crops">${Object.keys(CROPS).length} 種台灣代表作物</button>
-      <button class="tab-btn ${tab === 'events' ? 'active' : ''}" data-gt="events">2025 真實天災</button>
-      <button class="tab-btn ${tab === 'attr' ? 'active' : ''}" data-gt="attr">實拍授權（${Object.keys(PHOTO_META).length} 張）</button>
+      <button class="tab-btn ${tab === 'pests' ? 'active' : ''}" data-gt="pests">病蟲害（${Object.keys(PESTS).length}）</button>
+      <button class="tab-btn ${tab === 'crops' ? 'active' : ''}" data-gt="crops">代表作物（${Object.keys(CROPS).length}）</button>
+      <button class="tab-btn ${tab === 'trivia' ? 'active' : ''}" data-gt="trivia">農業小知識（${AGRI_TRIVIA.length}）</button>
+      <button class="tab-btn ${tab === 'events' ? 'active' : ''}" data-gt="events">2025 天災</button>
+      <button class="tab-btn ${tab === 'attr' ? 'active' : ''}" data-gt="attr">實拍授權（${Object.keys(PHOTO_META).length}）</button>
     </div>
     ${content}
   `;
   openModal('農作科普圖鑑與授權清單', html, {
     replace: isTabSwitch,
+    resetScroll: isTabSwitch,
     restoreFn: () => openGuideModal(tab, false)
   });
   document.querySelectorAll('[data-gt]').forEach(b => b.addEventListener('click', () => openGuideModal(b.dataset.gt, true)));
+  document.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => { guideTriviaFilter = b.dataset.tf; openGuideModal('trivia', true); }));
   document.querySelectorAll('[data-open-pest]').forEach(b => b.addEventListener('click', () => openPestModal(b.dataset.openPest, 0)));
   document.querySelectorAll('[data-open-crop]').forEach(b => b.addEventListener('click', () => openTopicHelp('crop', b.dataset.openCrop)));
 }
@@ -7371,7 +7526,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.0',
+    version: '0.3.1',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -7389,7 +7544,8 @@ function importSavePayload(rawObj) {
       if (s.fontScale) uiSettings.fontScale = Math.max(85, Math.min(140, Math.round(Number(s.fontScale) / 5) * 5));
       if (s.mobileBedsLayout === 'list1' || s.mobileBedsLayout === 'grid2') uiSettings.mobileBedsLayout = s.mobileBedsLayout;
       if (s.fastDays) uiSettings.fastDays = clampFastDays(s.fastDays);
-      if (typeof s.dayTransitionMs === 'number') uiSettings.dayTransitionMs = clampDayTransitionMs(s.dayTransitionMs);
+      if (typeof s.dayTransitionMs === 'number') uiSettings.dayTransitionMs = s.dayTransitionMs;
+      if (typeof s.triviaAutoSkip === 'boolean') uiSettings.triviaAutoSkip = s.triviaAutoSkip;
       if (typeof s.birthdayEnabled === 'boolean') uiSettings.birthdayEnabled = s.birthdayEnabled;
       if (s.birthdayMonth) uiSettings.birthdayMonth = clampBirthdayMonth(s.birthdayMonth);
       if (s.birthdayDay) uiSettings.birthdayDay = clampBirthdayDay(uiSettings.birthdayMonth, s.birthdayDay);
