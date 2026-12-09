@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.1.1</title>
+<title>台灣農作科普小農園 v0.1.2</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -890,19 +890,21 @@
     font-size: 0.75rem;
   }
   .mulch-bar.active { border-color: #93c5fd; background: var(--info-soft); }
-  .treat-list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+  .treat-list { display: flex; flex-direction: column; gap: 6px; width: 100%; }
   .treat-opt {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
-    padding: 4px 6px;
-    border-radius: 6px;
+    padding: 7px 10px;
+    border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--panel);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
+  .treat-opt .btn { padding: 7px 14px; font-size: 0.78125rem; min-width: 78px; }
+  .treat-opt .btn-subbuy { min-width: auto; padding: 7px 10px; }
   .treat-active-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
   .irrig-mini-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
 
@@ -1100,7 +1102,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <span class="ver">v0.1.1</span>
+      <span class="ver">v0.1.2</span>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns">
@@ -2288,6 +2290,46 @@ function submitReliefClaim(bedIdx) {
   return true;
 }
 
+function submitAllReliefClaims() {
+  const elig = getEligibleReliefBeds();
+  if (!elig.length) return toast('目前沒有可申報的天然災害現金救助');
+  let count = 0;
+  let totalAmt = 0;
+  elig.forEach(bed => {
+    const el = bed.reliefEligible;
+    if (!el || state.totalDays > el.deadlineTotalDay) {
+      bed.reliefEligible = null;
+      return;
+    }
+    const c = CROPS[el.cropCode];
+    const claim = {
+      id: `rel_${state.totalDays}_${bed.id}`,
+      bedId: bed.id,
+      cropName: c ? c.name : el.cropCode,
+      eventName: el.eventName,
+      bedsCount: el.bedsCount,
+      damagePct: el.damagePct,
+      amount: el.amount,
+      submitTotalDay: state.totalDays,
+      payoutTotalDay: state.totalDays + RELIEF_CONFIG.payoutDelayDays,
+      status: 'pending'
+    };
+    state.reliefClaims.unshift(claim);
+    bed.reliefClaimedThisCrop = true;
+    bed.reliefEligible = null;
+    count += 1;
+    totalAmt += claim.amount;
+  });
+  if (count === 0) {
+    renderAll();
+    return toast('所有項目均已逾期，無法受理');
+  }
+  addLog(`區公所一鍵申報完成：共 ${count} 格受災地塊申請農業天然災害現金救助合計 NT$ ${totalAmt.toLocaleString()}，預計 ${RELIEF_CONFIG.payoutDelayDays} 天後撥款。`);
+  toast(`已一鍵申報 ${count} 格（審核通過後 5 天入帳 NT$ ${totalAmt.toLocaleString()}）`);
+  renderAll();
+  return true;
+}
+
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -2386,34 +2428,30 @@ function evaluateTaipeiHazardOnDay(w, realEv) {
   return { localDisaster, externalEvent };
 }
 
-/* Evaluate crop seasonal suitability across its upcoming growth window (not just today's temp) */
+/* Evaluate crop seasonal suitability purely from Taiwan agricultural calendar (no future weather peeking) */
 function evaluateCropSeasonality(crop, dayIdx) {
   const w0 = getWeather(dayIdx);
   const curMonth = Number(w0[0].slice(5, 7));
-  const inMonth = Array.isArray(crop.seasonMonths) && crop.seasonMonths.includes(curMonth);
-  let okDays = 0;
-  let tempSum = 0;
-  for (let k = 0; k < crop.days; k++) {
-    const t = getWeather(dayIdx + k)[1];
-    tempSum += t;
-    if (t >= crop.tMin && t <= crop.tMax) okDays++;
-  }
-  const ratio = okDays / Math.max(1, crop.days);
-  const pct = Math.round(ratio * 100);
-  const avgTemp = Math.round((tempSum / Math.max(1, crop.days)) * 10) / 10;
+  const nextMonth = (curMonth % 12) + 1;
+  const months = Array.isArray(crop.seasonMonths) ? crop.seasonMonths : [];
+  const inCur = months.includes(curMonth);
+  const inNext = months.includes(nextMonth);
   let rank = 2;
   let label = '非當季';
   let tagCls = 'tag-muted';
-  if ((inMonth && ratio >= 0.60) || ratio >= 0.78) {
+  let score = 0;
+  if (inCur && inNext) {
     rank = 0;
     label = '當季';
     tagCls = 'tag-ok';
-  } else if (ratio >= 0.35 || (inMonth && ratio >= 0.25)) {
+    score = 2;
+  } else if (inCur || inNext) {
     rank = 1;
     label = '換季';
     tagCls = 'tag-warn';
+    score = inCur ? 1.2 : 0.8;
   }
-  return { rank, label, tagCls, ratio, pct, avgTemp, inMonth };
+  return { rank, label, tagCls, ratio: score, inMonth: inCur };
 }
 
 function getSortedFilteredCrops(filter = 'all', sortBy = 'season', dayIdx = state.dayIdx) {
@@ -3076,8 +3114,7 @@ function renderInspector() {
                 </div>
                 <div class="seed-sub">${cr.days} 天（熟後耐放 ${cr.grace} 天）・${cr.family}${sameWarnHtml}</div>
                 <div class="seed-sub">今日價 ${pInfo.price} 元／kg・庫存 ${cnt} 畦份</div>
-                <div class="seed-sub" style="${futureLineCls}">未來 ${cr.days} 天適溫率 ${sea.pct}%（均 ${sea.avgTemp}°C）${todayNote}</div>
-                <div class="seed-sub">通常適種：${cr.seasonLabel}</div>
+                <div class="seed-sub" style="${futureLineCls}">適溫 ${cr.tMin}~${cr.tMax}°C・通常適種：${cr.seasonLabel}${todayNote}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;">${buyCtrlHtml}</div>
             </div>
@@ -3175,18 +3212,27 @@ function renderInspector() {
                 <strong>${opt.shortName}</strong> <span class="tag tag-ok">免資材</span>
                 <div style="font-size:0.71875rem;color:var(--muted);">${opt.label}</div>
               </div>
-              <button class="btn btn-warn btn-sm" data-treat-item="${opt.itemId}">執行</button>
+              <button class="btn btn-warn" data-treat-item="${opt.itemId}">執行</button>
             </div>`;
         }
         const meta = opt.effMeta;
-        const btnGroup = opt.def === 0
-          ? `<div style="display:flex;gap:4px;align-items:center;">
-               <button class="btn btn-warn btn-sm" data-treat-item="${opt.itemId}">施用</button>
-               <button class="btn btn-subbuy btn-sm" data-direct-buy="${opt.itemId}" ${state.cash < opt.item.price ? 'disabled' : ''}>補買</button>
-             </div>`
-          : `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-               <button class="btn btn-warn btn-sm" data-buy-treat-item="${opt.itemId}" ${state.cash < opt.buyCost ? 'disabled' : ''}>買並施用（NT$ ${opt.buyCost.toLocaleString()}）</button>
+        const alreadyFull = (bed.treatments || []).some(t => t.itemId === opt.itemId && (t.daysLeft || 0) >= opt.duration);
+        const alreadyKnocked = !!(bed.pest && bed.pest.knockdown);
+        let btnGroup = '';
+        if (alreadyKnocked) {
+          btnGroup = `<button class="btn" disabled>已制伏（隔日清零）</button>`;
+        } else if (alreadyFull) {
+          btnGroup = `<button class="btn" disabled>藥效全滿（剩 ${opt.duration} 天）</button>`;
+        } else if (opt.def === 0) {
+          btnGroup = `<div style="display:flex;gap:6px;align-items:center;">
+               <button class="btn btn-warn" data-treat-item="${opt.itemId}">施用</button>
+               <button class="btn btn-subbuy" data-direct-buy="${opt.itemId}" ${state.cash < opt.item.price ? 'disabled' : ''}>補買</button>
              </div>`;
+        } else {
+          btnGroup = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+               <button class="btn btn-warn" data-buy-treat-item="${opt.itemId}" ${state.cash < opt.buyCost ? 'disabled' : ''}>買並施用（NT$ ${opt.buyCost.toLocaleString()}）</button>
+             </div>`;
+        }
         return `
           <div class="treat-opt">
             <div class="treat-opt-info">
@@ -3547,10 +3593,14 @@ function upsertBedTreatment(bed, itemId, duration) {
 function treatBed(idx, chosenItemId = null) {
   const bed = state.beds[idx];
   if (!bed.pest) return toast(ERRORS.E04);
+  if (bed.pest.knockdown) return toast('此格病蟲害已由特效資材制伏，隔日自動清零，無須重複施用');
   const opts = getPestTreatmentOptions(bed);
   if (!opts.length) return toast(ERRORS.E04);
   const spec = (chosenItemId && opts.find(o => o.itemId === chosenItemId)) || opts[0];
   const pid = spec.pid;
+  if (!spec.free && (bed.treatments || []).some(t => t.itemId === spec.itemId && (t.daysLeft || 0) >= spec.duration)) {
+    return toast(`${spec.shortName}今日已施用且藥效全滿（剩 ${spec.duration} 天），無須重複耗費庫存`);
+  }
   if (pid === 'bulbul') {
     bed.pest = null;
     upsertBedTreatment(bed, 'scare_bird', 2);
@@ -3594,9 +3644,13 @@ function treatBed(idx, chosenItemId = null) {
 function buyAndTreatBed(idx, chosenItemId = null) {
   const bed = state.beds[idx];
   if (!bed.pest) return toast(ERRORS.E04);
+  if (bed.pest.knockdown) return toast('此格病蟲害已制伏，隔日自動清零，無須重複施用');
   const opts = getPestTreatmentOptions(bed);
   const spec = (chosenItemId && opts.find(o => o.itemId === chosenItemId)) || opts[0];
   if (!spec) return toast(ERRORS.E04);
+  if (!spec.free && (bed.treatments || []).some(t => t.itemId === spec.itemId && (t.daysLeft || 0) >= spec.duration)) {
+    return toast(`${spec.shortName}今日已施用且藥效全滿，無須重複購買施用`);
+  }
   if (!spec.free) {
     const deficit = Math.max(0, spec.needUnits - spec.stock);
     if (deficit > 0) {
@@ -4506,7 +4560,7 @@ function openTopicHelp(topic, arg) {
   if (topic === 'temp') {
     return openModal('當季推薦、適溫與非適溫播種說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>為什麼「今天適溫」不等於「當季推薦」</strong>：播種頁與倉庫會往前預覽<strong>未來整個生長期（20 ~ 70 天）</strong>的氣溫與台灣常見種植月份，因此「當季」代表接下來多數天數都在適溫內，並自動排在清單上方。</div>
+        <div><strong>為什麼「今天適溫」不等於「當季推薦」</strong>：播種頁與倉庫依台灣農作月曆的<strong>當月與下月適種季節</strong>標示「當季／換季／非當季」，不會劇透未來實際氣溫，讓你依照季節常識評估種植風險。</div>
         <div><strong>四季都能種，不鎖按鈕</strong>：你可以隨時在任何季節播種任意作物，但台灣氣候四季溫差大，非適溫種植會承受真實農藝代價。</div>
         <div><strong>適溫區間內</strong>：每日正常推進 1 天生長進度，不扣健康。</div>
         <div><strong>微偏離（超出適溫 1~4°C）</strong>：仍正常推進，但作物略受逆境壓力，每日健康 -1%。</div>
@@ -4818,7 +4872,10 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
           `).join('')}
         </tbody>
       </table>
-      <div style="font-weight:700;font-size:0.8125rem;">目前可申報地塊（${eligibleBeds.length} 格）</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:700;font-size:0.8125rem;">目前可申報地塊（${eligibleBeds.length} 格）</span>
+        ${eligibleBeds.length > 0 ? `<button class="btn btn-primary btn-sm" id="btnClaimAllRelief">一鍵全部申報（共 NT$ ${eligibleBeds.reduce((s, b) => s + b.reliefEligible.amount, 0).toLocaleString()}）</button>` : ''}
+      </div>
       <div class="shop-list">${eligHtml}</div>
       <div style="font-weight:700;font-size:0.8125rem;">申報與撥款進度（累計已領 NT$ ${(state.ledger.reliefReceived || 0).toLocaleString()}）</div>
       <div style="display:flex;flex-direction:column;gap:5px;">${claimsHtml}</div>
@@ -4932,6 +4989,8 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
       b.addEventListener('click', () => { if (bankBreakFixedDeposit(b.dataset.breakFd)) openBankModal('credit', true); });
     });
   } else if (tab === 'relief') {
+    const allBtn = document.getElementById('btnClaimAllRelief');
+    if (allBtn) allBtn.addEventListener('click', () => { if (submitAllReliefClaims()) openBankModal('relief', true); });
     document.querySelectorAll('[data-claim-relief]').forEach(b => {
       b.addEventListener('click', () => { if (submitReliefClaim(Number(b.dataset.claimRelief))) openBankModal('relief', true); });
     });
@@ -4998,7 +5057,7 @@ function openShopModal(activeTab = 'consumable', isRefresh = false) {
         const alreadyOwned = isOneTimeGear && (state.inv[it.id] || 0) > 0;
         const sm = seedMetaMap[it.id];
         const seaBadge = sm ? ` <span class="tag ${sm.sea.tagCls}">${sm.sea.label}</span>` : '';
-        const seaLine = sm ? `<div class="shop-desc" style="color:${sm.sea.rank === 0 ? 'var(--accent)' : sm.sea.rank === 1 ? 'var(--warn)' : 'var(--muted)'};">通常適種：${sm.crop.seasonLabel}・未來 ${sm.crop.days} 天適溫率 ${sm.sea.pct}%（今日批發價 ${sm.priceInfo.price} 元／kg）</div>` : '';
+        const seaLine = sm ? `<div class="shop-desc" style="color:${sm.sea.rank === 0 ? 'var(--accent)' : sm.sea.rank === 1 ? 'var(--warn)' : 'var(--muted)'};">適溫 ${sm.crop.tMin}~${sm.crop.tMax}°C・通常適種：${sm.crop.seasonLabel}（今日批發價 ${sm.priceInfo.price} 元／kg）</div>` : '';
         return `
           <div class="shop-row">
             <div class="shop-info">
@@ -5164,7 +5223,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.1.1',
+    version: '0.1.2',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
