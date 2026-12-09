@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.0.8</title>
+<title>台灣農作科普小農園 v0.0.9</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -284,7 +284,7 @@
   .bed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .wet-soil-img { filter: brightness(0.60) saturate(1.22) contrast(1.15); }
   .bed-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .bed-subline { font-size: 0.6875rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bed-subline { font-size: 0.6875rem; color: var(--muted); white-space: normal; line-height: 1.25; }
   .bed-circles { flex: 0 0 auto; display: flex; gap: 4px; align-items: center; }
   .circle-gauge {
     position: relative;
@@ -622,6 +622,102 @@
   .attr-table th, .attr-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
   .attr-table th { background: var(--panel-soft); }
 
+  /* v0.0.9: Fast-Forward Selector, Net Durability Bar, Shortcuts & Onboarding */
+  .fast-group { display: inline-flex; align-items: stretch; gap: 4px; flex-wrap: nowrap; }
+  .fast-select {
+    border: 1px solid var(--border);
+    background: var(--panel-soft);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 5px 7px;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .fast-select:hover { border-color: #b7b19e; background: #fff; }
+  .fast-input {
+    width: 4.5rem;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 7px;
+    padding: 4px 7px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-align: center;
+    font-family: inherit;
+  }
+  .net-badge-wrap { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .net-bar-track {
+    width: 100%;
+    min-width: 82px;
+    height: 6px;
+    border-radius: 99px;
+    background: #e5e2d7;
+    overflow: hidden;
+  }
+  .net-bar-fill { height: 100%; border-radius: 99px; background: var(--info); transition: width .2s; }
+  .net-bar-fill.low { background: var(--warn); }
+  .net-bar-fill.crit { background: var(--danger); }
+
+  .kbd-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    font-size: 0.75rem;
+  }
+  .kbd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid #bdb7a5;
+    background: var(--panel-soft);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.71875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .tut-dots { display: flex; align-items: center; gap: 6px; }
+  .tut-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .tut-dot.active { width: 22px; border-radius: 99px; background: var(--accent); }
+  .tut-card {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.84375rem;
+    line-height: 1.55;
+  }
+  .tut-card h3 { font-size: 0.96875rem; color: var(--accent); margin: 0; }
+  .tut-card ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 5px; }
+  .tut-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .save-file-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid #b9dac3;
+  }
+
   .mobile-tabs { display: none; }
   .mobile-bed-strip { display: none; }
 
@@ -799,10 +895,12 @@
 
     .bottombar { padding: 6px 8px; gap: 6px; }
     .ticker { font-size: 0.71875rem; }
-    .time-btns { gap: 5px; }
+    .time-btns { gap: 5px; width: 100%; justify-content: flex-end; }
     .time-btns .btn { padding: 7px 10px; font-size: 0.78125rem; }
+    .fast-select { padding: 6px 6px; font-size: 0.75rem; }
 
     .layout-switch-grid { grid-template-columns: 1fr; }
+    .kbd-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -812,16 +910,16 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <span class="ver">v0.0.8</span>
+      <span class="ver">v0.0.9</span>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns">
-      <button class="btn btn-sm" id="btnShop">農會倉庫</button>
-      <button class="btn btn-sm" id="btnReport">經營報表</button>
-      <button class="btn btn-sm" id="btnGuide">圖鑑授權</button>
-      <button class="btn btn-sm" id="btnSettings">設定</button>
-      <button class="btn btn-sm" id="btnSave">存檔</button>
-      <button class="btn btn-sm" id="btnHelp">?</button>
+      <button class="btn btn-sm" id="btnShop" title="開啟農會倉庫（快捷鍵 S）">農會倉庫</button>
+      <button class="btn btn-sm" id="btnReport" title="開啟經營報表（快捷鍵 R）">經營報表</button>
+      <button class="btn btn-sm" id="btnGuide" title="開啟圖鑑授權（快捷鍵 G）">圖鑑授權</button>
+      <button class="btn btn-sm" id="btnSettings" title="開啟設定（快捷鍵 ,）">設定</button>
+      <button class="btn btn-sm" id="btnSave" title="匯出／匯入存檔">存檔</button>
+      <button class="btn btn-sm" id="btnHelp" title="系統說明與快捷鍵（快捷鍵 ?）">?</button>
     </div>
   </header>
 
@@ -841,7 +939,7 @@
           <div class="panel-sub" id="panelBedsSub">每格 1 畦（0.05 分地，約 14.7 坪）・點選任一格操作</div>
         </div>
         <div class="nav-btns">
-          <button class="btn btn-sm" id="btnWaterAll">全園澆水</button>
+          <button class="btn btn-sm" id="btnWaterAll" title="全園需要澆水的地塊一併澆水（快捷鍵 Shift+W）">全園澆水</button>
           <button class="btn btn-sm" id="btnNextIssue">找異常畦</button>
         </div>
       </div>
@@ -867,11 +965,22 @@
   <footer class="bottombar">
     <div class="ticker">
       <button class="btn btn-sm" id="btnLogs">紀錄</button>
-      <span class="ticker-msg" id="tickerMsg">2025-01-01 開園：擁有半分地（10 畦），倉庫已備妥少量初期種子、肥料與 1 組防蟲網。</span>
+      <span class="ticker-msg" id="tickerMsg">2025-01-01 開園：為了不背債整好頭 4 畦並備妥基本資材，手邊剩 NT$ 5,000 週轉金。</span>
     </div>
     <div class="time-btns">
-      <button class="btn btn-primary" id="btnNextDay">過一天</button>
-      <button class="btn" id="btnFast5">快轉五天</button>
+      <button class="btn btn-primary" id="btnNextDay" title="推進一天（快捷鍵 Space）">過一天</button>
+      <div class="fast-group">
+        <select class="fast-select" id="selFastDays" aria-label="選擇快轉天數" title="選擇快轉天數（自動記憶）">
+          <option value="2">2 天</option>
+          <option value="3">3 天</option>
+          <option value="5" selected>5 天</option>
+          <option value="7">7 天</option>
+          <option value="10">10 天</option>
+          <option value="15">15 天</option>
+          <option value="30">30 天</option>
+        </select>
+        <button class="btn" id="btnFastN" title="快轉指定天數，遇異常或成熟自動煞車（快捷鍵 F）">快轉 5 天</button>
+      </div>
     </div>
   </footer>
 </div>
@@ -898,13 +1007,14 @@ const PHOTOS = {"soil_empty": "images/soil_empty.jpg", "seedling": "images/seedl
 const PHOTO_META = {"soil_empty":{"source":"Wikimedia Commons","title":"Rich Soil Ploughed Field - geograph.org.uk - 7459628.jpg","artist":"Andy Beecroft","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg/960px-Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":39.5,"is_insect":false,"is_illustrative":true},"seedling":{"source":"Wikimedia Commons","title":"Young seedling of tomato emerging from soil - India.jpg","artist":"Ksheera Piraati","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Young_seedling_of_tomato_emerging_from_soil_-_India.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Young_seedling_of_tomato_emerging_from_soil_-_India.jpg/960px-Young_seedling_of_tomato_emerging_from_soil_-_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":29.8,"is_insect":false,"is_illustrative":true},"seedling_transplant":{"source":"Wikimedia Commons","title":"Person plants a young tomato seedling in soil on a sunny day in a garden setting.jpg","artist":"Shixart1985","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg/960px-Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.7,"is_insect":false,"is_illustrative":true},"crop_LB2":{"source":"Wikimedia Commons","title":"Bok Choy.JPG","artist":"JS and new VpuipV","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bok_Choy.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bok_Choy.JPG/960px-Bok_Choy.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":30.2,"is_insect":false,"is_illustrative":false},"crop_LF2":{"source":"Wikimedia Commons","title":"Arya-kangkung-ipomoea aquatica-Pilangsari 2019 01.jpg","artist":"Aris riyanto","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg/960px-Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":20.7,"is_insect":false,"is_illustrative":false},"crop_LH1":{"source":"Wikimedia Commons","title":"Espinac 5nov.JPG","artist":"Victor M. Vicente Selvas","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Espinac_5nov.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Espinac_5nov.JPG/960px-Espinac_5nov.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":48.6,"is_insect":false,"is_illustrative":false},"crop_SA3":{"source":"Wikimedia Commons","title":"Daikon.Japan.jpg","artist":"Chris 73","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Daikon.Japan.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/c/cb/Daikon.Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":14.8,"is_insect":false,"is_illustrative":false},"crop_FF1":{"source":"Wikimedia Commons","title":"Silk melon - first frost - P1100574.JPG","artist":"User:Vmenkov","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Silk_melon_-_first_frost_-_P1100574.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Silk_melon_-_first_frost_-_P1100574.JPG/960px-Silk_melon_-_first_frost_-_P1100574.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":37.7,"is_insect":false,"is_illustrative":false},"crop_74":{"source":"Wikimedia Commons","title":"'Kon Bilahi' or Cherry tomato or baby tomato harvest.jpg","artist":"AditiB08","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg/960px-%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":41.6,"is_insect":false,"is_illustrative":false},"disaster_typhoon":{"source":"Wikimedia Commons","title":"Storm damaged Oats - geograph.org.uk - 903291.jpg","artist":"Sarah Smith","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Storm_damaged_Oats_-_geograph.org.uk_-_903291.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/6/60/Storm_damaged_Oats_-_geograph.org.uk_-_903291.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":47.4,"is_insect":false,"is_illustrative":true},"disaster_flood":{"source":"Wikimedia Commons","title":"Flooded field of young crops - geograph.org.uk - 7669871.jpg","artist":"DS Pugh","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg/960px-Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":29.3,"is_insect":false,"is_illustrative":true},"disaster_drought":{"source":"Wikimedia Commons","title":"Drought.jpg","artist":"Tomas Castelazo","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Drought.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Drought.jpg/960px-Drought.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":61.8,"is_insect":false,"is_illustrative":true},"disaster_frost":{"source":"Wikimedia Commons","title":"Eis-Blatt (31210211890).jpg","artist":"-col-","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Eis-Blatt_(31210211890).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Eis-Blatt_%2831210211890%29.jpg/960px-Eis-Blatt_%2831210211890%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":54.2,"is_insect":false,"is_illustrative":true},"pest_aphid_1":{"source":"iNaturalist","title":"Myzus persicae observation #410628603","artist":"Pablo Adolfo González Enríquez","license":"CC BY","url":"https://www.inaturalist.org/observations/410628603","img_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/755246302/medium.jpg","size_kb":8.5,"is_insect":true,"is_illustrative":false},"pest_aphid_2":{"source":"Wikimedia Commons","title":"Black garden ant (Lasius niger) and green peach aphids (Myzus persicae) on a branch, Jardim da Fundação Calouste Gulbenkian, Lisbon, Portugal julesvernex2-2.jpg","artist":"Jules Verne Times Two","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Black_garden_ant_(Lasius_niger)_and_green_peach_aphids_(Myzus_persicae)_on_a_branch,_Jardim_da_Funda%C3%A7%C3%A3o_Calouste_Gulbenkian,_Lisbon,_Portugal_julesvernex2-2.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Black_garden_ant_%28Lasius_niger%29_and_green_peach_aphids_%28Myzus_persicae%29_on_a_branch%2C_Jardim_da_Funda%C3%A7%C3%A3o_Calouste_Gulbenkian%2C_Lisbon%2C_Portugal_julesvernex2-2.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":12.6,"is_insect":true,"is_illustrative":false},"dmg_aphid_1":{"source":"Wikimedia Commons","title":"American elm leaves with woolly elm aphid infestation .jpg","artist":"Account for test","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg/960px-American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":27.7,"is_insect":false,"is_illustrative":true},"dmg_aphid_2":{"source":"Wikimedia Commons","title":"Cryptomyzus ribis aphid damage on red currant leaves, by baby-bear.org.jpg","artist":"Natalka Ukraine","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves,_by_baby-bear.org.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves%2C_by_baby-bear.org.jpg/960px-Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves%2C_by_baby-bear.org.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":19.6,"is_insect":false,"is_illustrative":true},"pest_caterpillar_1":{"source":"Wikimedia Commons","title":"Oruga verde - Pieridae (7527065718).jpg","artist":"jacilluch","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Oruga_verde_-_Pieridae_(7527065718).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Oruga_verde_-_Pieridae_%287527065718%29.jpg/960px-Oruga_verde_-_Pieridae_%287527065718%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":22.9,"is_insect":true,"is_illustrative":false},"pest_caterpillar_2":{"source":"Wikimedia Commons","title":"Großer Kohlweißling Pieris brassicae.jpg","artist":"Holger Krisp","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg/960px-Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":17.5,"is_insect":true,"is_illustrative":false},"dmg_caterpillar_1":{"source":"Wikimedia Commons","title":"Ipomoea batatas, Lochfrass, Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Ipomoea_batatas,_Lochfrass,_Josef_Schlaghecken.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Ipomoea_batatas%2C_Lochfrass%2C_Josef_Schlaghecken.jpg/960px-Ipomoea_batatas%2C_Lochfrass%2C_Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.7,"is_insect":false,"is_illustrative":true},"dmg_caterpillar_2":{"source":"Wikimedia Commons","title":"Salbei Raupenfraß -2-Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg/960px-Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":33.6,"is_insect":true,"is_illustrative":true},"pest_mildew_1":{"source":"Wikimedia Commons","title":"5573619-PPT-powdery mildew (Leveillula taurica).jpg","artist":"Dr. Parthasarathy Seethapathy, Amrita School of Agricultural","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:5573619-PPT-powdery_mildew_(Leveillula_taurica).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg/960px-5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":27.3,"is_insect":false,"is_illustrative":false},"pest_mildew_2":{"source":"Wikimedia Commons","title":"Kürbis-Cucurbita-Echter Mehltau-Golovinomyces-4-JS.jpg","artist":"Schlaghecken Josef","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg/960px-K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":32.3,"is_insect":false,"is_illustrative":false},"dmg_mildew_1":{"source":"Wikimedia Commons","title":"Begonia Powdery mildew (16113650652).jpg","artist":"Scot Nelson from USA","license":"CC0","url":"https://commons.wikimedia.org/wiki/File:Begonia_Powdery_mildew_(16113650652).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Begonia_Powdery_mildew_%2816113650652%29.jpg/960px-Begonia_Powdery_mildew_%2816113650652%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":37.0,"is_insect":false,"is_illustrative":true},"dmg_mildew_2":{"source":"Wikimedia Commons","title":"Chinakohl 1-Echter Mehltau-DLR-jk.jpg","artist":"Jochen Kreiselmaier, Pflanzenschutzberater am Dienstleistung","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Chinakohl_1-Echter_Mehltau-DLR-jk.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Chinakohl_1-Echter_Mehltau-DLR-jk.jpg/960px-Chinakohl_1-Echter_Mehltau-DLR-jk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.9,"is_insect":false,"is_illustrative":true},"pest_bulbul_1":{"source":"Wikimedia Commons","title":"2014-03-26 Pycnonotus sinensis formosae (Light-vented Bulbul).jpg","artist":"Cataloging Nature","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:2014-03-26_Pycnonotus_sinensis_formosae_(Light-vented_Bulbul).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/2014-03-26_Pycnonotus_sinensis_formosae_%28Light-vented_Bulbul%29.jpg/960px-2014-03-26_Pycnonotus_sinensis_formosae_%28Light-vented_Bulbul%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":15.3,"is_insect":false,"is_illustrative":false},"pest_bulbul_2":{"source":"iNaturalist","title":"Pycnonotus sinensis observation #419344087","artist":"蝗莺","license":"CC0","url":"https://www.inaturalist.org/observations/419344087","img_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/772791761/medium.jpg","size_kb":17.9,"is_insect":false,"is_illustrative":false},"dmg_bird_1":{"source":"Wikimedia Commons","title":"Apple cultivation.jpg","artist":"Cwmhiraeth","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Apple_cultivation.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Apple_cultivation.jpg/960px-Apple_cultivation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":43.2,"is_insect":false,"is_illustrative":true},"dmg_bird_2":{"source":"Wikimedia Commons","title":"Damaged apples in bucket. - DPLA - a6859c8bfd8b2fcbf82557b79b264a65.jpg","artist":"Spencer, Donald A","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Damaged_apples_in_bucket._-_DPLA_-_a6859c8bfd8b2fcbf82557b79b264a65.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/d/db/Damaged_apples_in_bucket._-_DPLA_-_a6859c8bfd8b2fcbf82557b79b264a65.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":36.1,"is_insect":false,"is_illustrative":true},"pest_flea_beetle_1":{"title":"File:Phyllotreta striolata 01.JPG","author":"Sanja565658","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_01.JPG","is_insect":true,"is_illustrative":false,"caption":"黃條葉蚤成蟲實拍（1）","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_01.JPG","artist":"Sanja565658","source":"Wikimedia Commons"},"pest_flea_beetle_2":{"title":"File:Phyllotreta striolata P1210435a.jpg","author":"xpda","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_P1210435a.jpg","is_insect":true,"is_illustrative":false,"caption":"黃條葉蚤成蟲近拍（2）","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_P1210435a.jpg","artist":"xpda","source":"Wikimedia Commons"},"dmg_flea_beetle_1":{"title":"File:Rucola Erdflohschaden.jpg","author":"Schlaghecken Josef","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Rucola_Erdflohschaden.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：十字花科葉片細小圓形針孔食痕","url":"https://commons.wikimedia.org/wiki/File:Rucola_Erdflohschaden.jpg","artist":"Schlaghecken Josef","source":"Wikimedia Commons"},"dmg_flea_beetle_2":{"title":"File:Phyllotreta.vittula.jpg","author":"James K. Lindsey","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta.vittula.jpg","is_insect":true,"is_illustrative":true,"caption":"受害範例：葉蚤群聚啃食葉面針孔","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta.vittula.jpg","artist":"James K. Lindsey","source":"Wikimedia Commons"},"pest_soft_rot_1":{"title":"File:Napa Cabbage (Won Bok, Chinese Cabbage, Celery Cabbage) Bacterial soft rot (34795134544).jpg","author":"Scot Nelson from USA","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(34795134544).jpg","is_insect":false,"is_illustrative":true,"caption":"細菌性軟腐病實拍：白菜莖基軟化腐爛","url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(34795134544).jpg","artist":"Scot Nelson from USA","source":"Wikimedia Commons"},"pest_soft_rot_2":{"title":"File:Brokkoli Falscher Mehltau am Blatt-Foto Agroscope.jpg","author":"Agroscope Müller-Thurgau-Strasse 29 8820 Wädenswil Schweiz","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Brokkoli_Falscher_Mehltau_am_Blatt-Foto_Agroscope.jpg","is_insect":false,"is_illustrative":true,"caption":"露菌病斑近拍：葉背灰白菌絲與黃褐斑","url":"https://commons.wikimedia.org/wiki/File:Brokkoli_Falscher_Mehltau_am_Blatt-Foto_Agroscope.jpg","artist":"Agroscope Müller-Thurgau-Strasse 29 8820 Wädenswil Schweiz","source":"Wikimedia Commons"},"dmg_soft_rot_1":{"title":"File:Napa Cabbage (Won Bok, Chinese Cabbage, Celery Cabbage) Bacterial soft rot (35468272752).jpg","author":"Scot Nelson from USA","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(35468272752).jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：軟腐病蔓延造成菜心腐敗","url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(35468272752).jpg","artist":"Scot Nelson from USA","source":"Wikimedia Commons"},"dmg_soft_rot_2":{"title":"File:Chinakohl 3 Falscher Mehltau-Brand.jpg","author":"W. Brand, Pflanzenschutzberater Pfalzmarkt, Mutterstadt.","license":"CC BY 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Chinakohl_3_Falscher_Mehltau-Brand.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：高濕環境下葉片病斑擴散","url":"https://commons.wikimedia.org/wiki/File:Chinakohl_3_Falscher_Mehltau-Brand.jpg","artist":"W. Brand, Pflanzenschutzberater Pfalzmarkt, Mutterstadt.","source":"Wikimedia Commons"},"pest_snail_1":{"title":"File:Lissachatina fulica 171262761.jpg","author":"Ken-ichi Ueda","license":"CC BY 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_171262761.jpg","is_insect":false,"is_illustrative":false,"caption":"非洲大蝸牛夜間出沒實拍（1）","url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_171262761.jpg","artist":"Ken-ichi Ueda","source":"Wikimedia Commons"},"pest_snail_2":{"title":"File:Lissachatina fulica 222364342.jpg","author":"Andra Waagmeester","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_222364342.jpg","is_insect":false,"is_illustrative":false,"caption":"非洲大蝸牛潮濕地面實拍（2）","url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_222364342.jpg","artist":"Andra Waagmeester","source":"Wikimedia Commons"},"dmg_snail_1":{"title":"File:Etana Suomessa Snail in Finland 09.jpg","author":"Paasikivi","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Etana_Suomessa_Snail_in_Finland_09.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：蝸牛啃咬嫩葉與葉柄","url":"https://commons.wikimedia.org/wiki/File:Etana_Suomessa_Snail_in_Finland_09.jpg","artist":"Paasikivi","source":"Wikimedia Commons"},"dmg_snail_2":{"title":"File:Young broccoli plants with snail damage.jpg","author":"Downtowngal","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Young_broccoli_plants_with_snail_damage.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：十字花科幼苗葉緣缺刻受損","url":"https://commons.wikimedia.org/wiki/File:Young_broccoli_plants_with_snail_damage.jpg","artist":"Downtowngal","source":"Wikimedia Commons"},"crop_LA1":{"title":"Brassica oleracea capitata (iNaturalist #65270344)","artist":"葉子","source":"iNaturalist","license":"CC0","url":"https://www.inaturalist.org/observations/65270344","is_insect":false,"is_illustrative":false,"caption":"高麗菜（初秋甘藍）田間結球實拍"},"crop_FD1":{"title":"Cucumis sativus (iNaturalist #218311184)","artist":"Patricia Rose","source":"iNaturalist","license":"CC BY","url":"https://www.inaturalist.org/observations/218311184","is_insect":false,"is_illustrative":false,"caption":"小黃瓜（花胡瓜）瓜藤結瓜實拍"},"crop_FN1":{"title":"Phaseolus vulgaris pods (iNaturalist #193657260)","artist":"Emily Abrego","source":"iNaturalist","license":"CC BY","url":"https://www.inaturalist.org/observations/193657260","is_insect":false,"is_illustrative":false,"caption":"四季豆（敏豆）攀藤結莢實拍"},"stage_seed_brassica":{"title":"File:Raphanus sativus-Seeds sorted by quality-1-Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Raphanus_sativus-Seeds_sorted_by_quality-1-Josef_Schlaghecken.jpg","is_insect":false,"is_illustrative":true,"caption":"種子期實拍：蔬菜種子（十字花科實拍）"},"stage_seed_bean":{"title":"File:Bean germination.jpg","artist":"Doronenko","source":"Wikimedia Commons","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bean_germination.jpg","is_insect":false,"is_illustrative":true,"caption":"種子發芽實拍：裸露豆類種子伸出胚根"},"stage_sprout_brassica":{"title":"File:New life (49848912343).jpg","artist":"hedera.baltica from Wrocław, Poland","source":"Wikimedia Commons","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:New_life_(49848912343).jpg","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：十字花科破土展開兩片子葉"},"stage_sprout_cucurbit":{"title":"File:Cucumis sativus Olimp 2022-04-26 7560.jpg","artist":"Salicyna","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cucumis_sativus_Olimp_2022-04-26_7560.jpg","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：葫蘆科破土展開肥厚子葉"},"stage_sprout_bean":{"title":"File:Germinació Phaseolus4.JPG","artist":"Victor M. Vicente Selvas","source":"Wikimedia Commons","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Germinaci%C3%B3_Phaseolus4.JPG","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：豆科幼芽頂開土表伸展"},"stage_seedling_brassica":{"title":"File:Radish seedling with three (3) cotyledons (51152172046).jpg","artist":"hedera.baltica from Wrocław, Poland","source":"Wikimedia Commons","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Radish_seedling_with_three_(3)_cotyledons_(51152172046).jpg","is_insect":false,"is_illustrative":true,"caption":"苗期實拍：十字花科長出本葉進入幼苗期"},"stage_young_brassica":{"title":"File:Raphanus raphanistrum 15-p.bot-raph.raphan-49.jpg","artist":"Ayotte, Gilles, 1948-","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Raphanus_raphanistrum_15-p.bot-raph.raphan-49.jpg","is_insect":false,"is_illustrative":true,"caption":"嫩菜期實拍：十字花科葉菜抽葉成長中"}};
 /* __EMBEDDED_DATA_END__ */
 
-const SAVE_KEY = 'tw_farm_edu_v008_save';
-const PREV_SAVE_KEYS = ['tw_farm_edu_v007_save', 'tw_farm_edu_v006_save'];
+const SAVE_KEY = 'tw_farm_edu_v009_save';
+const PREV_SAVE_KEYS = ['tw_farm_edu_v008_save', 'tw_farm_edu_v007_save', 'tw_farm_edu_v006_save'];
 const SETTINGS_KEY = 'tw_farm_edu_ui_settings_v1';
 
 const DEFAULT_SETTINGS = {
   fontScale: 100,          // 全局字體縮放比例（%），範圍 85 ~ 140
-  mobileBedsLayout: 'grid2' // 'grid2'（兩欄並排緊湊）或 'list1'（單欄條列）
+  mobileBedsLayout: 'grid2', // 'grid2'（兩欄並排緊湊）或 'list1'（單欄條列）
+  fastDays: 5              // 自訂快轉天數，範圍 2 ~ 30
 };
 
 const ERRORS = {
@@ -914,7 +1024,7 @@ const ERRORS = {
   E04: '這格目前沒有需要防治的病蟲害或害獸。',
   E05: '尚未達到可搶收或採收進度。',
   E06: '存檔格式不正確或版本不符，無法匯入。',
-  E07: '這格已經架設防蟲網，無須重複架設。',
+  E07: '這格防蟲網耐久尚良好（＞ 60%），暫無須更換。',
   E08: '需先開墾滿 10 畦（半分地），才能進行全園翻倍擴建。',
   E09: '目前已達最大農園規模（2 分地），無法再擴建。'
 };
@@ -1170,8 +1280,9 @@ function makeEmptyBed(id) {
 
 function createInitialState() {
   return {
-    dayIdx: 0, cash: 6000, totalRevenue: 0, totalExpense: 0,
+    dayIdx: 0, cash: 5000, totalRevenue: 0, totalExpense: 0,
     selectedBed: 0, prdCounter: 0, irrigationMode: 'manual',
+    tutorialSeen: false,
     farmTier: 0, // 0 = 半分地 (1 畦/格), 1 = 1 分地 (2 畦/格), 2 = 2 分地 (4 畦/格)
     world: { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail'] }, // 預留擴充：地點與批發據點狀態
     inv: {
@@ -1181,7 +1292,7 @@ function createInitialState() {
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
     ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0 },
-    logs: ['2025-01-01 開園：以 NT$ 6,000 與 4 畦農地起步（開墾滿 10 畦後可整園翻倍擴建至 1 分地、2 分地），倉庫備妥初期種子、肥料與 1 組防蟲網。']
+    logs: ['2025-01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；倉庫備妥初期種子、肥料與 1 組防蟲網。']
   };
 }
 
@@ -1198,6 +1309,9 @@ function normalizeState(parsed) {
     if (typeof b.plantedMult !== 'number' || b.plantedMult < 1) b.plantedMult = b.crop ? tierMult : tierMult;
     if (typeof b.growthProgress !== 'number') b.growthProgress = b.daysGrown || 0;
   });
+  if (typeof parsed.tutorialSeen !== 'boolean') {
+    parsed.tutorialSeen = (parsed.dayIdx > 0 || parsed.beds.some(b => !!b.crop));
+  }
   if (!parsed.irrigationMode) parsed.irrigationMode = 'manual';
   if (!parsed.world) parsed.world = { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail'] };
   if (parsed.inv) {
@@ -1229,6 +1343,12 @@ function loadState() {
   return createInitialState();
 }
 
+function clampFastDays(val) {
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.fastDays;
+  return Math.max(2, Math.min(30, n));
+}
+
 function loadUiSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -1236,7 +1356,8 @@ function loadUiSettings() {
       const p = JSON.parse(raw);
       const scale = Math.max(85, Math.min(140, Number(p.fontScale) || DEFAULT_SETTINGS.fontScale));
       const layout = p.mobileBedsLayout === 'list1' ? 'list1' : 'grid2';
-      return { fontScale: scale, mobileBedsLayout: layout };
+      const fastDays = clampFastDays(p.fastDays);
+      return { fontScale: scale, mobileBedsLayout: layout, fastDays };
     }
   } catch (e) {}
   return { ...DEFAULT_SETTINGS };
@@ -1246,6 +1367,27 @@ function saveUiSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(uiSettings)); } catch (e) {}
 }
 
+function syncFastDaysUi() {
+  const days = clampFastDays(uiSettings.fastDays);
+  uiSettings.fastDays = days;
+  const sel = document.getElementById('selFastDays');
+  if (sel) {
+    const oldCustom = sel.querySelector('option[data-custom="1"]');
+    if (oldCustom) oldCustom.remove();
+    const hasOpt = Array.from(sel.options).some(o => Number(o.value) === days);
+    if (!hasOpt) {
+      const opt = document.createElement('option');
+      opt.value = String(days);
+      opt.textContent = `${days} 天`;
+      opt.dataset.custom = '1';
+      sel.appendChild(opt);
+    }
+    sel.value = String(days);
+  }
+  const btn = document.getElementById('btnFastN');
+  if (btn) btn.textContent = `快轉 ${days} 天`;
+}
+
 function applyUiSettings() {
   const ratio = uiSettings.fontScale / 100;
   const uiRatio = Math.max(0.92, Math.min(1.22, ratio));
@@ -1253,6 +1395,7 @@ function applyUiSettings() {
   document.documentElement.style.setProperty('--ui-scale', String(uiRatio));
   const root = document.getElementById('appRoot');
   if (root) root.dataset.mlayout = uiSettings.mobileBedsLayout;
+  syncFastDaysUi();
   saveUiSettings();
 }
 
@@ -1260,6 +1403,7 @@ let state = loadState();
 let uiSettings = loadUiSettings();
 let mobileView = 'beds';
 let seedCatTab = 'leaf';
+let isTutorialModalOpen = false;
 
 function saveState() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1723,10 +1867,14 @@ function renderBeds() {
     else if (c && bed.water <= 30) tags += `<span class="tag tag-warn">缺水</span>`;
     else if (c && bed.fertLevel <= 25) tags += `<span class="tag tag-warn">缺肥</span>`;
     else if (fit && fit.status === 'severe') tags += `<span class="tag tag-warn">非適溫</span>`;
+    if (bed.netDurability > 0 && bed.netDurability <= 40) {
+      tags += `<span class="tag tag-warn">網 ${bed.netDurability}%</span>`;
+    }
 
     const wLow = bed.water <= 30 ? 'low' : '';
     const fLow = bed.fertLevel <= 25 ? 'low' : '';
     const slotTitle = getSlotLabel(bed);
+    const netText = bed.netDurability > 0 ? `・網 ${bed.netDurability}%` : '';
 
     return `
       <div class="${cls}" data-bed="${idx}">
@@ -1738,7 +1886,7 @@ function renderBeds() {
               <div class="bed-tags">${tags}</div>
             </div>
             <div class="bed-name">${c ? c.name : '空地待耕'}</div>
-            <div class="bed-subline">${c ? `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${bed.netDurability > 0 ? '・有網' : ''}` : (bed.fallowDays > 0 ? `休耕曬田第 ${bed.fallowDays} 天` : '點擊播種或整地')}</div>
+            <div class="bed-subline">${c ? `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${netText}` : `${bed.fallowDays > 0 ? `休耕曬田第 ${bed.fallowDays} 天` : '點擊播種或整地'}${netText}`}</div>
           </div>
         </div>
         <div class="bed-circles" title="藍圓：水分 ${bed.water}% ／ 黃圓：肥力 ${bed.fertLevel}%">
@@ -1770,6 +1918,51 @@ function renderBeds() {
   });
 }
 
+function buildNetCardSpec(bed, tier) {
+  const netItem = SHOP_ITEMS.net_32;
+  const netNeed = tier.mult;
+  const netStock = state.inv.net_32 || 0;
+  const netDef = Math.max(0, netNeed - netStock);
+  const netPacks = netDef > 0 ? Math.ceil(netDef / netItem.packUnits) : 0;
+  const netBuyCost = netPacks * netItem.price;
+  const dur = bed.netDurability || 0;
+  const canReplace = dur > 0 && dur <= 60;
+  const metaLine = dur > 0
+    ? `耐久 ${dur}%（採收 -10%／風雨 -8%~35%，≤ 60% 可換新）・剩 ${netStock} 組（每捲 NT$ ${netItem.price.toLocaleString()}）`
+    : `未架網・需 ${netNeed}／剩 ${netStock} 組（每捲 +${netItem.packUnits} NT$ ${netItem.price.toLocaleString()}）`;
+
+  let btnsHtml = '';
+  if (dur > 60) {
+    btnsHtml = `<div class="card-btn-row">
+      <button class="btn" disabled>耐久 ${dur}%</button>
+      <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''} title="購入 1 捲（+${netItem.packUnits} 組）NT$ ${netItem.price.toLocaleString()}">補買</button>
+    </div>`;
+  } else if (canReplace) {
+    btnsHtml = netDef === 0
+      ? `<div class="card-btn-row">
+           <button class="btn btn-warn" id="btnReplaceNet">更換新網</button>
+           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>補買</button>
+         </div>`
+      : `<div class="inline-buy-note lack">缺 ${netDef} 組・買 ${netPacks} 捲 NT$ ${netBuyCost.toLocaleString()}</div>
+         <div class="card-btn-row">
+           <button class="btn btn-warn" id="btnBuyReplaceNet" ${state.cash < netBuyCost ? 'disabled' : ''}>買並換網</button>
+           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>買入庫</button>
+         </div>`;
+  } else {
+    btnsHtml = netDef === 0
+      ? `<div class="card-btn-row">
+           <button class="btn" id="btnInstallNet">架網</button>
+           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''} title="購入 1 捲（+${netItem.packUnits} 組）NT$ ${netItem.price.toLocaleString()}">補買</button>
+         </div>`
+      : `<div class="inline-buy-note lack">缺 ${netDef} 組・買 ${netPacks} 捲 NT$ ${netBuyCost.toLocaleString()}</div>
+         <div class="card-btn-row">
+           <button class="btn btn-primary" id="btnBuyInstallNet" ${state.cash < netBuyCost ? 'disabled' : ''}>買並架網</button>
+           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>買入庫</button>
+         </div>`;
+  }
+  return { metaLine, btnsHtml };
+}
+
 function renderInspector() {
   const bed = state.beds[state.selectedBed];
   const tier = getFarmTier();
@@ -1787,10 +1980,19 @@ function renderInspector() {
   const badgeArea = document.getElementById('inspBadgeArea');
   if (!bed.unlocked) {
     badgeArea.innerHTML = `<span class="tag tag-muted">待開墾</span>`;
+  } else if (bed.netDurability > 0) {
+    const dur = bed.netDurability;
+    const tagCls = dur <= 25 ? 'tag-danger' : dur <= 40 ? 'tag-warn' : 'tag-info';
+    const barCls = dur <= 25 ? 'crit' : dur <= 40 ? 'low' : '';
+    const warnTxt = dur <= 40 ? '（快破損）' : '';
+    badgeArea.innerHTML = `
+      <div class="net-badge-wrap" title="防蟲網每期採收老化 -10%，豪雨強風折損 -8%~-35%，耐久 ≤ 60% 可換新網">
+        <span class="tag ${tagCls}">32 目防蟲網 ${dur}%${warnTxt}</span>
+        <div class="net-bar-track"><div class="net-bar-fill ${barCls}" style="width:${dur}%"></div></div>
+      </div>
+    `;
   } else {
-    badgeArea.innerHTML = bed.netDurability > 0
-      ? `<span class="tag tag-info">32 目防蟲防鳥網 ${bed.netDurability}%</span>`
-      : `<span class="tag tag-muted">未架網</span>`;
+    badgeArea.innerHTML = `<span class="tag tag-muted">未架網</span>`;
   }
 
   const photoInfo = getBedPhotoInfo(bed);
@@ -1830,6 +2032,7 @@ function renderInspector() {
   }
 
   let actionsHtml = '';
+  const netSpec = buildNetCardSpec(bed, tier);
   if (!bed.unlocked) {
     const cost = BED_UNLOCK_COSTS[state.selectedBed] || 3000;
     actionsHtml = `
@@ -1840,18 +2043,6 @@ function renderInspector() {
     `;
   } else if (!c) {
     const needSeeds = tier.mult;
-    const netItem = SHOP_ITEMS.net_32;
-    const netNeed = tier.mult;
-    const netStock = state.inv.net_32 || 0;
-    const netDeficit = Math.max(0, netNeed - netStock);
-    const netPacks = netDeficit > 0 ? Math.ceil(netDeficit / netItem.packUnits) : 0;
-    const netBuyCost = netPacks * netItem.price;
-    const netBtnHtml = bed.netDurability > 0
-      ? `<button class="btn action-btn" disabled>已架網</button>`
-      : netDeficit === 0
-        ? `<div class="card-btn-row"><button class="btn action-btn" id="btnInstallNet">架網</button><button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''} title="購入 1 捲（+${netItem.packUnits} 組）NT$ ${netItem.price.toLocaleString()}">補買</button></div>`
-        : `<div class="inline-buy-note lack">缺 ${netDeficit} 組・買 ${netPacks} 捲 NT$ ${netBuyCost.toLocaleString()}</div>
-           <div class="card-btn-row"><button class="btn btn-primary" id="btnBuyInstallNet" ${state.cash < netBuyCost ? 'disabled' : ''}>買並架網</button><button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>買入庫</button></div>`;
 
     actionsHtml = `
       <div class="action-group-title" style="justify-content:space-between;width:100%;">
@@ -1906,8 +2097,8 @@ function renderInspector() {
           <button class="btn action-btn" id="btnFallow">翻土</button>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>架設防蟲網</strong><br>需 ${netNeed} 組／剩 ${netStock} 組（每捲 +${netItem.packUnits} 組 NT$ ${netItem.price.toLocaleString()}）</div>
-          <div style="display:flex;flex-direction:column;gap:4px;">${netBtnHtml}</div>
+          <div class="action-meta"><strong>32 目防蟲網</strong><br>${netSpec.metaLine}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">${netSpec.btnsHtml}</div>
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>農會資材行</strong><br>總覽全資材與灌溉管線升級</div>
@@ -1983,32 +2174,12 @@ function renderInspector() {
       }
     }
 
-    // Netting direct-buy helper
-    const netItem = SHOP_ITEMS.net_32;
-    const netNeed = tier.mult;
-    const netStock = state.inv.net_32 || 0;
-    const netDef = Math.max(0, netNeed - netStock);
-    const netPacks = netDef > 0 ? Math.ceil(netDef / netItem.packUnits) : 0;
-    const netBuyCost = netPacks * netItem.price;
-    const netBtns = bed.netDurability > 0
-      ? `<button class="btn action-btn" disabled>已架網</button>`
-      : netDef === 0
-        ? `<div class="card-btn-row">
-             <button class="btn" id="btnInstallNet">架網</button>
-             <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>補買</button>
-           </div>`
-        : `<div class="inline-buy-note lack">缺 ${netDef} 組・買 ${netPacks} 捲 NT$ ${netBuyCost.toLocaleString()}</div>
-           <div class="card-btn-row">
-             <button class="btn btn-primary" id="btnBuyInstallNet" ${state.cash < netBuyCost ? 'disabled' : ''}>買並架網</button>
-             <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>買入庫</button>
-           </div>`;
-
     actionsHtml = `
       <div class="action-group-title">田間管理作業（本期 ${activeMult} 畦・缺貨可本頁直購）<button class="qbtn" data-q="warehouse" title="倉庫與資材說明">?</button></div>
       <div class="action-grid">
         <div class="action-card">
           <div class="action-meta"><strong>${mode.name}</strong><br>水分 +${mode.waterGain}%（NT$ ${waterCost}／${activeMult} 畦）</div>
-          <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''}>澆水</button>
+          <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''} title="為此格澆水（快捷鍵 W）">澆水</button>
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>台肥 43 號</strong><br>需 ${f43Need}／剩 ${f43Stock} 畦次（肥 +30%・每包 NT$ ${f43Item.price}）</div>
@@ -2023,12 +2194,12 @@ function renderInspector() {
           <div style="display:flex;flex-direction:column;gap:4px;">${treatBtns}</div>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>32 目防蟲網</strong><br>需 ${netNeed}／剩 ${netStock} 組（每捲 +${netItem.packUnits} NT$ ${netItem.price.toLocaleString()}）</div>
-          <div style="display:flex;flex-direction:column;gap:4px;">${netBtns}</div>
+          <div class="action-meta"><strong>32 目防蟲網</strong><br>${netSpec.metaLine}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;">${netSpec.btnsHtml}</div>
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>${ready ? '正式採收' : early ? '颱風前搶收' : '尚未成熟'}</strong><br>${canHarvest ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}` : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可搶收`}</div>
-          <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''}>${harvestLabel}</button>
+          <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}</button>
         </div>
       </div>
     `;
@@ -2080,8 +2251,10 @@ function renderInspector() {
   bind('btnInspUnlock', () => unlockBed(state.selectedBed));
   bind('btnInspUnlockCard', () => unlockBed(state.selectedBed));
   bind('btnFallow', () => fallowBed(state.selectedBed));
-  bind('btnInstallNet', () => installNet(state.selectedBed));
-  bind('btnBuyInstallNet', () => buyAndInstallNet(state.selectedBed));
+  bind('btnInstallNet', () => installNet(state.selectedBed, false));
+  bind('btnBuyInstallNet', () => buyAndInstallNet(state.selectedBed, false));
+  bind('btnReplaceNet', () => installNet(state.selectedBed, true));
+  bind('btnBuyReplaceNet', () => buyAndInstallNet(state.selectedBed, true));
   bind('btnQuickShop', () => openShopModal('seed'));
   bind('btnWater', () => waterBed(state.selectedBed));
   bind('btnFert43', () => fertilizeBed(state.selectedBed, 'fert_43'));
@@ -2217,23 +2390,30 @@ function buyAndFertilizeBed(idx, itemId) {
   fertilizeBed(idx, itemId);
 }
 
-function installNet(idx) {
+function installNet(idx, allowReplace = false) {
   const bed = state.beds[idx];
   if (!bed.unlocked) return toast('此格尚未開墾，請先整地開墾。');
-  if (bed.netDurability > 0) return toast(ERRORS.E07);
+  const prevDur = bed.netDurability || 0;
+  if (prevDur > 0 && (!allowReplace || prevDur > 60)) return toast(ERRORS.E07);
   const need = getFarmMult();
   if ((state.inv.net_32 || 0) < need) return toast(ERRORS.E02);
   state.inv.net_32 -= need;
   bed.netDurability = 100;
-  addLog(`${getSlotLabel(bed)}架設 32 目防蟲防鳥網（消耗 ${need} 組，耐久 100%）。`);
-  toast(`${getSlotLabel(bed)}已架設防蟲網`);
+  if (prevDur > 0) {
+    addLog(`${getSlotLabel(bed)}更換新 32 目防蟲防鳥網（消耗 ${need} 組，耐久 ${prevDur}% → 100%）。`);
+    toast(`${getSlotLabel(bed)}已更換新防蟲網（耐久 100%）`);
+  } else {
+    addLog(`${getSlotLabel(bed)}架設 32 目防蟲防鳥網（消耗 ${need} 組，耐久 100%）。`);
+    toast(`${getSlotLabel(bed)}已架設防蟲網`);
+  }
   renderAll();
 }
 
-function buyAndInstallNet(idx) {
+function buyAndInstallNet(idx, allowReplace = false) {
   const bed = state.beds[idx];
   if (!bed.unlocked) return toast('此格尚未開墾，請先整地開墾。');
-  if (bed.netDurability > 0) return toast(ERRORS.E07);
+  const prevDur = bed.netDurability || 0;
+  if (prevDur > 0 && (!allowReplace || prevDur > 60)) return toast(ERRORS.E07);
   const need = getFarmMult();
   const have = state.inv.net_32 || 0;
   const deficit = Math.max(0, need - have);
@@ -2242,7 +2422,7 @@ function buyAndInstallNet(idx) {
     const packs = Math.ceil(deficit / item.packUnits);
     if (!buyShopItem('net_32', packs, { silent: true, skipRender: true })) return;
   }
-  installNet(idx);
+  installNet(idx, allowReplace);
 }
 
 function treatBed(idx) {
@@ -2311,8 +2491,14 @@ function harvestBed(idx) {
     bed.lastFamily = null;
     bed.sameFamilyStreak = 0;
   }
-  if (bed.netDurability > 0) bed.netDurability = Math.max(0, bed.netDurability - 10);
-  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg），進帳 NT$ ${rev.toLocaleString()}。`);
+  let netNote = '';
+  if (bed.netDurability > 0) {
+    bed.netDurability = Math.max(0, bed.netDurability - 10);
+    netNote = bed.netDurability === 0
+      ? '；防蟲網採收老化 -10%，已破損報廢'
+      : `；防蟲網採收老化 -10%（剩餘 ${bed.netDurability}%）`;
+  }
+  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg），進帳 NT$ ${rev.toLocaleString()}${netNote}。`);
   toast(`${early ? '搶收' : '採收'} ${kg} kg，進帳 NT$ ${rev.toLocaleString()}`);
   bed.crop = null;
   bed.plantedMult = getFarmMult();
@@ -2412,7 +2598,13 @@ function simulateOneDay() {
         if (bed.netDurability > 0) {
           const wear = disasterToday.level === 3 ? 35 : disasterToday.level === 2 ? 18 : 8;
           bed.netDurability = Math.max(0, bed.netDurability - wear);
-          if (bed.netDurability === 0) addLog(`${getSlotLabel(bed)}防蟲網於風雨中破損報廢。`);
+          if (bed.netDurability === 0) {
+            addLog(`${getSlotLabel(bed)}防蟲網於風雨中受損 -${wear}%，已破損報廢。`);
+            dayNotes.push({ cls: 'danger', bedIdx: bIdx, text: `${getSlotLabel(bed)}防蟲網於風雨中破損報廢（耐久歸零），請重新架設。` });
+          } else {
+            addLog(`${getSlotLabel(bed)}防蟲網於風雨中耗損 -${wear}%，剩餘耐久 ${bed.netDurability}%。`);
+            dayNotes.push({ cls: 'warn', bedIdx: bIdx, text: `${getSlotLabel(bed)}防蟲網於風雨中折損 -${wear}%（剩餘耐久 ${bed.netDurability}%${bed.netDurability <= 40 ? '，建議換新' : ''}）。` });
+          }
         }
       } else if (disasterToday.type === 'frost' && tmin < c.tMin - 3) {
         bed.disaster = { ...disasterToday };
@@ -2460,6 +2652,18 @@ function simulateOneDay() {
           addLog(`${getSlotLabel(bed)}偵測到${pick.name}（Lv.1 初期），請儘早處理以免惡化或擴散。`);
           dayNotes.push({ cls: 'danger', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}出現${pick.name}（Lv.1 初期）！` });
         }
+      }
+    }
+
+    // Natural daily health recovery when well-cared-for (no pest/disaster, optimal temp, water & fert >= 50%, not overripe)
+    if (!bed.pest && !bed.disaster && step.fit.status === 'ok' && bed.water >= 50 && bed.fertLevel >= 50 && bed.daysGrown <= c.days + c.grace && bed.health < 100) {
+      const baseRec = (bed.water >= 70 && bed.fertLevel >= 70) ? 3 : 2;
+      const orgBonus = bed.fertOrgUsed ? 1 : 0;
+      const gain = baseRec + orgBonus;
+      const prevHealth = bed.health;
+      bed.health = Math.min(100, bed.health + gain);
+      if (bed.health === 100 && prevHealth < 100) {
+        dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}在水肥充足與適溫下，健康度已自然恢復至 100%！` });
       }
     }
 
@@ -2551,15 +2755,106 @@ function advanceDays(n) {
   openMorningReportModal(ran, allNotes, stopNote);
 }
 
-/* Modals & Contextual (?) Help */
-function openModal(title, html) {
+/* Modals, Onboarding Tutorial, Shortcut Reference & Contextual (?) Help */
+const SHORTCUT_LIST = [
+  { keys: '1 ~ 9 / 0', desc: '切換第 1 ~ 10 畦' },
+  { keys: 'Space', desc: '過一天' },
+  { keys: 'F', desc: '依設定天數快轉' },
+  { keys: 'W', desc: '目前地塊澆水' },
+  { keys: 'Shift + W', desc: '全園一併澆水' },
+  { keys: 'H', desc: '採收或搶收目前地塊' },
+  { keys: 'S', desc: '開啟農會倉庫' },
+  { keys: 'R', desc: '開啟經營報表' },
+  { keys: 'G', desc: '開啟圖鑑與授權' },
+  { keys: ',', desc: '開啟顯示設定' },
+  { keys: '? 或 /', desc: '開啟系統說明' },
+  { keys: 'Esc', desc: '關閉目前視窗' }
+];
+
+function renderShortcutLegendHtml() {
+  return `
+    <div class="kbd-grid">
+      ${SHORTCUT_LIST.map(s => `<div class="kbd-item"><span>${s.desc}</span><kbd>${s.keys}</kbd></div>`).join('')}
+    </div>
+  `;
+}
+
+const TUTORIAL_STEPS = [
+  {
+    title: '歡迎開園！無債起步的 NT$ 5,000 週轉金',
+    bullets: [
+      '為了不背債，你把積蓄幾乎都投入在整好眼前的 <strong>4 畦農地</strong>、添購基本農具與少量初期種子、肥料和 1 組防蟲網，所以手邊只剩 <strong>NT$ 5,000</strong> 週轉金。',
+      '建議初期先種生長期短的葉菜類（如小白菜 25 天、菠菜 35 天），等資金回籠後再依序開墾第 5 ~ 10 畦（半分地）。',
+      '開墾滿 10 畦後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面升級成 1 分地（每格 2 畦）與 2 分地（每格 4 畦）。'
+    ]
+  },
+  {
+    title: '日常照顧、本頁直購與健康自然恢復',
+    bullets: [
+      '點選任一地塊即可播種、澆水、追肥、防治與架網；遇到種子或資材缺貨時，直接在操作頁點<strong>「買並使用」</strong>即可補貨並立即施用，不必來回切換倉庫。',
+      '作物若曾受缺水、病蟲害或風雨扣損健康度，只要先清除病蟲害，並在適溫期維持<strong>水分 ≥ 50%、肥力 ≥ 50%</strong>，健康度就會每天自然恢復 <strong>+2% ~ +4%</strong>（上限 100%）。',
+      '每張地塊卡都會即時顯示水肥液位球與防蟲網耐久度；耐久降到 <strong>≤ 60%</strong> 時即可主動換新網，避免強風豪雨來襲時破損。'
+    ]
+  },
+  {
+    title: '2025 實測天氣、自訂快轉與存檔工具',
+    bullets: [
+      '天氣與批發菜價全數對應 <strong>2025 年臺北站實測氣象</strong>與<strong>台北一果菜批發市場</strong>真實行情；颱風豪雨來臨前可先「搶收」止損。',
+      '下方時間列可自由選擇<strong>快轉天數（2 ~ 30 天）</strong>並自動記憶，遇成熟、嚴重缺水、病蟲害或天災時仍會自動煞車提醒。',
+      '頂部「設定」可調整全局字體與手機排版，「存檔」支援直接<strong>下載／匯入 .json 存檔檔</strong>；電腦版也可使用快捷鍵操作（隨時按 <kbd>?</kbd> 查看）。'
+    ]
+  }
+];
+
+function openModal(title, html, opts = {}) {
+  isTutorialModalOpen = !!opts.isTutorial;
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalBody').innerHTML = html;
   document.getElementById('modalBackdrop').classList.add('open');
   bindContextHelps(document.getElementById('modalBody'));
 }
 function closeModal() {
+  if (isTutorialModalOpen) {
+    isTutorialModalOpen = false;
+    if (!state.tutorialSeen) {
+      state.tutorialSeen = true;
+      saveState();
+    }
+  }
   document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function openTutorialModal(step = 0) {
+  const idx = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, step));
+  const cur = TUTORIAL_STEPS[idx];
+  const isLast = idx === TUTORIAL_STEPS.length - 1;
+  const html = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <span class="tag tag-info">新手導覽・步驟 ${idx + 1}／${TUTORIAL_STEPS.length}</span>
+      <div class="tut-dots">
+        ${TUTORIAL_STEPS.map((_, i) => `<span class="tut-dot ${i === idx ? 'active' : ''}"></span>`).join('')}
+      </div>
+    </div>
+    <div class="tut-card">
+      <h3>${cur.title}</h3>
+      <ul>${cur.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+    </div>
+    <div class="tut-foot">
+      <button class="btn btn-sm" id="btnTutSkip">跳過教學</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${idx > 0 ? '<button class="btn btn-sm" id="btnTutPrev">上一步</button>' : ''}
+        <button class="btn btn-primary btn-sm" id="btnTutNext">${isLast ? '開始耕作' : '下一步'}</button>
+      </div>
+    </div>
+  `;
+  openModal('新手開園教學（3 步驟快速上手）', html, { isTutorial: true });
+  document.getElementById('btnTutSkip').addEventListener('click', closeModal);
+  const prevBtn = document.getElementById('btnTutPrev');
+  if (prevBtn) prevBtn.addEventListener('click', () => openTutorialModal(idx - 1));
+  document.getElementById('btnTutNext').addEventListener('click', () => {
+    if (isLast) closeModal();
+    else openTutorialModal(idx + 1);
+  });
 }
 
 function openSettingsModal() {
@@ -2569,6 +2864,7 @@ function openSettingsModal() {
     { val: 115, label: '放大 115%' },
     { val: 130, label: '特大 130%' }
   ];
+  const fastPresets = [2, 3, 5, 7, 10, 15, 30];
   const html = `
     <div class="setting-group">
       <div class="setting-head">
@@ -2583,6 +2879,22 @@ function openSettingsModal() {
       </div>
       <div class="preset-row">
         ${presets.map(p => `<button class="btn btn-sm ${uiSettings.fontScale === p.val ? 'btn-primary' : ''}" data-font-preset="${p.val}">${p.label}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-head">
+        <span class="setting-title">自訂快轉天數</span>
+        <span class="setting-val" id="settingFastVal">${uiSettings.fastDays} 天</span>
+      </div>
+      <div class="setting-desc">設定底部快轉按鈕與快捷鍵 <kbd>F</kbd> 一次推進的天數（2 ~ 30 天，遇異常或成熟仍會自動煞車），自動記憶。</div>
+      <div class="preset-row" style="align-items:center;">
+        ${fastPresets.map(d => `<button class="btn btn-sm ${uiSettings.fastDays === d ? 'btn-primary' : ''}" data-fast-preset="${d}">${d} 天</button>`).join('')}
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;color:var(--muted);">
+          自訂
+          <input type="number" class="fast-input" id="inputFastDays" min="2" max="30" value="${uiSettings.fastDays}">
+          天
+        </label>
       </div>
     </div>
 
@@ -2604,12 +2916,23 @@ function openSettingsModal() {
       </div>
     </div>
 
+    <div class="setting-group">
+      <div class="setting-head">
+        <span class="setting-title">電腦版鍵盤快捷鍵</span>
+        <span class="setting-val">輸入框中自動停用</span>
+      </div>
+      ${renderShortcutLegendHtml()}
+    </div>
+
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-sm" id="btnResetSettings">還原預設顯示設定</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="btnResetSettings">還原預設設定</button>
+        <button class="btn btn-sm" id="btnReplayTutorial">重看新手教學</button>
+      </div>
       <button class="btn btn-primary btn-sm" id="btnDoneSettings">完成</button>
     </div>
   `;
-  openModal('介面與顯示設定', html);
+  openModal('介面、快轉與顯示設定', html);
 
   const setFont = (val) => {
     uiSettings.fontScale = Math.max(85, Math.min(140, Math.round(val / 5) * 5));
@@ -2623,12 +2946,28 @@ function openSettingsModal() {
     });
   };
 
+  const setFast = (val) => {
+    uiSettings.fastDays = clampFastDays(val);
+    applyUiSettings();
+    const fv = document.getElementById('settingFastVal');
+    const fi = document.getElementById('inputFastDays');
+    if (fv) fv.textContent = `${uiSettings.fastDays} 天`;
+    if (fi) fi.value = String(uiSettings.fastDays);
+    document.querySelectorAll('[data-fast-preset]').forEach(b => {
+      b.classList.toggle('btn-primary', Number(b.dataset.fastPreset) === uiSettings.fastDays);
+    });
+  };
+
   document.getElementById('rangeFontScale').addEventListener('input', e => setFont(Number(e.target.value)));
   document.getElementById('btnFontMinus').addEventListener('click', () => setFont(uiSettings.fontScale - 5));
   document.getElementById('btnFontPlus').addEventListener('click', () => setFont(uiSettings.fontScale + 5));
   document.querySelectorAll('[data-font-preset]').forEach(b => {
     b.addEventListener('click', () => setFont(Number(b.dataset.fontPreset)));
   });
+  document.querySelectorAll('[data-fast-preset]').forEach(b => {
+    b.addEventListener('click', () => setFast(Number(b.dataset.fastPreset)));
+  });
+  document.getElementById('inputFastDays').addEventListener('change', e => setFast(Number(e.target.value)));
   document.querySelectorAll('[data-mlayout-opt]').forEach(b => {
     b.addEventListener('click', () => {
       uiSettings.mobileBedsLayout = b.dataset.mlayoutOpt === 'list1' ? 'list1' : 'grid2';
@@ -2643,8 +2982,9 @@ function openSettingsModal() {
     applyUiSettings();
     renderMobileNav();
     openSettingsModal();
-    toast('已還原預設顯示設定');
+    toast('已還原預設顯示與快轉設定');
   });
+  document.getElementById('btnReplayTutorial').addEventListener('click', () => openTutorialModal(0));
   document.getElementById('btnDoneSettings').addEventListener('click', closeModal);
 }
 
@@ -2692,6 +3032,7 @@ function openTopicHelp(topic, arg) {
     return openModal('水分與健康度算法', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>每日水分</strong>：依 2025 臺北站當日最高溫與溼度計算蒸散量，再補上當日實測雨量；水分低於 25% 時每日健康 -6% 並觸發自動煞車提醒。</div>
+        <div><strong>健康度自然恢復（v0.0.9）</strong>：當該格無病蟲害、無天災、處於適溫區間、未超過採收緩衝期，且水分與肥力皆 ≥ 50% 時，健康度每日自然恢復 <strong>+2%</strong>；若水分與肥力皆 ≥ 70%，升為每日 <strong>+3%</strong>；本期有施用生技有機肥再額外 <strong>+1%</strong>（最高 100%）。</div>
         <div><strong>健康度直接影響產量</strong>：採收量 ＝ 單畦基準產量 × 本期畦數倍數 × 搶收係數 × 逾期係數 ×（健康度 ÷ 100）× 肥力係數 × 病蟲害產量上限。</div>
       </div>
     `);
@@ -2700,7 +3041,7 @@ function openTopicHelp(topic, arg) {
     return openModal('肥力增產與有機肥說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>台肥黑旺特 43 號複合肥</strong>：整包 40 kg／470 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +30%。</div>
-        <div><strong>台肥生技 1 號有機肥</strong>：整包 20 kg／290 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +20% 並降低該格 1 層連作風險。</div>
+        <div><strong>台肥生技 1 號有機肥</strong>：整包 20 kg／290 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +20%、降低 1 層連作風險，並讓健康自然恢復額外 +1%／天。</div>
         <div><strong>規模放大</strong>：全園翻倍為每格 2 畦或 4 畦時，每次施用會等比例消耗 2 或 4 畦次；庫存不足可直接在操作頁點選購買。</div>
       </div>
     `);
@@ -2726,7 +3067,7 @@ function openTopicHelp(topic, arg) {
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>使用頁直購</strong>：播種、施肥、病蟲害防治與架網頁面在庫存不足或想補貨時，都能直接點選購入並立即使用或入庫，不必來回切換農會倉庫。</div>
         <div><strong>消耗型資材</strong>：肥料、苦楝油、葵花油乳劑、苦茶粕與種子包皆整包購入，田間施用時依該格實際畦數按比例扣庫存。重度 Lv.3 病蟲害防治每畦需消耗 2 畦次。</div>
-        <div><strong>耐久型資材</strong>：32 目防蟲防鳥網整捲 1,400 元（可架 2 畦），採收後留在田上可重複使用，每期僅自然老化 10%，但遇豪雨強風會破損折舊。</div>
+        <div><strong>耐久型防蟲網折舊與換新</strong>：32 目防蟲防鳥網整捲 1,400 元（可架 2 畦），採收後可續用，每期自然老化 -10%；遇豪雨／強風會再折損 -8% ~ -35%。耐久降至 ≤ 40% 會顯示警示，降至 <strong>≤ 60%</strong> 即可主動更換新網（或買並換網）。</div>
       </div>
     `);
   }
@@ -2757,14 +3098,22 @@ function openTopicHelp(topic, arg) {
       </div>
     `);
   }
-  openModal('系統說明與透明公式', `
+  openModal('系統說明、透明公式與快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕，點一下就能查看該項目的詳細說明與透明算法；頂部「設定」可調整全局字體大小與手機版總覽排版。</div>
-      <div><strong>土地開墾與全園翻倍</strong>：開局 4 畦逐步開墾滿 10 畦（半分地）後，可依序全園翻倍擴建為 1 分地（每格 2 畦）與 2 分地（每格 4 畦），消耗與產量皆等比例放大。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕，點一下就能查看該項目的詳細說明與透明算法；頂部「設定」可調整全局字體大小、自訂快轉天數與手機版總覽排版。</div>
+      <div><strong>土地開墾與全園翻倍</strong>：無債起步攜帶 NT$ 5,000 週轉金，開局 4 畦逐步開墾滿 10 畦（半分地）後，可依序全園翻倍擴建為 1 分地（每格 2 畦）與 2 分地（每格 4 畦），消耗與產量皆等比例放大。</div>
+      <div><strong>健康自然恢復</strong>：無病蟲害、無天災、適溫且水分與肥力 ≥ 50% 時，每日健康自然恢復 +2% ~ +4%（上限 100%）。</div>
       <div><strong>病蟲害嚴重程度分級</strong>：採保底遞增機制（無純亂數），未防治會由 Lv.1 惡化至 Lv.2、Lv.3；Lv.3 每畦需消耗 2 畦次資材，且 Lv.2／Lv.3 拖延會向相鄰未架網的地塊擴散。</div>
       <div><strong>實拍圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），蟲類預設完全模糊、點一下才顯示；非實際菜種之幼苗與災損代表圖皆標註「（示意圖，非實際菜種）」。</div>
+      <div style="margin-top:4px;font-weight:700;">電腦版鍵盤快捷鍵（於輸入框中自動停用）</div>
+      ${renderShortcutLegendHtml()}
+      <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+        <button class="btn btn-sm" id="btnHelpReplayTut">重看新手開園教學</button>
+      </div>
     </div>
   `);
+  const replayBtn = document.getElementById('btnHelpReplayTut');
+  if (replayBtn) replayBtn.addEventListener('click', () => openTutorialModal(0));
 }
 
 function openShopModal(activeTab = 'consumable') {
@@ -2932,39 +3281,116 @@ function openGuideModal(tab = 'pests') {
   document.querySelectorAll('[data-open-pest]').forEach(b => b.addEventListener('click', () => openPestModal(b.dataset.openPest, 0)));
 }
 
+function buildSaveEnvelope() {
+  return {
+    format: 'tw_farm_edu_save',
+    version: '0.0.9',
+    exportedAt: new Date().toISOString(),
+    state,
+    uiSettings
+  };
+}
+
+function importSavePayload(rawObj) {
+  try {
+    const candidateState = (rawObj && rawObj.format === 'tw_farm_edu_save' && rawObj.state) ? rawObj.state : rawObj;
+    const ok = normalizeState(candidateState);
+    if (!ok) return false;
+    state = ok;
+    if (rawObj && rawObj.uiSettings && typeof rawObj.uiSettings === 'object') {
+      const s = rawObj.uiSettings;
+      if (s.fontScale) uiSettings.fontScale = Math.max(85, Math.min(140, Math.round(Number(s.fontScale) / 5) * 5));
+      if (s.mobileBedsLayout === 'list1' || s.mobileBedsLayout === 'grid2') uiSettings.mobileBedsLayout = s.mobileBedsLayout;
+      if (s.fastDays) uiSettings.fastDays = clampFastDays(s.fastDays);
+      applyUiSettings();
+    }
+    closeModal();
+    renderAll();
+    toast(`存檔匯入成功（${getWeather(state.dayIdx)[0]}）`);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function openSaveModal() {
-  const jsonStr = JSON.stringify(state);
+  const curDate = getWeather(state.dayIdx)[0];
   const html = `
-    <div style="font-size:0.8125rem;">累計營收：<strong>NT$ ${state.totalRevenue.toLocaleString()}</strong>・累計支出：<strong>NT$ ${state.totalExpense.toLocaleString()}</strong>・自動存檔於本機瀏覽器。</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-primary" id="btnCopySave">複製存檔 JSON</button>
-      <button class="btn" id="btnResetGame">重開新局</button>
+    <div style="font-size:0.8125rem;">目前日期：<strong>${curDate}</strong>・現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・累計營收：<strong>NT$ ${state.totalRevenue.toLocaleString()}</strong>・累計支出：<strong>NT$ ${state.totalExpense.toLocaleString()}</strong>（平時自動存檔於本機瀏覽器）。</div>
+    <div class="save-file-bar">
+      <button class="btn btn-primary" id="btnDownloadSave">下載存檔檔（.json）</button>
+      <button class="btn" id="btnUploadSave">從檔案匯入（.json）</button>
+      <input type="file" id="fileImportSave" accept=".json,application/json" style="display:none;">
+      <span style="font-size:0.75rem;color:var(--muted);">可跨裝置備份進度與顯示設定，亦相容舊版存檔格式。</span>
     </div>
-    <textarea id="saveBox" rows="6" style="width:100%;font-family:monospace;font-size:0.71875rem;padding:8px;border:1px solid var(--border);border-radius:8px;">${jsonStr}</textarea>
-    <div><button class="btn" id="btnImportSave">匯入上方 JSON 存檔</button></div>
+    <div style="font-weight:700;font-size:0.8125rem;">備用方式：複製／貼上 JSON 文字</div>
+    <textarea id="saveBox" rows="5" style="width:100%;font-family:monospace;font-size:0.71875rem;padding:8px;border:1px solid var(--border);border-radius:8px;"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="btnCopySave">複製 JSON</button>
+        <button class="btn" id="btnImportSave">匯入文字框 JSON</button>
+      </div>
+      <button class="btn btn-warn" id="btnResetGame">重開新局</button>
+    </div>
   `;
-  openModal('存檔管理（匯出／匯入）', html);
+  openModal('存檔管理（匯出／匯入 .json）', html);
+  const saveBox = document.getElementById('saveBox');
+  saveBox.value = JSON.stringify(buildSaveEnvelope());
+
+  document.getElementById('btnDownloadSave').addEventListener('click', () => {
+    try {
+      const payload = JSON.stringify(buildSaveEnvelope(), null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tw_farm_edu_save_${curDate}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`已下載存檔檔：tw_farm_edu_save_${curDate}.json`);
+    } catch (e) {
+      toast('下載存檔檔失敗，請改用下方複製 JSON');
+    }
+  });
+
+  const fileInput = document.getElementById('fileImportSave');
+  document.getElementById('btnUploadSave').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        if (!importSavePayload(parsed)) toast(ERRORS.E06);
+      } catch (e) {
+        toast(ERRORS.E06);
+      }
+      fileInput.value = '';
+    };
+    reader.onerror = () => { toast(ERRORS.E06); fileInput.value = ''; };
+    reader.readAsText(file, 'utf-8');
+  });
+
   document.getElementById('btnCopySave').addEventListener('click', () => {
-    const box = document.getElementById('saveBox');
-    box.select();
-    try { navigator.clipboard.writeText(box.value); } catch (e) { document.execCommand('copy'); }
+    saveBox.select();
+    try { navigator.clipboard.writeText(saveBox.value); } catch (e) { document.execCommand('copy'); }
     toast('已複製存檔 JSON');
   });
   document.getElementById('btnImportSave').addEventListener('click', () => {
     try {
-      const ok = normalizeState(JSON.parse(document.getElementById('saveBox').value));
-      if (!ok) throw new Error();
-      state = ok;
-      closeModal();
-      renderAll();
-      toast('存檔匯入成功');
+      const parsed = JSON.parse(saveBox.value);
+      if (!importSavePayload(parsed)) toast(ERRORS.E06);
     } catch (e) { toast(ERRORS.E06); }
   });
   document.getElementById('btnResetGame').addEventListener('click', () => {
     state = createInitialState();
     closeModal();
     renderAll();
-    toast('已重新開局（2025-01-01）');
+    toast('已重新開局（2025-01-01，週轉金 NT$ 5,000）');
+    openTutorialModal(0);
   });
 }
 
@@ -3034,11 +3460,83 @@ document.getElementById('btnNextIssue').addEventListener('click', () => {
 document.getElementById('mTabBeds').addEventListener('click', () => { mobileView = 'beds'; renderMobileNav(); });
 document.getElementById('mTabInspect').addEventListener('click', () => { mobileView = 'inspect'; renderMobileNav(); });
 document.getElementById('btnNextDay').addEventListener('click', () => advanceDays(1));
-document.getElementById('btnFast5').addEventListener('click', () => advanceDays(5));
+document.getElementById('selFastDays').addEventListener('change', e => {
+  uiSettings.fastDays = clampFastDays(e.target.value);
+  applyUiSettings();
+  toast(`快轉天數已設為 ${uiSettings.fastDays} 天`);
+});
+document.getElementById('btnFastN').addEventListener('click', () => advanceDays(uiSettings.fastDays));
+
+/* Desktop Keyboard Shortcuts */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const target = e.target;
+  const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+  const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(target && target.isContentEditable);
+  const modalOpen = document.getElementById('modalBackdrop').classList.contains('open');
+
+  if (e.key === 'Escape') {
+    if (modalOpen) {
+      e.preventDefault();
+      closeModal();
+    }
+    return;
+  }
+  if (isEditable || modalOpen) return;
+
+  if (e.key >= '1' && e.key <= '9') {
+    state.selectedBed = Number(e.key) - 1;
+    renderAll();
+    return;
+  }
+  if (e.key === '0') {
+    state.selectedBed = 9;
+    renderAll();
+    return;
+  }
+  if (e.code === 'Space' || e.key === ' ') {
+    e.preventDefault();
+    advanceDays(1);
+    return;
+  }
+  const lower = e.key.toLowerCase();
+  if (lower === 'f') {
+    e.preventDefault();
+    advanceDays(uiSettings.fastDays);
+    return;
+  }
+  if (lower === 'w') {
+    e.preventDefault();
+    if (e.shiftKey) {
+      waterAllBeds();
+    } else {
+      const bed = state.beds[state.selectedBed];
+      if (!bed || !bed.unlocked || !bed.crop) toast('目前選取地塊沒有作物可澆水');
+      else waterBed(state.selectedBed);
+    }
+    return;
+  }
+  if (lower === 'h') {
+    e.preventDefault();
+    const bed = state.beds[state.selectedBed];
+    if (!bed || !bed.unlocked || !bed.crop) toast('目前選取地塊沒有可採收的作物');
+    else harvestBed(state.selectedBed);
+    return;
+  }
+  if (lower === 's') { e.preventDefault(); openShopModal('consumable'); return; }
+  if (lower === 'r') { e.preventDefault(); openReportModal(); return; }
+  if (lower === 'g') { e.preventDefault(); openGuideModal('pests'); return; }
+  if (e.key === ',') { e.preventDefault(); openSettingsModal(); return; }
+  if (e.key === '?' || e.key === '/') { e.preventDefault(); openTopicHelp('overview'); return; }
+});
+
 bindContextHelps(document);
 
 applyUiSettings();
 renderAll();
+if (!state.tutorialSeen) {
+  openTutorialModal(0);
+}
 </script>
 </body>
 </html>
