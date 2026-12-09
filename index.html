@@ -2451,9 +2451,10 @@ function getUpcomingAlert(dayIdx) {
     const w = getWeather(dayIdx + d);
     const ev = getRealEventOnDate(w[0]);
     const h = evaluateTaipeiHazardOnDay(w, ev);
+    const isSameOngoingNonHit = !h.localDisaster && ev && ev0 && ev.id === ev0.id;
     // Realistic forecast: never spoil exact future mm / °C or Lv.1-3 severity;
     // also surface real 2025 CWA-warned storms (丹娜絲／薇帕／楊柳／鳳凰) that turned out to be near-misses in Taipei (虛驚一場).
-    if (h.localDisaster || (ev && (ev.type === 'typhoon' || ev.type === 'flood'))) {
+    if (h.localDisaster || (!isSameOngoingNonHit && ev && (ev.type === 'typhoon' || ev.type === 'flood'))) {
       const fType = h.localDisaster ? h.localDisaster.type : ev.type;
       const evName = (ev && ev.name) ? ev.name : DISASTERS[fType].name;
       let text = '';
