@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.0.9</title>
+<title>台灣農作科普小農園 v0.0.10</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -117,6 +117,7 @@
   .pill.cash { background: var(--accent-soft); border-color: #b7d8c2; color: var(--accent); font-weight: 700; }
   .pill.alert { background: var(--warn-soft); border-color: #f5d08a; color: var(--warn); font-weight: 600; cursor: pointer; }
   .pill.danger { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); font-weight: 700; cursor: pointer; }
+  .pill.info { background: var(--info-soft); border-color: #93c5fd; color: var(--info); font-weight: 600; cursor: pointer; }
   .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .btn {
     border: 1px solid var(--border);
@@ -717,6 +718,28 @@
     background: var(--accent-soft);
     border: 1px solid #b9dac3;
   }
+  .warn-txt { color: var(--warn); font-weight: 700; }
+  .seed-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .seed-filter-row { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .seed-sort-select {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 0.71875rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
 
   .mobile-tabs { display: none; }
   .mobile-bed-strip { display: none; }
@@ -910,7 +933,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <span class="ver">v0.0.9</span>
+      <span class="ver">v0.0.10</span>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns">
@@ -1007,8 +1030,8 @@ const PHOTOS = {"soil_empty": "images/soil_empty.jpg", "seedling": "images/seedl
 const PHOTO_META = {"soil_empty":{"source":"Wikimedia Commons","title":"Rich Soil Ploughed Field - geograph.org.uk - 7459628.jpg","artist":"Andy Beecroft","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg/960px-Rich_Soil_Ploughed_Field_-_geograph.org.uk_-_7459628.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":39.5,"is_insect":false,"is_illustrative":true},"seedling":{"source":"Wikimedia Commons","title":"Young seedling of tomato emerging from soil - India.jpg","artist":"Ksheera Piraati","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Young_seedling_of_tomato_emerging_from_soil_-_India.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Young_seedling_of_tomato_emerging_from_soil_-_India.jpg/960px-Young_seedling_of_tomato_emerging_from_soil_-_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":29.8,"is_insect":false,"is_illustrative":true},"seedling_transplant":{"source":"Wikimedia Commons","title":"Person plants a young tomato seedling in soil on a sunny day in a garden setting.jpg","artist":"Shixart1985","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg/960px-Person_plants_a_young_tomato_seedling_in_soil_on_a_sunny_day_in_a_garden_setting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.7,"is_insect":false,"is_illustrative":true},"crop_LB2":{"source":"Wikimedia Commons","title":"Bok Choy.JPG","artist":"JS and new VpuipV","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bok_Choy.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bok_Choy.JPG/960px-Bok_Choy.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":30.2,"is_insect":false,"is_illustrative":false},"crop_LF2":{"source":"Wikimedia Commons","title":"Arya-kangkung-ipomoea aquatica-Pilangsari 2019 01.jpg","artist":"Aris riyanto","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg/960px-Arya-kangkung-ipomoea_aquatica-Pilangsari_2019_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":20.7,"is_insect":false,"is_illustrative":false},"crop_LH1":{"source":"Wikimedia Commons","title":"Espinac 5nov.JPG","artist":"Victor M. Vicente Selvas","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Espinac_5nov.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Espinac_5nov.JPG/960px-Espinac_5nov.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":48.6,"is_insect":false,"is_illustrative":false},"crop_SA3":{"source":"Wikimedia Commons","title":"Daikon.Japan.jpg","artist":"Chris 73","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Daikon.Japan.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/c/cb/Daikon.Japan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":14.8,"is_insect":false,"is_illustrative":false},"crop_FF1":{"source":"Wikimedia Commons","title":"Silk melon - first frost - P1100574.JPG","artist":"User:Vmenkov","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Silk_melon_-_first_frost_-_P1100574.JPG","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Silk_melon_-_first_frost_-_P1100574.JPG/960px-Silk_melon_-_first_frost_-_P1100574.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":37.7,"is_insect":false,"is_illustrative":false},"crop_74":{"source":"Wikimedia Commons","title":"'Kon Bilahi' or Cherry tomato or baby tomato harvest.jpg","artist":"AditiB08","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg/960px-%27Kon_Bilahi%27_or_Cherry_tomato_or_baby_tomato_harvest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":41.6,"is_insect":false,"is_illustrative":false},"disaster_typhoon":{"source":"Wikimedia Commons","title":"Storm damaged Oats - geograph.org.uk - 903291.jpg","artist":"Sarah Smith","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Storm_damaged_Oats_-_geograph.org.uk_-_903291.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/6/60/Storm_damaged_Oats_-_geograph.org.uk_-_903291.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":47.4,"is_insect":false,"is_illustrative":true},"disaster_flood":{"source":"Wikimedia Commons","title":"Flooded field of young crops - geograph.org.uk - 7669871.jpg","artist":"DS Pugh","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg/960px-Flooded_field_of_young_crops_-_geograph.org.uk_-_7669871.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":29.3,"is_insect":false,"is_illustrative":true},"disaster_drought":{"source":"Wikimedia Commons","title":"Drought.jpg","artist":"Tomas Castelazo","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Drought.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Drought.jpg/960px-Drought.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":61.8,"is_insect":false,"is_illustrative":true},"disaster_frost":{"source":"Wikimedia Commons","title":"Eis-Blatt (31210211890).jpg","artist":"-col-","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Eis-Blatt_(31210211890).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Eis-Blatt_%2831210211890%29.jpg/960px-Eis-Blatt_%2831210211890%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":54.2,"is_insect":false,"is_illustrative":true},"pest_aphid_1":{"source":"iNaturalist","title":"Myzus persicae observation #410628603","artist":"Pablo Adolfo González Enríquez","license":"CC BY","url":"https://www.inaturalist.org/observations/410628603","img_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/755246302/medium.jpg","size_kb":8.5,"is_insect":true,"is_illustrative":false},"pest_aphid_2":{"source":"Wikimedia Commons","title":"Black garden ant (Lasius niger) and green peach aphids (Myzus persicae) on a branch, Jardim da Fundação Calouste Gulbenkian, Lisbon, Portugal julesvernex2-2.jpg","artist":"Jules Verne Times Two","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Black_garden_ant_(Lasius_niger)_and_green_peach_aphids_(Myzus_persicae)_on_a_branch,_Jardim_da_Funda%C3%A7%C3%A3o_Calouste_Gulbenkian,_Lisbon,_Portugal_julesvernex2-2.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Black_garden_ant_%28Lasius_niger%29_and_green_peach_aphids_%28Myzus_persicae%29_on_a_branch%2C_Jardim_da_Funda%C3%A7%C3%A3o_Calouste_Gulbenkian%2C_Lisbon%2C_Portugal_julesvernex2-2.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":12.6,"is_insect":true,"is_illustrative":false},"dmg_aphid_1":{"source":"Wikimedia Commons","title":"American elm leaves with woolly elm aphid infestation .jpg","artist":"Account for test","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg/960px-American_elm_leaves_with_woolly_elm_aphid_infestation_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":27.7,"is_insect":false,"is_illustrative":true},"dmg_aphid_2":{"source":"Wikimedia Commons","title":"Cryptomyzus ribis aphid damage on red currant leaves, by baby-bear.org.jpg","artist":"Natalka Ukraine","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves,_by_baby-bear.org.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves%2C_by_baby-bear.org.jpg/960px-Cryptomyzus_ribis_aphid_damage_on_red_currant_leaves%2C_by_baby-bear.org.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":19.6,"is_insect":false,"is_illustrative":true},"pest_caterpillar_1":{"source":"Wikimedia Commons","title":"Oruga verde - Pieridae (7527065718).jpg","artist":"jacilluch","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Oruga_verde_-_Pieridae_(7527065718).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Oruga_verde_-_Pieridae_%287527065718%29.jpg/960px-Oruga_verde_-_Pieridae_%287527065718%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":22.9,"is_insect":true,"is_illustrative":false},"pest_caterpillar_2":{"source":"Wikimedia Commons","title":"Großer Kohlweißling Pieris brassicae.jpg","artist":"Holger Krisp","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg/960px-Gro%C3%9Fer_Kohlwei%C3%9Fling_Pieris_brassicae.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":17.5,"is_insect":true,"is_illustrative":false},"dmg_caterpillar_1":{"source":"Wikimedia Commons","title":"Ipomoea batatas, Lochfrass, Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Ipomoea_batatas,_Lochfrass,_Josef_Schlaghecken.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Ipomoea_batatas%2C_Lochfrass%2C_Josef_Schlaghecken.jpg/960px-Ipomoea_batatas%2C_Lochfrass%2C_Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.7,"is_insect":false,"is_illustrative":true},"dmg_caterpillar_2":{"source":"Wikimedia Commons","title":"Salbei Raupenfraß -2-Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","license":"CC BY 4.0","url":"https://commons.wikimedia.org/wiki/File:Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg/960px-Salbei_Raupenfra%C3%9F_-2-Josef_Schlaghecken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":33.6,"is_insect":true,"is_illustrative":true},"pest_mildew_1":{"source":"Wikimedia Commons","title":"5573619-PPT-powdery mildew (Leveillula taurica).jpg","artist":"Dr. Parthasarathy Seethapathy, Amrita School of Agricultural","license":"CC BY 3.0","url":"https://commons.wikimedia.org/wiki/File:5573619-PPT-powdery_mildew_(Leveillula_taurica).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg/960px-5573619-PPT-powdery_mildew_%28Leveillula_taurica%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":27.3,"is_insect":false,"is_illustrative":false},"pest_mildew_2":{"source":"Wikimedia Commons","title":"Kürbis-Cucurbita-Echter Mehltau-Golovinomyces-4-JS.jpg","artist":"Schlaghecken Josef","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg/960px-K%C3%BCrbis-Cucurbita-Echter_Mehltau-Golovinomyces-4-JS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":32.3,"is_insect":false,"is_illustrative":false},"dmg_mildew_1":{"source":"Wikimedia Commons","title":"Begonia Powdery mildew (16113650652).jpg","artist":"Scot Nelson from USA","license":"CC0","url":"https://commons.wikimedia.org/wiki/File:Begonia_Powdery_mildew_(16113650652).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Begonia_Powdery_mildew_%2816113650652%29.jpg/960px-Begonia_Powdery_mildew_%2816113650652%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":37.0,"is_insect":false,"is_illustrative":true},"dmg_mildew_2":{"source":"Wikimedia Commons","title":"Chinakohl 1-Echter Mehltau-DLR-jk.jpg","artist":"Jochen Kreiselmaier, Pflanzenschutzberater am Dienstleistung","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Chinakohl_1-Echter_Mehltau-DLR-jk.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Chinakohl_1-Echter_Mehltau-DLR-jk.jpg/960px-Chinakohl_1-Echter_Mehltau-DLR-jk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":31.9,"is_insect":false,"is_illustrative":true},"pest_bulbul_1":{"source":"Wikimedia Commons","title":"2014-03-26 Pycnonotus sinensis formosae (Light-vented Bulbul).jpg","artist":"Cataloging Nature","license":"CC BY 2.0","url":"https://commons.wikimedia.org/wiki/File:2014-03-26_Pycnonotus_sinensis_formosae_(Light-vented_Bulbul).jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/2014-03-26_Pycnonotus_sinensis_formosae_%28Light-vented_Bulbul%29.jpg/960px-2014-03-26_Pycnonotus_sinensis_formosae_%28Light-vented_Bulbul%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":15.3,"is_insect":false,"is_illustrative":false},"pest_bulbul_2":{"source":"iNaturalist","title":"Pycnonotus sinensis observation #419344087","artist":"蝗莺","license":"CC0","url":"https://www.inaturalist.org/observations/419344087","img_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/772791761/medium.jpg","size_kb":17.9,"is_insect":false,"is_illustrative":false},"dmg_bird_1":{"source":"Wikimedia Commons","title":"Apple cultivation.jpg","artist":"Cwmhiraeth","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Apple_cultivation.jpg","img_url":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Apple_cultivation.jpg/960px-Apple_cultivation.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail","size_kb":43.2,"is_insect":false,"is_illustrative":true},"dmg_bird_2":{"source":"Wikimedia Commons","title":"Damaged apples in bucket. - DPLA - a6859c8bfd8b2fcbf82557b79b264a65.jpg","artist":"Spencer, Donald A","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Damaged_apples_in_bucket._-_DPLA_-_a6859c8bfd8b2fcbf82557b79b264a65.jpg","img_url":"https://upload.wikimedia.org/wikipedia/commons/d/db/Damaged_apples_in_bucket._-_DPLA_-_a6859c8bfd8b2fcbf82557b79b264a65.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled","size_kb":36.1,"is_insect":false,"is_illustrative":true},"pest_flea_beetle_1":{"title":"File:Phyllotreta striolata 01.JPG","author":"Sanja565658","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_01.JPG","is_insect":true,"is_illustrative":false,"caption":"黃條葉蚤成蟲實拍（1）","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_01.JPG","artist":"Sanja565658","source":"Wikimedia Commons"},"pest_flea_beetle_2":{"title":"File:Phyllotreta striolata P1210435a.jpg","author":"xpda","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_P1210435a.jpg","is_insect":true,"is_illustrative":false,"caption":"黃條葉蚤成蟲近拍（2）","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta_striolata_P1210435a.jpg","artist":"xpda","source":"Wikimedia Commons"},"dmg_flea_beetle_1":{"title":"File:Rucola Erdflohschaden.jpg","author":"Schlaghecken Josef","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Rucola_Erdflohschaden.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：十字花科葉片細小圓形針孔食痕","url":"https://commons.wikimedia.org/wiki/File:Rucola_Erdflohschaden.jpg","artist":"Schlaghecken Josef","source":"Wikimedia Commons"},"dmg_flea_beetle_2":{"title":"File:Phyllotreta.vittula.jpg","author":"James K. Lindsey","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Phyllotreta.vittula.jpg","is_insect":true,"is_illustrative":true,"caption":"受害範例：葉蚤群聚啃食葉面針孔","url":"https://commons.wikimedia.org/wiki/File:Phyllotreta.vittula.jpg","artist":"James K. Lindsey","source":"Wikimedia Commons"},"pest_soft_rot_1":{"title":"File:Napa Cabbage (Won Bok, Chinese Cabbage, Celery Cabbage) Bacterial soft rot (34795134544).jpg","author":"Scot Nelson from USA","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(34795134544).jpg","is_insect":false,"is_illustrative":true,"caption":"細菌性軟腐病實拍：白菜莖基軟化腐爛","url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(34795134544).jpg","artist":"Scot Nelson from USA","source":"Wikimedia Commons"},"pest_soft_rot_2":{"title":"File:Brokkoli Falscher Mehltau am Blatt-Foto Agroscope.jpg","author":"Agroscope Müller-Thurgau-Strasse 29 8820 Wädenswil Schweiz","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Brokkoli_Falscher_Mehltau_am_Blatt-Foto_Agroscope.jpg","is_insect":false,"is_illustrative":true,"caption":"露菌病斑近拍：葉背灰白菌絲與黃褐斑","url":"https://commons.wikimedia.org/wiki/File:Brokkoli_Falscher_Mehltau_am_Blatt-Foto_Agroscope.jpg","artist":"Agroscope Müller-Thurgau-Strasse 29 8820 Wädenswil Schweiz","source":"Wikimedia Commons"},"dmg_soft_rot_1":{"title":"File:Napa Cabbage (Won Bok, Chinese Cabbage, Celery Cabbage) Bacterial soft rot (35468272752).jpg","author":"Scot Nelson from USA","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(35468272752).jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：軟腐病蔓延造成菜心腐敗","url":"https://commons.wikimedia.org/wiki/File:Napa_Cabbage_(Won_Bok,_Chinese_Cabbage,_Celery_Cabbage)_Bacterial_soft_rot_(35468272752).jpg","artist":"Scot Nelson from USA","source":"Wikimedia Commons"},"dmg_soft_rot_2":{"title":"File:Chinakohl 3 Falscher Mehltau-Brand.jpg","author":"W. Brand, Pflanzenschutzberater Pfalzmarkt, Mutterstadt.","license":"CC BY 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Chinakohl_3_Falscher_Mehltau-Brand.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：高濕環境下葉片病斑擴散","url":"https://commons.wikimedia.org/wiki/File:Chinakohl_3_Falscher_Mehltau-Brand.jpg","artist":"W. Brand, Pflanzenschutzberater Pfalzmarkt, Mutterstadt.","source":"Wikimedia Commons"},"pest_snail_1":{"title":"File:Lissachatina fulica 171262761.jpg","author":"Ken-ichi Ueda","license":"CC BY 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_171262761.jpg","is_insect":false,"is_illustrative":false,"caption":"非洲大蝸牛夜間出沒實拍（1）","url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_171262761.jpg","artist":"Ken-ichi Ueda","source":"Wikimedia Commons"},"pest_snail_2":{"title":"File:Lissachatina fulica 222364342.jpg","author":"Andra Waagmeester","license":"CC0","source_url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_222364342.jpg","is_insect":false,"is_illustrative":false,"caption":"非洲大蝸牛潮濕地面實拍（2）","url":"https://commons.wikimedia.org/wiki/File:Lissachatina_fulica_222364342.jpg","artist":"Andra Waagmeester","source":"Wikimedia Commons"},"dmg_snail_1":{"title":"File:Etana Suomessa Snail in Finland 09.jpg","author":"Paasikivi","license":"CC BY-SA 4.0","source_url":"https://commons.wikimedia.org/wiki/File:Etana_Suomessa_Snail_in_Finland_09.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：蝸牛啃咬嫩葉與葉柄","url":"https://commons.wikimedia.org/wiki/File:Etana_Suomessa_Snail_in_Finland_09.jpg","artist":"Paasikivi","source":"Wikimedia Commons"},"dmg_snail_2":{"title":"File:Young broccoli plants with snail damage.jpg","author":"Downtowngal","license":"CC BY-SA 3.0","source_url":"https://commons.wikimedia.org/wiki/File:Young_broccoli_plants_with_snail_damage.jpg","is_insect":false,"is_illustrative":true,"caption":"受害範例：十字花科幼苗葉緣缺刻受損","url":"https://commons.wikimedia.org/wiki/File:Young_broccoli_plants_with_snail_damage.jpg","artist":"Downtowngal","source":"Wikimedia Commons"},"crop_LA1":{"title":"Brassica oleracea capitata (iNaturalist #65270344)","artist":"葉子","source":"iNaturalist","license":"CC0","url":"https://www.inaturalist.org/observations/65270344","is_insect":false,"is_illustrative":false,"caption":"高麗菜（初秋甘藍）田間結球實拍"},"crop_FD1":{"title":"Cucumis sativus (iNaturalist #218311184)","artist":"Patricia Rose","source":"iNaturalist","license":"CC BY","url":"https://www.inaturalist.org/observations/218311184","is_insect":false,"is_illustrative":false,"caption":"小黃瓜（花胡瓜）瓜藤結瓜實拍"},"crop_FN1":{"title":"Phaseolus vulgaris pods (iNaturalist #193657260)","artist":"Emily Abrego","source":"iNaturalist","license":"CC BY","url":"https://www.inaturalist.org/observations/193657260","is_insect":false,"is_illustrative":false,"caption":"四季豆（敏豆）攀藤結莢實拍"},"stage_seed_brassica":{"title":"File:Raphanus sativus-Seeds sorted by quality-1-Josef Schlaghecken.jpg","artist":"Schlaghecken Josef","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Raphanus_sativus-Seeds_sorted_by_quality-1-Josef_Schlaghecken.jpg","is_insect":false,"is_illustrative":true,"caption":"種子期實拍：蔬菜種子（十字花科實拍）"},"stage_seed_bean":{"title":"File:Bean germination.jpg","artist":"Doronenko","source":"Wikimedia Commons","license":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bean_germination.jpg","is_insect":false,"is_illustrative":true,"caption":"種子發芽實拍：裸露豆類種子伸出胚根"},"stage_sprout_brassica":{"title":"File:New life (49848912343).jpg","artist":"hedera.baltica from Wrocław, Poland","source":"Wikimedia Commons","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:New_life_(49848912343).jpg","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：十字花科破土展開兩片子葉"},"stage_sprout_cucurbit":{"title":"File:Cucumis sativus Olimp 2022-04-26 7560.jpg","artist":"Salicyna","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Cucumis_sativus_Olimp_2022-04-26_7560.jpg","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：葫蘆科破土展開肥厚子葉"},"stage_sprout_bean":{"title":"File:Germinació Phaseolus4.JPG","artist":"Victor M. Vicente Selvas","source":"Wikimedia Commons","license":"Public domain","url":"https://commons.wikimedia.org/wiki/File:Germinaci%C3%B3_Phaseolus4.JPG","is_insect":false,"is_illustrative":true,"caption":"芽期實拍：豆科幼芽頂開土表伸展"},"stage_seedling_brassica":{"title":"File:Radish seedling with three (3) cotyledons (51152172046).jpg","artist":"hedera.baltica from Wrocław, Poland","source":"Wikimedia Commons","license":"CC BY-SA 2.0","url":"https://commons.wikimedia.org/wiki/File:Radish_seedling_with_three_(3)_cotyledons_(51152172046).jpg","is_insect":false,"is_illustrative":true,"caption":"苗期實拍：十字花科長出本葉進入幼苗期"},"stage_young_brassica":{"title":"File:Raphanus raphanistrum 15-p.bot-raph.raphan-49.jpg","artist":"Ayotte, Gilles, 1948-","source":"Wikimedia Commons","license":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Raphanus_raphanistrum_15-p.bot-raph.raphan-49.jpg","is_insect":false,"is_illustrative":true,"caption":"嫩菜期實拍：十字花科葉菜抽葉成長中"}};
 /* __EMBEDDED_DATA_END__ */
 
-const SAVE_KEY = 'tw_farm_edu_v009_save';
-const PREV_SAVE_KEYS = ['tw_farm_edu_v008_save', 'tw_farm_edu_v007_save', 'tw_farm_edu_v006_save'];
+const SAVE_KEY = 'tw_farm_edu_v010_save';
+const PREV_SAVE_KEYS = ['tw_farm_edu_v009_save', 'tw_farm_edu_v008_save', 'tw_farm_edu_v007_save', 'tw_farm_edu_v006_save'];
 const SETTINGS_KEY = 'tw_farm_edu_ui_settings_v1';
 
 const DEFAULT_SETTINGS = {
@@ -1074,54 +1097,63 @@ const CROPS = {
   LF2: {
     code: 'LF2', waterNeed: 1.35, fertNeed: 0.9, startStage: 0, cat: 'leaf', name: '空心菜（小葉）', family: '旋花科', method: '播種',
     days: 20, baseYield: 75, tMin: 22, tMax: 34, grace: 3, earlyRatio: 0.70,
+    seasonMonths: [4, 5, 6, 7, 8, 9, 10], seasonLabel: '4 ~ 10 月（春夏秋）',
     seedItem: 'seed_LF2', photo: 'crop_LF2',
     note: '喜溫暖溼潤，夏季成長快；冬季低溫仍可強行播種，但生長會明顯變慢並有寒害風險。'
   },
   LB2: {
     code: 'LB2', waterNeed: 1.15, fertNeed: 1.0, startStage: 0, cat: 'leaf', name: '小白菜（蚵仔白）', family: '十字花科', method: '播種',
     days: 25, baseYield: 75, tMin: 16, tMax: 28, grace: 3, earlyRatio: 0.70,
+    seasonMonths: [1, 2, 3, 4, 5, 10, 11, 12], seasonLabel: '10 ~ 5 月（春秋平地冬）',
     seedItem: 'seed_LB2', photo: 'crop_LB2',
     note: '台灣常見短期葉菜，四季都能種但盛夏偏熱易受損；十字花科最需防範紋白蝶幼蟲與蚜蟲。'
   },
   LH1: {
     code: 'LH1', waterNeed: 1.0, fertNeed: 0.95, startStage: 0, cat: 'leaf', name: '菠菜（圓葉）', family: '莧科', method: '播種',
     days: 35, baseYield: 75, tMin: 12, tMax: 22, grace: 4, earlyRatio: 0.70,
+    seasonMonths: [1, 2, 3, 10, 11, 12], seasonLabel: '10 ~ 3 月（秋冬冷涼）',
     seedItem: 'seed_LH1', photo: 'crop_LH1',
     note: '冷季葉菜，秋冬品質最佳；夏季雖不鎖播種，但高溫會導致生長停滯、易抽苔與減產。'
   },
   SA3: {
     code: 'SA3', waterNeed: 0.95, fertNeed: 1.15, startStage: 0, cat: 'fruit', name: '白蘿蔔（矸仔）', family: '十字花科', method: '播種',
     days: 55, baseYield: 120, tMin: 14, tMax: 25, grace: 10, earlyRatio: 0.75,
+    seasonMonths: [1, 2, 9, 10, 11, 12], seasonLabel: '9 ~ 2 月（秋冬）',
     seedItem: 'seed_SA3', photo: 'crop_SA3',
     note: '根莖類耐放度高，成熟後在土裡可延後約 10 天觀望菜價，但怕連日豪雨積水爛根。'
   },
   FF1: {
     code: 'FF1', waterNeed: 1.25, fertNeed: 1.1, startStage: 0, cat: 'fruit', name: '絲瓜', family: '葫蘆科', method: '播種',
     days: 55, baseYield: 85, tMin: 22, tMax: 34, grace: 6, earlyRatio: 0.75,
+    seasonMonths: [3, 4, 5, 6, 7, 8, 9], seasonLabel: '3 ~ 9 月（春夏）',
     seedItem: 'seed_FF1', photo: 'crop_FF1',
     note: '夏季瓜果代表，開花結果期需注意白粉病與強風折損；冬季低溫會生長停滯。'
   },
   '74': {
     code: '74', waterNeed: 1.05, fertNeed: 1.25, startStage: 2, cat: 'fruit', name: '小番茄（玉女）', family: '茄科', method: '定植',
     days: 70, baseYield: 90, tMin: 18, tMax: 28, grace: 7, earlyRatio: 0.75,
+    seasonMonths: [9, 10, 11, 12, 1, 2], seasonLabel: '9 ~ 2 月（秋冬春初）',
     seedItem: 'seed_74', photo: 'crop_74',
     note: '高單價果菜，需以穴盤苗定植；怕豪雨裂果與白頭翁啄食熟果。'
   },
   LA1: {
     code: 'LA1', waterNeed: 1.1, fertNeed: 1.3, startStage: 2, cat: 'leaf', name: '高麗菜（初秋）', family: '十字花科', method: '定植',
     days: 65, baseYield: 180, tMin: 15, tMax: 22, grace: 8, earlyRatio: 0.78,
+    seasonMonths: [9, 10, 11, 12, 1, 2], seasonLabel: '9 ~ 2 月（平地秋冬）',
     seedItem: 'seed_LA1', photo: 'crop_LA1',
-    note: '台灣最具代表性的平地秋冬甘藍，單畦產量高；須防紋白蝶幼蟲、黃條葉蚤與豪雨軟腐病。'
+    note: '台灣最具代表性的「菜土菜金」平地甘藍：單畦產量高，但冬春盛產若遇超種（紫爆）批發價常崩跌至每公斤 6 ~ 10 元甚至賠本，夏秋缺貨期卻可飆破 50 元／kg；須防菜青蟲、黃條葉蚤與軟腐病。'
   },
   FD1: {
     code: 'FD1', waterNeed: 1.3, fertNeed: 1.15, startStage: 0, cat: 'fruit', name: '小黃瓜（花胡瓜）', family: '葫蘆科', method: '播種',
     days: 45, baseYield: 95, tMin: 20, tMax: 30, grace: 5, earlyRatio: 0.72,
+    seasonMonths: [3, 4, 5, 8, 9, 10], seasonLabel: '3 ~ 5、8 ~ 10 月（春秋）',
     seedItem: 'seed_FD1', photo: 'crop_FD1',
     note: '春夏秋皆宜的攀藤瓜果，週期比絲瓜短；高濕易發露菌病，乾燥期須防白粉病與蚜蟲。'
   },
   FN1: {
     code: 'FN1', waterNeed: 0.9, fertNeed: 0.75, startStage: 0, cat: 'fruit', name: '四季豆（敏豆）', family: '豆科', method: '播種',
     days: 50, baseYield: 65, tMin: 18, tMax: 28, grace: 5, earlyRatio: 0.75,
+    seasonMonths: [2, 3, 4, 9, 10, 11], seasonLabel: '2 ~ 4、9 ~ 11 月（春秋）',
     seedItem: 'seed_FN1', photo: 'crop_FN1',
     note: '豆科輪作好幫手，根瘤菌可協助固氮；採收後會自動重置該畦連作風險，適合穿插在十字花科之間。'
   }
@@ -1274,13 +1306,13 @@ function makeEmptyBed(id) {
     growthProgress: 0, // 預留擴充：細緻發芽／生長速度浮點累計欄位
     water: 70, fertLevel: 65, health: 100,
     fertBonus: 0, fertOrgUsed: false, netDurability: 0,
-    pest: null, disaster: null, lastFamily: null, sameFamilyStreak: 0, fallowDays: 0
+    pest: null, disaster: null, lastFamily: null, sameFamilyStreak: 0, fallowActive: false, fallowDays: 0
   };
 }
 
 function createInitialState() {
   return {
-    dayIdx: 0, cash: 5000, totalRevenue: 0, totalExpense: 0,
+    dayIdx: 0, year: 1, totalDays: 0, cash: 5000, totalRevenue: 0, totalExpense: 0,
     selectedBed: 0, prdCounter: 0, irrigationMode: 'manual',
     tutorialSeen: false,
     farmTier: 0, // 0 = 半分地 (1 畦/格), 1 = 1 分地 (2 畦/格), 2 = 2 分地 (4 畦/格)
@@ -1292,12 +1324,14 @@ function createInitialState() {
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
     ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0 },
-    logs: ['2025-01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；倉庫備妥初期種子、肥料與 1 組防蟲網。']
+    logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；倉庫備妥初期種子、肥料與 1 組防蟲網。']
   };
 }
 
 function normalizeState(parsed) {
   if (!parsed || !Array.isArray(parsed.beds) || parsed.beds.length !== 10) return null;
+  if (typeof parsed.year !== 'number' || parsed.year < 1) parsed.year = 1;
+  if (typeof parsed.totalDays !== 'number' || parsed.totalDays < 0) parsed.totalDays = (parsed.year - 1) * GAME_DATA.weather.length + (parsed.dayIdx || 0);
   if (typeof parsed.farmTier !== 'number' || parsed.farmTier < 0 || parsed.farmTier >= FARM_TIERS.length) {
     parsed.farmTier = 0;
   }
@@ -1308,9 +1342,10 @@ function normalizeState(parsed) {
     if (typeof b.unlocked !== 'boolean') b.unlocked = i < 4 || !!b.crop;
     if (typeof b.plantedMult !== 'number' || b.plantedMult < 1) b.plantedMult = b.crop ? tierMult : tierMult;
     if (typeof b.growthProgress !== 'number') b.growthProgress = b.daysGrown || 0;
+    if (typeof b.fallowActive !== 'boolean') b.fallowActive = (!b.crop && (b.fallowDays || 0) > 0);
   });
   if (typeof parsed.tutorialSeen !== 'boolean') {
-    parsed.tutorialSeen = (parsed.dayIdx > 0 || parsed.beds.some(b => !!b.crop));
+    parsed.tutorialSeen = (parsed.dayIdx > 0 || parsed.year > 1 || parsed.beds.some(b => !!b.crop));
   }
   if (!parsed.irrigationMode) parsed.irrigationMode = 'manual';
   if (!parsed.world) parsed.world = { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail'] };
@@ -1402,7 +1437,8 @@ function applyUiSettings() {
 let state = loadState();
 let uiSettings = loadUiSettings();
 let mobileView = 'beds';
-let seedCatTab = 'leaf';
+let seedFilterTab = 'all'; // 'all' | 'season' | 'leaf' | 'fruit'
+let seedSortBy = 'season'; // 'season' | 'days_asc' | 'price_desc' | 'yield_desc'
 let isTutorialModalOpen = false;
 
 function saveState() {
@@ -1523,15 +1559,22 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-function addLog(msg) {
-  const d = getWeather(state.dayIdx)[0];
-  state.logs.unshift(`${d} ${msg}`);
-  if (state.logs.length > 80) state.logs.length = 80;
-}
-
 function getWeather(idx) {
   const w = GAME_DATA.weather;
-  return w[Math.max(0, Math.min(w.length - 1, idx))];
+  const len = w.length;
+  const safe = ((idx % len) + len) % len;
+  return w[safe];
+}
+
+function formatGameDate(dayIdx = state.dayIdx, year = state.year || 1) {
+  const dStr = getWeather(dayIdx)[0];
+  return year <= 1 ? dStr : `第 ${year} 年 ${dStr.slice(5)}`;
+}
+
+function addLog(msg) {
+  const d = formatGameDate(state.dayIdx, state.year || 1);
+  state.logs.unshift(`${d} ${msg}`);
+  if (state.logs.length > 80) state.logs.length = 80;
 }
 
 function getRealEventOnDate(dateStr) {
@@ -1551,7 +1594,7 @@ function getPrice(cropCode, dayIdx) {
   if (!cropPrices || !cropPrices.days) return { price: 0, isFallback: true, vol: 0 };
   for (let offset = 0; offset <= 14; offset++) {
     const idx = dayIdx - offset;
-    if (idx < 0) break;
+    if (idx < 0 && (state.year || 1) <= 1) break;
     const dStr = getWeather(idx)[0];
     if (cropPrices.days[dStr]) {
       return { price: cropPrices.days[dStr][0], vol: cropPrices.days[dStr][1], isFallback: offset > 0, dateUsed: dStr };
@@ -1565,19 +1608,121 @@ function getPrice(cropCode, dayIdx) {
   return { price: 20, vol: 0, isFallback: true };
 }
 
+/* Strict Taipei-station local hazard check vs. outside-Taipei regional news */
+function evaluateTaipeiHazardOnDay(w, realEv) {
+  const [, , tmax, tmin, , rain] = w;
+  let localDisaster = null;
+  if (rain >= 80) {
+    const matchEv = realEv && (realEv.type === 'typhoon' || realEv.type === 'flood') ? realEv : null;
+    localDisaster = {
+      type: matchEv ? matchEv.type : 'typhoon',
+      level: 3,
+      eventName: matchEv ? matchEv.name : undefined,
+      eventSummary: matchEv ? matchEv.summary : undefined
+    };
+  } else if (rain >= 40) {
+    const matchEv = realEv && (realEv.type === 'typhoon' || realEv.type === 'flood') ? realEv : null;
+    localDisaster = {
+      type: matchEv && matchEv.type === 'typhoon' ? 'typhoon' : 'flood',
+      level: rain >= 60 ? 2 : 1,
+      eventName: matchEv ? matchEv.name : undefined,
+      eventSummary: matchEv ? matchEv.summary : undefined
+    };
+  } else if (tmin <= 11) {
+    const matchEv = realEv && realEv.type === 'frost' ? realEv : null;
+    localDisaster = {
+      type: 'frost',
+      level: tmin <= 9.5 ? 2 : 1,
+      eventName: matchEv ? matchEv.name : undefined,
+      eventSummary: matchEv ? matchEv.summary : undefined
+    };
+  } else if (tmax >= 36 && rain < 2) {
+    const matchEv = realEv && realEv.type === 'drought' ? realEv : null;
+    localDisaster = {
+      type: 'drought',
+      level: tmax >= 37 ? 2 : 1,
+      eventName: matchEv ? matchEv.name : undefined,
+      eventSummary: matchEv ? matchEv.summary : undefined
+    };
+  }
+  const externalEvent = (!localDisaster && realEv) ? realEv : null;
+  return { localDisaster, externalEvent };
+}
+
+/* Evaluate crop seasonal suitability across its upcoming growth window (not just today's temp) */
+function evaluateCropSeasonality(crop, dayIdx) {
+  const w0 = getWeather(dayIdx);
+  const curMonth = Number(w0[0].slice(5, 7));
+  const inMonth = Array.isArray(crop.seasonMonths) && crop.seasonMonths.includes(curMonth);
+  let okDays = 0;
+  let tempSum = 0;
+  for (let k = 0; k < crop.days; k++) {
+    const t = getWeather(dayIdx + k)[1];
+    tempSum += t;
+    if (t >= crop.tMin && t <= crop.tMax) okDays++;
+  }
+  const ratio = okDays / Math.max(1, crop.days);
+  const pct = Math.round(ratio * 100);
+  const avgTemp = Math.round((tempSum / Math.max(1, crop.days)) * 10) / 10;
+  let rank = 2;
+  let label = '非當季';
+  let tagCls = 'tag-muted';
+  if ((inMonth && ratio >= 0.60) || ratio >= 0.78) {
+    rank = 0;
+    label = '當季';
+    tagCls = 'tag-ok';
+  } else if (ratio >= 0.35 || (inMonth && ratio >= 0.25)) {
+    rank = 1;
+    label = '換季';
+    tagCls = 'tag-warn';
+  }
+  return { rank, label, tagCls, ratio, pct, avgTemp, inMonth };
+}
+
+function getSortedFilteredCrops(filter = 'all', sortBy = 'season', dayIdx = state.dayIdx) {
+  const list = Object.values(CROPS).map(cr => ({
+    crop: cr,
+    sea: evaluateCropSeasonality(cr, dayIdx),
+    priceInfo: getPrice(cr.code, dayIdx)
+  }));
+  const filtered = list.filter(x => {
+    if (filter === 'season') return x.sea.rank === 0;
+    if (filter === 'leaf') return x.crop.cat === 'leaf';
+    if (filter === 'fruit') return x.crop.cat === 'fruit';
+    return true;
+  });
+  filtered.sort((a, b) => {
+    if (sortBy === 'days_asc') return a.crop.days - b.crop.days || a.sea.rank - b.sea.rank;
+    if (sortBy === 'price_desc') return b.priceInfo.price - a.priceInfo.price || a.sea.rank - b.sea.rank;
+    if (sortBy === 'yield_desc') return b.crop.baseYield - a.crop.baseYield || a.sea.rank - b.sea.rank;
+    // Default 'season': 當季 → 換季 → 非當季, then higher future optimal-temp %, then shorter days
+    return (a.sea.rank - b.sea.rank) || (b.sea.ratio - a.sea.ratio) || (a.crop.days - b.crop.days);
+  });
+  return filtered;
+}
+
 function getUpcomingAlert(dayIdx) {
-  const todayStr = getWeather(dayIdx)[0];
-  const curEv = getRealEventOnDate(todayStr);
-  if (curEv) return { level: curEv.severity_taipei >= 2 ? 'danger' : 'alert', text: `2025 實況：${curEv.name}`, dayOffset: 0, event: curEv };
+  const w0 = getWeather(dayIdx);
+  const ev0 = getRealEventOnDate(w0[0]);
+  const h0 = evaluateTaipeiHazardOnDay(w0, ev0);
+  if (h0.localDisaster) {
+    const d = h0.localDisaster;
+    const name = d.eventName || DISASTERS[d.type].name;
+    return { level: d.level >= 2 ? 'danger' : 'alert', isLocalDisaster: true, text: `臺北警戒：${name}`, dayOffset: 0, event: ev0 };
+  }
   for (let d = 1; d <= 3; d++) {
-    if (dayIdx + d >= GAME_DATA.weather.length) break;
     const w = getWeather(dayIdx + d);
     const ev = getRealEventOnDate(w[0]);
-    if (ev) return { level: ev.severity_taipei >= 2 ? 'danger' : 'alert', text: `${d} 天後：${ev.name}`, dayOffset: d, event: ev };
-    if (w[5] >= 80) return { level: 'danger', text: `${d} 天後豪雨強風預警（${w[5]} mm）`, dayOffset: d };
-    if (w[5] >= 40) return { level: 'alert', text: `${d} 天後大雨預警（${w[5]} mm）`, dayOffset: d };
-    if (w[3] <= 11) return { level: 'alert', text: `${d} 天後寒流預警（${w[3]}°C）`, dayOffset: d };
-    if (w[2] >= 36) return { level: 'alert', text: `${d} 天後酷熱預警（${w[2]}°C）`, dayOffset: d };
+    const h = evaluateTaipeiHazardOnDay(w, ev);
+    if (h.localDisaster) {
+      const ld = h.localDisaster;
+      const name = ld.eventName || DISASTERS[ld.type].name;
+      const extra = (ld.type === 'typhoon' || ld.type === 'flood') ? `（${w[5]} mm）` : ld.type === 'frost' ? `（${w[3]}°C）` : `（${w[2]}°C）`;
+      return { level: ld.level >= 2 ? 'danger' : 'alert', isLocalDisaster: true, text: `${d} 天後臺北預警：${name}${extra}`, dayOffset: d, event: ev };
+    }
+  }
+  if (h0.externalEvent) {
+    return { level: 'info', isLocalDisaster: false, text: `全台產地快訊：${h0.externalEvent.name}（臺北無災）`, dayOffset: 0, event: h0.externalEvent };
   }
   return null;
 }
@@ -1612,7 +1757,7 @@ function getBedPhotoInfo(bed) {
     return { key: dis.key, label: `${bed.disaster.eventName || dis.name}（Lv.${bed.disaster.level}）`, illus: true };
   }
   if (!bed.crop) {
-    return { key: 'soil_empty', label: bed.fallowDays > 0 ? `翻土曬田休耕中（第 ${bed.fallowDays} 天）` : '空畦整地待播（實拍示意）', illus: false };
+    return { key: 'soil_empty', label: bed.fallowActive ? `翻土曬田休耕中（已滿 ${bed.fallowDays}／3 天）` : '空畦整地待播（實拍示意）', illus: false };
   }
   const c = CROPS[bed.crop];
   const st = getCropStage(bed);
@@ -1697,8 +1842,12 @@ function renderHud() {
   const alert = getUpcomingAlert(state.dayIdx);
   const tier = getFarmTier();
   const weatherDesc = w[5] >= 80 ? '強豪雨' : w[5] >= 40 ? '大雨' : w[5] >= 5 ? '陣雨' : w[3] <= 11 ? '寒流' : w[2] >= 36 ? '酷熱' : '多雲時晴';
+  const yr = state.year || 1;
+  const hudDateLabel = yr === 1
+    ? `${w[0]}（第 1 年・${state.dayIdx + 1}／365 天）`
+    : `第 ${yr} 年 ${w[0].slice(5)}（第 ${state.dayIdx + 1}／365 天）`;
   let html = `
-    <span class="pill">${w[0]}（第 ${state.dayIdx + 1}／365 天）</span>
+    <span class="pill">${hudDateLabel}</span>
     <span class="pill">臺北站 ${weatherDesc}・${w[1]}°C（${w[3]}~${w[2]}°C）・雨 ${w[5]} mm・溼 ${w[4]}% <button class="qbtn" data-q="weather" title="氣象與天災說明">?</button></span>
     <span class="pill">規模 ${tier.name}（${getUnlockedSlotCount() * tier.bedsPerSlot} 畦）</span>
     <span class="pill cash">現金 NT$ ${state.cash.toLocaleString()}</span>
@@ -1886,7 +2035,7 @@ function renderBeds() {
               <div class="bed-tags">${tags}</div>
             </div>
             <div class="bed-name">${c ? c.name : '空地待耕'}</div>
-            <div class="bed-subline">${c ? `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${netText}` : `${bed.fallowDays > 0 ? `休耕曬田第 ${bed.fallowDays} 天` : '點擊播種或整地'}${netText}`}</div>
+            <div class="bed-subline">${c ? `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${netText}` : `${bed.fallowActive ? `曬田休耕 ${bed.fallowDays}／3 天` : '點擊播種或整地'}${netText}`}</div>
           </div>
         </div>
         <div class="bed-circles" title="藍圓：水分 ${bed.water}% ／ 黃圓：肥力 ${bed.fertLevel}%">
@@ -1971,10 +2120,14 @@ function renderInspector() {
   const tavg = getWeather(state.dayIdx)[1];
   const fit = c ? getTempFit(c, tavg) : null;
   const slotTitle = getSlotLabel(bed);
+  const upcomingAlert = getUpcomingAlert(state.dayIdx);
 
   document.getElementById('inspTitle').innerHTML = `${slotTitle}${!bed.unlocked ? '・尚未開墾' : c ? '・' + c.name : '・空地'}${c ? ` <button class="qbtn" data-q="crop" data-qarg="${c.code}" title="作物科普說明">?</button>` : ''}`;
   const batchNote = (c && activeMult < tier.mult) ? `・本期 ${activeMult} 畦（下期起 ${tier.mult} 畦）` : '';
-  document.getElementById('inspSub').textContent = `面積 ${tier.slotFen.toFixed(2)} 分地（約 ${tier.slotPing} 坪）${batchNote}${bed.lastFamily ? '・上期科別：' + bed.lastFamily : ''}${bed.sameFamilyStreak >= 2 ? '（連作風險↑）' : ''}`;
+  const rotSubHtml = bed.lastFamily
+    ? `・上期科別：${bed.lastFamily}${bed.sameFamilyStreak >= 2 ? ' <span class="warn-txt">（連作風險↑）</span>' : ''}`
+    : '';
+  document.getElementById('inspSub').innerHTML = `面積 ${tier.slotFen.toFixed(2)} 分地（約 ${tier.slotPing} 坪）${batchNote}${rotSubHtml}`;
   bindContextHelps(document.getElementById('inspTitle'));
 
   const badgeArea = document.getElementById('inspBadgeArea');
@@ -2010,7 +2163,7 @@ function renderInspector() {
     const d = DISASTERS[bed.disaster.type];
     bannerHtml = `
       <div class="issue-banner">
-        <span>天災警報：${bed.disaster.eventName || d.name}（Lv.${bed.disaster.level}）</span>
+        <span>臺北天災警報：${bed.disaster.eventName || d.name}（Lv.${bed.disaster.level}）</span>
         <button class="btn btn-sm" id="btnInspectDisaster">查看說明</button>
       </div>`;
   } else if (bed.pest) {
@@ -2026,9 +2179,11 @@ function renderInspector() {
   } else if (fit && fit.status !== 'ok') {
     bannerHtml = `<div class="issue-banner warn"><span>目前氣溫 ${tavg}°C（適溫 ${c.tMin}~${c.tMax}°C）：${fit.label}。</span><button class="qbtn" data-q="temp">?</button></div>`;
   } else if (bed.sameFamilyStreak >= 2 && c) {
-    bannerHtml = `<div class="issue-banner warn"><span>同科連作第 ${bed.sameFamilyStreak} 期，病蟲害風險提高。</span><button class="qbtn" data-q="rotation">?</button></div>`;
+    bannerHtml = `<div class="issue-banner warn"><span class="warn-txt">同科連作第 ${bed.sameFamilyStreak} 期，連作風險提高（病蟲害壓力上升）。</span><button class="qbtn" data-q="rotation">?</button></div>`;
+  } else if (!c && bed.fallowActive) {
+    bannerHtml = `<div class="issue-banner calm"><span>翻土曬田休耕中（已滿 ${bed.fallowDays}／3 天），過夜滿 3 天將自動消除連作風險（期間亦可直接播種）。</span><button class="qbtn" data-q="rotation">?</button></div>`;
   } else {
-    bannerHtml = `<div class="issue-banner calm"><span>目前田間狀態穩定${c ? '，氣溫適合生長' : '，可選擇作物播種或翻土休耕'}。</span><button class="qbtn" data-q="rotation">?</button></div>`;
+    bannerHtml = `<div class="issue-banner calm"><span>目前田間狀態穩定${c ? '，氣溫適合生長' : '，可選擇作物播種或翻土曬田'}。</span><button class="qbtn" data-q="rotation">?</button></div>`;
   }
 
   let actionsHtml = '';
@@ -2043,22 +2198,39 @@ function renderInspector() {
     `;
   } else if (!c) {
     const needSeeds = tier.mult;
+    const seasonCount = Object.values(CROPS).filter(cr => evaluateCropSeasonality(cr, state.dayIdx).rank === 0).length;
+    const cropRows = getSortedFilteredCrops(seedFilterTab, seedSortBy, state.dayIdx);
+    const fallowMeta = bed.fallowActive
+      ? `已翻土曬田（第 ${bed.fallowDays}／3 天），過夜滿 3 天自動消除連作風險並略補肥力。`
+      : `翻耕後實際曬田滿 3 天消除連作風險（免資材，按一次後過夜累計）。`;
+    const fallowBtnHtml = bed.fallowActive
+      ? `<button class="btn action-btn" disabled>曬田中（${bed.fallowDays}／3 天）</button>`
+      : `<button class="btn action-btn" id="btnFallow">開始翻土曬田</button>`;
 
     actionsHtml = `
       <div class="action-group-title" style="justify-content:space-between;width:100%;">
-        <span style="display:inline-flex;align-items:center;gap:5px;">選擇作物（需 ${needSeeds} 畦份・缺貨可本頁直購）<button class="qbtn" data-q="temp" title="適溫與非適溫規則">?</button></span>
-        <span style="display:inline-flex;gap:4px;">
-          <button class="btn btn-sm ${seedCatTab === 'leaf' ? 'btn-primary' : ''}" data-seed-cat="leaf" style="padding:2px 8px;font-size:0.6875rem;">葉菜類（4）</button>
-          <button class="btn btn-sm ${seedCatTab === 'fruit' ? 'btn-primary' : ''}" data-seed-cat="fruit" style="padding:2px 8px;font-size:0.6875rem;">瓜果根豆（5）</button>
-        </span>
+        <span style="display:inline-flex;align-items:center;gap:5px;">選擇作物（需 ${needSeeds} 畦份・依未來生長期推薦當季）<button class="qbtn" data-q="temp" title="當季判斷與適溫規則">?</button></span>
+      </div>
+      <div class="seed-toolbar">
+        <div class="seed-filter-row">
+          <button class="btn btn-sm ${seedFilterTab === 'all' ? 'btn-primary' : ''}" data-seed-filter="all" style="padding:2px 7px;font-size:0.6875rem;">全部（9）</button>
+          <button class="btn btn-sm ${seedFilterTab === 'season' ? 'btn-primary' : ''}" data-seed-filter="season" style="padding:2px 7px;font-size:0.6875rem;">當季推薦（${seasonCount}）</button>
+          <button class="btn btn-sm ${seedFilterTab === 'leaf' ? 'btn-primary' : ''}" data-seed-filter="leaf" style="padding:2px 7px;font-size:0.6875rem;">葉菜（4）</button>
+          <button class="btn btn-sm ${seedFilterTab === 'fruit' ? 'btn-primary' : ''}" data-seed-filter="fruit" style="padding:2px 7px;font-size:0.6875rem;">瓜果根豆（5）</button>
+        </div>
+        <select class="seed-sort-select" id="selSeedSort" aria-label="排序方式">
+          <option value="season" ${seedSortBy === 'season' ? 'selected' : ''}>排序：當季優先</option>
+          <option value="days_asc" ${seedSortBy === 'days_asc' ? 'selected' : ''}>排序：生長期短→長</option>
+          <option value="price_desc" ${seedSortBy === 'price_desc' ? 'selected' : ''}>排序：今日菜價高→低</option>
+          <option value="yield_desc" ${seedSortBy === 'yield_desc' ? 'selected' : ''}>排序：單畦產量高→低</option>
+        </select>
       </div>
       <div class="seed-grid">
-        ${Object.values(CROPS).filter(cr => cr.cat === seedCatTab).map(cr => {
+        ${cropRows.length ? cropRows.map(({ crop: cr, sea, priceInfo: pInfo }) => {
           const item = SHOP_ITEMS[cr.seedItem];
           const cnt = state.inv[cr.seedItem] || 0;
-          const pInfo = getPrice(cr.code, state.dayIdx);
           const crFit = getTempFit(cr, tavg);
-          const sameWarn = bed.lastFamily === cr.family ? '・同科連作' : '';
+          const sameWarnHtml = bed.lastFamily === cr.family ? `・<span class="warn-txt">同科連作風險</span>` : '';
           const deficit = Math.max(0, needSeeds - cnt);
           const packsNeeded = deficit > 0 ? Math.ceil(deficit / item.packUnits) : 0;
           const buyUseCost = packsNeeded * item.price;
@@ -2075,26 +2247,33 @@ function renderInspector() {
                  <button class="btn btn-subbuy" data-direct-buy="${item.id}" ${state.cash < item.price ? 'disabled' : ''}>買 1 包</button>
                </div>`;
 
+          const futureLineCls = sea.rank === 0 ? 'color:var(--accent);font-weight:600;' : sea.rank === 1 ? 'color:var(--warn);font-weight:600;' : 'color:var(--muted);';
+          const todayNote = crFit.status !== 'ok' ? `（今日${crFit.label.split('（')[0]}）` : '';
+
           return `
             <div class="seed-card">
               <div>
                 <div class="seed-head">
                   <span class="seed-title">${cr.name}</span>
-                  <button class="qbtn" data-q="crop" data-qarg="${cr.code}" title="查看作物資訊">?</button>
+                  <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <span class="tag ${sea.tagCls}">${sea.label}</span>
+                    <button class="qbtn" data-q="crop" data-qarg="${cr.code}" title="查看作物資訊">?</button>
+                  </span>
                 </div>
-                <div class="seed-sub">${cr.days} 天・${cr.family}${sameWarn}</div>
+                <div class="seed-sub">${cr.days} 天・${cr.family}${sameWarnHtml}</div>
                 <div class="seed-sub">今日價 ${pInfo.price} 元／kg・庫存 ${cnt} 畦份</div>
-                ${crFit.status !== 'ok' ? `<div class="seed-warn">${crFit.label}</div>` : `<div class="seed-sub" style="color:var(--accent);">目前適溫（${cr.tMin}~${cr.tMax}°C）</div>`}
+                <div class="seed-sub" style="${futureLineCls}">未來 ${cr.days} 天適溫率 ${sea.pct}%（均 ${sea.avgTemp}°C）${todayNote}</div>
+                <div class="seed-sub">通常適種：${cr.seasonLabel}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;">${buyCtrlHtml}</div>
             </div>
           `;
-        }).join('')}
+        }).join('') : '<div style="grid-column:1/-1;padding:10px;color:var(--muted);font-size:0.78125rem;">此篩選條件目前沒有作物，可切換為「全部（9）」檢視換季或非當季品項。</div>'}
       </div>
       <div class="action-grid">
         <div class="action-card">
-          <div class="action-meta"><strong>翻土曬田</strong><br>消除連作風險（免資材）</div>
-          <button class="btn action-btn" id="btnFallow">翻土</button>
+          <div class="action-meta"><strong>翻土曬田</strong><br>${fallowMeta}</div>
+          ${fallowBtnHtml}
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>32 目防蟲網</strong><br>${netSpec.metaLine}</div>
@@ -2108,6 +2287,8 @@ function renderInspector() {
     `;
   } else {
     const canHarvest = ready || early;
+    const hasLocalHazard = !!(bed.disaster || (upcomingAlert && upcomingAlert.isLocalDisaster));
+    const harvestTitle = ready ? '正式採收' : early ? (hasLocalHazard ? '天災前搶收' : '提早搶收') : '尚未成熟';
     const harvestLabel = ready ? '採收' : '搶收';
     const mode = IRRIG_MODES[state.irrigationMode] || IRRIG_MODES.manual;
     const waterCost = mode.cost * activeMult;
@@ -2198,7 +2379,7 @@ function renderInspector() {
           <div style="display:flex;flex-direction:column;gap:4px;">${netSpec.btnsHtml}</div>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>${ready ? '正式採收' : early ? '颱風前搶收' : '尚未成熟'}</strong><br>${canHarvest ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}` : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可搶收`}</div>
+          <div class="action-meta"><strong>${harvestTitle}</strong><br>${canHarvest ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}` : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可提早搶收`}</div>
           <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}</button>
         </div>
       </div>
@@ -2244,9 +2425,13 @@ function renderInspector() {
   body.querySelectorAll('[data-direct-buy]').forEach(btn => {
     btn.addEventListener('click', () => buyShopItem(btn.dataset.directBuy, 1));
   });
-  body.querySelectorAll('[data-seed-cat]').forEach(btn => {
-    btn.addEventListener('click', () => { seedCatTab = btn.dataset.seedCat; renderInspector(); });
+  body.querySelectorAll('[data-seed-filter]').forEach(btn => {
+    btn.addEventListener('click', () => { seedFilterTab = btn.dataset.seedFilter; renderInspector(); });
   });
+  const sortSel = document.getElementById('selSeedSort');
+  if (sortSel) {
+    sortSel.addEventListener('change', e => { seedSortBy = e.target.value; renderInspector(); });
+  }
   const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   bind('btnInspUnlock', () => unlockBed(state.selectedBed));
   bind('btnInspUnlockCard', () => unlockBed(state.selectedBed));
@@ -2286,6 +2471,7 @@ function sowCrop(idx, code) {
   bed.fertOrgUsed = false;
   bed.pest = null;
   bed.disaster = null;
+  bed.fallowActive = false;
   bed.fallowDays = 0;
   if (bed.lastFamily === c.family) bed.sameFamilyStreak += 1;
   else { bed.lastFamily = c.family; bed.sameFamilyStreak = 1; }
@@ -2314,12 +2500,12 @@ function fallowBed(idx) {
   const bed = state.beds[idx];
   if (!bed.unlocked) return toast('此格尚未開墾，請先整地開墾。');
   if (bed.crop) return toast(ERRORS.E03);
-  bed.lastFamily = null;
-  bed.sameFamilyStreak = 0;
-  bed.fallowDays += 1;
+  if (bed.fallowActive) return toast(`此格已在翻土曬田中（已滿 ${bed.fallowDays}／3 天），過夜即可累計天數。`);
+  bed.fallowActive = true;
+  bed.fallowDays = 0;
   bed.disaster = null;
-  addLog(`${getSlotLabel(bed)}完成翻土曬田，連作風險已重置。`);
-  toast(`${getSlotLabel(bed)}已翻土曬田`);
+  addLog(`${getSlotLabel(bed)}完成翻耕，進入翻土曬田休耕狀態（過夜滿 3 天將自動消除連作風險）。`);
+  toast(`${getSlotLabel(bed)}已開始翻土曬田（滿 3 天清除連作風險）`);
   renderAll();
 }
 
@@ -2513,46 +2699,59 @@ function harvestBed(idx) {
   renderAll();
 }
 
-/* Day Simulation: 2025 Real Events + Extensible Growth Step + Severity Spread */
+/* Day Simulation: Endless 365-Day Cycle + Strict Taipei Local Hazards + 3-Day Fallow + Natural Recovery */
 function simulateOneDay() {
+  let rolledYear = false;
   if (state.dayIdx >= GAME_DATA.weather.length - 1) {
-    toast('已完成 2025 年全年 365 天！可於存檔視窗重開或匯出紀錄。');
-    return { stopped: true, reason: '年末結束' };
+    state.dayIdx = 0;
+    state.year = (state.year || 1) + 1;
+    rolledYear = true;
+  } else {
+    state.dayIdx += 1;
   }
-  state.dayIdx += 1;
+  state.totalDays = (state.totalDays || 0) + 1;
+
   const w = getWeather(state.dayIdx);
   const [dateStr, tavg, tmax, tmin, rh, rain] = w;
+  const displayDate = formatGameDate(state.dayIdx, state.year || 1);
   const realEv = getRealEventOnDate(dateStr);
   let stopReasons = [];
 
-  let disasterToday = null;
-  if (realEv && (realEv.severity_taipei >= 2 || rain >= 40 || tmin <= 11 || tmax >= 36)) {
-    disasterToday = { type: realEv.type, level: realEv.severity_taipei, eventName: realEv.name, eventSummary: realEv.summary };
-  } else if (rain >= 80) {
-    disasterToday = { type: 'typhoon', level: 3 };
-  } else if (rain >= 40) {
-    disasterToday = { type: 'flood', level: rain >= 60 ? 2 : 1 };
-  } else if (tmin <= 11) {
-    disasterToday = { type: 'frost', level: tmin <= 9.5 ? 2 : 1 };
-  } else if (tmax >= 36 && rain < 2) {
-    disasterToday = { type: 'drought', level: tmax >= 37 ? 2 : 1 };
+  const { localDisaster: disasterToday, externalEvent } = evaluateTaipeiHazardOnDay(w, realEv);
+  if (disasterToday) {
+    stopReasons.push(`臺北${disasterToday.eventName || DISASTERS[disasterToday.type].name}`);
+    if (state.ledger) state.ledger.disasters += 1;
   }
-
-  if (disasterToday) { stopReasons.push(disasterToday.eventName || DISASTERS[disasterToday.type].name); if (state.ledger) state.ledger.disasters += 1; }
 
   const spreadQueue = [];
   const dayNotes = [];
+  if (rolledYear) {
+    addLog(`邁入第 ${state.year} 年！氣候與批發菜價沿用 2025 實測週期循環，農園持續經營。`);
+    dayNotes.push({ cls: 'ok', bedIdx: -1, text: `完成第 ${state.year - 1} 年 365 天，邁入第 ${state.year} 年！農園進度完整保留並循環新年度。` });
+  }
   if (rain >= 5) {
     dayNotes.push({ cls: 'ok', bedIdx: -1, text: `自然降雨 ${rain} mm，為全園農地自然補水。` });
   }
   if (disasterToday) {
-    dayNotes.push({ cls: 'danger', bedIdx: -1, text: `2025 氣象警戒：${disasterToday.eventName || DISASTERS[disasterToday.type].name}（${tmin}~${tmax}°C、雨 ${rain} mm）。` });
+    dayNotes.push({ cls: 'danger', bedIdx: -1, text: `臺北本地氣象災害：${disasterToday.eventName || DISASTERS[disasterToday.type].name}（${tmin}~${tmax}°C、雨 ${rain} mm）。` });
+  } else if (externalEvent && dateStr === externalEvent.start) {
+    addLog(`全台產地快訊：${externalEvent.name}主要影響外縣市，臺北站今日雨量 ${rain} mm（本園無災損，留意菜價波動）。`);
+    dayNotes.push({ cls: '', bedIdx: -1, text: `全台產地快訊：${externalEvent.name}主要影響外縣市，臺北站今日降雨 ${rain} mm，本園無災損，但可留意批發菜價走揚。` });
   }
 
   state.beds.forEach((bed, bIdx) => {
     if (!bed.unlocked) return;
     if (!bed.crop) {
-      if (bed.fallowDays > 0) bed.fallowDays += 1;
+      if (bed.fallowActive) {
+        bed.fallowDays += 1;
+        if (bed.fertLevel < 70) bed.fertLevel = Math.min(70, bed.fertLevel + 2);
+        if (bed.fallowDays >= 3 && (bed.lastFamily || bed.sameFamilyStreak > 0)) {
+          bed.lastFamily = null;
+          bed.sameFamilyStreak = 0;
+          addLog(`${getSlotLabel(bed)}翻土曬田已滿 3 天，同科連作風險已完全消除。`);
+          dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}翻土曬田滿 3 天，連作風險已完全消除，可安心播種！` });
+        }
+      }
       bed.disaster = null;
       return;
     }
@@ -2574,8 +2773,11 @@ function simulateOneDay() {
     }
     const baseEvap = 7 + Math.max(0, tmax - 21) * 0.75 - (rh > 80 ? 2.5 : 0);
     const waterLoss = Math.max(3, Math.round(baseEvap * (c.waterNeed || 1) * stMult.water));
-    const rainGain = Math.min(55, Math.round(rain * 1.4));
-    bed.water = Math.max(0, Math.min(100, bed.water - waterLoss + rainGain));
+    const rainGain = Math.min(75, Math.round(rain * 1.5));
+    let nextWater = Math.max(0, Math.min(100, bed.water - waterLoss + rainGain));
+    // Heavy rain / flood saturates soil so a flooded bed never simultaneously reports drought
+    if (rain >= 40) nextWater = Math.max(nextWater, 88);
+    bed.water = nextWater;
 
     const fertLoss = Math.max(1, Math.round(2.6 * (c.fertNeed || 1) * stMult.fert));
     bed.fertLevel = Math.max(0, (bed.fertLevel ?? 65) - fertLoss);
@@ -2588,7 +2790,7 @@ function simulateOneDay() {
       dayNotes.push({ cls: 'warn', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}土壤肥力偏低（${bed.fertLevel}%），建議追肥以免減產。` });
     }
 
-    // Weather disaster impact
+    // Weather disaster impact (Taipei local hazards only)
     bed.disaster = null;
     if (disasterToday) {
       if (disasterToday.type === 'typhoon' || disasterToday.type === 'flood') {
@@ -2691,19 +2893,21 @@ function simulateOneDay() {
   });
 
   if (disasterToday) {
-    addLog(`2025 氣象實況：${disasterToday.eventName || DISASTERS[disasterToday.type].name}（氣溫 ${tmin}~${tmax}°C、雨量 ${rain} mm）。`);
+    addLog(`臺北氣象災害：${disasterToday.eventName || DISASTERS[disasterToday.type].name}（氣溫 ${tmin}~${tmax}°C、雨量 ${rain} mm）。`);
   }
 
   const upcoming = getUpcomingAlert(state.dayIdx);
-  if (upcoming && upcoming.dayOffset === 2 && state.beds.some(b => b.crop && b.daysGrown / CROPS[b.crop].days >= CROPS[b.crop].earlyRatio)) {
+  if (upcoming && upcoming.isLocalDisaster && upcoming.dayOffset === 2 && state.beds.some(b => b.crop && b.daysGrown / CROPS[b.crop].days >= CROPS[b.crop].earlyRatio)) {
     stopReasons.push(`預警：${upcoming.text}（可評估搶收）`);
   }
 
-  return { stopped: stopReasons.length > 0, reason: [...new Set(stopReasons)].slice(0, 2).join('、'), notes: dayNotes, dateStr };
+  return { stopped: stopReasons.length > 0, reason: [...new Set(stopReasons)].slice(0, 2).join('、'), notes: dayNotes, dateStr: displayDate };
 }
 
 function openMorningReportModal(ran, allNotes, stopNote) {
   const w = getWeather(state.dayIdx);
+  const yr = state.year || 1;
+  const dispDate = formatGameDate(state.dayIdx, yr);
   const weatherDesc = w[5] >= 80 ? '強豪雨' : w[5] >= 40 ? '大雨' : w[5] >= 5 ? '陣雨' : w[3] <= 11 ? '寒流' : w[2] >= 36 ? '酷熱' : '多雲時晴';
   const activeBeds = state.beds.filter(b => b.unlocked && b.crop);
   const itemsHtml = allNotes.length
@@ -2715,9 +2919,12 @@ function openMorningReportModal(ran, allNotes, stopNote) {
       `).join('')
     : `<div class="report-item">這 ${ran} 天田間平穩，目前種植中的 ${activeBeds.length} 格作物皆正常生長（空地可隨時播種）。</div>`;
 
+  const reportDateLabel = yr === 1
+    ? `${w[0]}（第 1 年・第 ${state.dayIdx + 1}／365 天）`
+    : `第 ${yr} 年 ${w[0].slice(5)}（第 ${state.dayIdx + 1}／365 天）`;
   const html = `
     <div style="font-size:0.8125rem;padding:8px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;">
-      <strong>${w[0]}（第 ${state.dayIdx + 1}／365 天）</strong>・臺北站 ${weatherDesc} ${w[1]}°C（${w[3]}~${w[2]}°C）・降雨 ${w[5]} mm・溼度 ${w[4]}%
+      <strong>${reportDateLabel}</strong>・臺北站 ${weatherDesc} ${w[1]}°C（${w[3]}~${w[2]}°C）・降雨 ${w[5]} mm・溼度 ${w[4]}%
       ${stopNote ? `<div style="margin-top:4px;color:var(--danger);font-weight:700;">自動煞車提醒：${stopNote}</div>` : ''}
     </div>
     <div style="font-weight:700;font-size:0.8125rem;">本次過夜（推進 ${ran} 天）田間變化摘要</div>
@@ -2726,7 +2933,7 @@ function openMorningReportModal(ran, allNotes, stopNote) {
       <button class="btn btn-primary" id="btnCloseMorning">知道了，開始今天農務</button>
     </div>
   `;
-  openModal(`田間晨報・${w[0]}`, html);
+  openModal(`田間晨報・${dispDate}`, html);
   const okBtn = document.getElementById('btnCloseMorning');
   if (okBtn) okBtn.addEventListener('click', closeModal);
   document.querySelectorAll('[data-jump-bed]').forEach(btn => {
@@ -3010,8 +3217,9 @@ function openTopicHelp(topic, arg) {
     `);
   }
   if (topic === 'temp') {
-    return openModal('適溫與非適溫播種說明', `
+    return openModal('當季推薦、適溫與非適溫播種說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
+        <div><strong>為什麼「今天適溫」不等於「當季推薦」</strong>：播種頁與倉庫會往前預覽<strong>未來整個生長期（20 ~ 70 天）</strong>的氣溫與台灣常見種植月份，因此「當季」代表接下來多數天數都在適溫內，並自動排在清單上方。</div>
         <div><strong>四季都能種，不鎖按鈕</strong>：你可以隨時在任何季節播種任意作物，但台灣氣候四季溫差大，非適溫種植會承受真實農藝代價。</div>
         <div><strong>適溫區間內</strong>：每日正常推進 1 天生長進度，不扣健康。</div>
         <div><strong>微偏離（超出適溫 1~4°C）</strong>：仍正常推進，但作物略受逆境壓力，每日健康 -1%。</div>
@@ -3020,10 +3228,10 @@ function openTopicHelp(topic, arg) {
     `);
   }
   if (topic === 'growth') {
-    return openModal('生長天數、搶收與採收彈性', `
+    return openModal('生長天數、提早搶收與採收彈性', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>真實整數天數</strong>：空心菜 20 天、小白菜 25 天、菠菜 35 天、小黃瓜 45 天、四季豆 50 天、白蘿蔔與絲瓜 55 天、高麗菜 65 天、玉女小番茄 70 天。</div>
-        <div><strong>颱風前搶收</strong>：進度達 70%（葉菜）或 72%~78%（瓜果根莖甘藍）即可提早搶收，重量會依進度折算（約 55%~90%），但在強風豪雨來臨前能保住本錢。</div>
+        <div><strong>提早搶收（避災或搶高價）</strong>：進度達 70%（葉菜）或 72%~78%（瓜果根莖甘藍）即可提早搶收，重量會依進度折算（約 55%~90%），適合在臺北豪雨寒流來臨前止損，或在批發菜價衝高時提早出貨。</div>
         <div><strong>成熟後緩衝期</strong>：葉菜類成熟後約 3~4 天即會老化抽苔減產；白蘿蔔在土裡耐放達 10 天，可稍作觀望等好價。</div>
       </div>
     `);
@@ -3031,8 +3239,8 @@ function openTopicHelp(topic, arg) {
   if (topic === 'health') {
     return openModal('水分與健康度算法', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>每日水分</strong>：依 2025 臺北站當日最高溫與溼度計算蒸散量，再補上當日實測雨量；水分低於 25% 時每日健康 -6% 並觸發自動煞車提醒。</div>
-        <div><strong>健康度自然恢復（v0.0.9）</strong>：當該格無病蟲害、無天災、處於適溫區間、未超過採收緩衝期，且水分與肥力皆 ≥ 50% 時，健康度每日自然恢復 <strong>+2%</strong>；若水分與肥力皆 ≥ 70%，升為每日 <strong>+3%</strong>；本期有施用生技有機肥再額外 <strong>+1%</strong>（最高 100%）。</div>
+        <div><strong>每日水分</strong>：依 2025 臺北站當日最高溫與溼度計算蒸散量，再補上當日實測雨量（豪雨 ≥ 40 mm 時土壤會充分濕潤，不會同時缺水）；水分低於 25% 時每日健康 -6% 並觸發自動煞車提醒。</div>
+        <div><strong>健康度自然恢復</strong>：當該格無病蟲害、無天災、處於適溫區間、未超過採收緩衝期，且水分與肥力皆 ≥ 50% 時，健康度每日自然恢復 <strong>+2%</strong>；若水分與肥力皆 ≥ 70%，升為每日 <strong>+3%</strong>；本期有施用生技有機肥再額外 <strong>+1%</strong>（最高 100%）。</div>
         <div><strong>健康度直接影響產量</strong>：採收量 ＝ 單畦基準產量 × 本期畦數倍數 × 搶收係數 × 逾期係數 ×（健康度 ÷ 100）× 肥力係數 × 病蟲害產量上限。</div>
       </div>
     `);
@@ -3057,8 +3265,9 @@ function openTopicHelp(topic, arg) {
   if (topic === 'rotation') {
     return openModal('單畦連作與翻土曬田', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>同科連作風險</strong>：每一格會記住上一期種植的作物科別（如小白菜與白蘿蔔同屬十字花科）。連續在同一格種同科作物，病蟲害壓力值每日額外疊加。</div>
-        <div><strong>解法</strong>：下一期改種不同科別的作物（例如豆科四季豆可於採收後自動消除連作風險），或在空地時點選「翻土」曬田休耕，即可直接重置連作風險。</div>
+        <div><strong class="warn-txt">同科連作風險</strong>：每一格會記住上一期種植的作物科別（如小白菜、高麗菜與白蘿蔔同屬十字花科）。連續在同一格種同科作物，病蟲害壓力值每日額外疊加。</div>
+        <div><strong>解法 1｜改種不同科或豆科</strong>：下一期換種不同科別作物，或改種豆科四季豆（採收後自動消除連作風險）。</div>
+        <div><strong>解法 2｜翻土曬田休耕 3 天</strong>：空地時按一次「開始翻土曬田」即進入休耕曬田狀態（不必重複點擊），實際過夜滿 <strong>3 天</strong>後自動消除連作風險，期間每日還會自然養地（肥力 +2%，上限 70%）。</div>
       </div>
     `);
   }
@@ -3078,7 +3287,8 @@ function openTopicHelp(topic, arg) {
       <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
         <img src="${PHOTOS[c.photo]}" alt="${c.name}" style="width:180px;height:135px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
         <div style="flex:1;min-width:200px;font-size:0.8125rem;display:flex;flex-direction:column;gap:5px;">
-          <div><strong>科別</strong>：${c.family}（同科連作會增加病蟲害風險）</div>
+          <div><strong>科別</strong>：${c.family}（<span class="warn-txt">同科連作會增加病蟲害風險</span>）</div>
+          <div><strong>通常適種季節</strong>：${c.seasonLabel}</div>
           <div><strong>生長天數</strong>：${c.days} 天（滿 ${Math.ceil(c.days * c.earlyRatio)} 天可提早搶收；成熟緩衝 ${c.grace} 天）</div>
           <div><strong>單畦基準產量</strong>：${c.baseYield} kg（目前每格 ${mult} 畦約 ${c.baseYield * mult} kg）</div>
           <div><strong>適溫區間</strong>：${c.tMin}~${c.tMax}°C</div>
@@ -3093,7 +3303,8 @@ function openTopicHelp(topic, arg) {
     return openModal('2025 臺北站氣象與真實天災時間線', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         ${ev ? `<div style="padding:8px 10px;background:var(--warn-soft);border:1px solid #f5d08a;border-radius:8px;"><strong>目前焦點事件：${ev.name}（${ev.start} ~ ${ev.end}）</strong><br>${ev.summary}</div>` : ''}
-        <div>對標中央氣象署臺北站（466920）2025 年 365 天逐日實測資料與官方颱風／豪雨紀實，共收錄 ${EVENTS_2025.events.length} 起真實重大氣象事件：</div>
+        <div><strong>臺北本地災害 vs 全台產地快訊</strong>：本園位於臺北氣象站（466920）區位，只有當日臺北實測達到豪雨（≥ 40 mm）、寒流（≤ 11°C）或酷熱無雨（≥ 36°C）時，才會對本園造成本地災損；若是中南部／花東的颱風豪雨且臺北無明顯風雨，只會以藍色「全台產地快訊」提醒你留意批發菜價波動，不會誤扣台北作物健康或防蟲網耐久。</div>
+        <div><strong>年度循環</strong>：完成全年 365 天後會自動進入下一年（第 2 年、第 3 年…）並保留所有農地、資金與存貨。以下為收錄的 ${EVENTS_2025.events.length} 起 2025 真實重大氣象事件：</div>
         <div style="display:flex;flex-direction:column;gap:6px;">${evList}</div>
       </div>
     `);
@@ -3101,6 +3312,7 @@ function openTopicHelp(topic, arg) {
   openModal('系統說明、透明公式與快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
       <div>畫面各處都有 <strong>?</strong> 小問號按鈕，點一下就能查看該項目的詳細說明與透明算法；頂部「設定」可調整全局字體大小、自訂快轉天數與手機版總覽排版。</div>
+      <div><strong>年度無限循環</strong>：每 365 天循環一次 2025 年實測氣象與批發菜價，過完年末自動邁入第 2 年、第 3 年繼續經營，不會強制結束遊戲。</div>
       <div><strong>土地開墾與全園翻倍</strong>：無債起步攜帶 NT$ 5,000 週轉金，開局 4 畦逐步開墾滿 10 畦（半分地）後，可依序全園翻倍擴建為 1 分地（每格 2 畦）與 2 分地（每格 4 畦），消耗與產量皆等比例放大。</div>
       <div><strong>健康自然恢復</strong>：無病蟲害、無天災、適溫且水分與肥力 ≥ 50% 時，每日健康自然恢復 +2% ~ +4%（上限 100%）。</div>
       <div><strong>病蟲害嚴重程度分級</strong>：採保底遞增機制（無純亂數），未防治會由 Lv.1 惡化至 Lv.2、Lv.3；Lv.3 每畦需消耗 2 畦次資材，且 Lv.2／Lv.3 拖延會向相鄰未架網的地塊擴散。</div>
@@ -3120,9 +3332,19 @@ function openShopModal(activeTab = 'consumable') {
   const tabs = [
     { id: 'consumable', label: '消耗型資材（肥料／油劑）' },
     { id: 'durable', label: '耐久型資材（防蟲網／灌溉）' },
-    { id: 'seed', label: '種子包與穴盤苗' }
+    { id: 'seed', label: '種子包與穴盤苗（當季優先）' }
   ];
-  const items = Object.values(SHOP_ITEMS).filter(x => x.cat === activeTab);
+  let items = Object.values(SHOP_ITEMS).filter(x => x.cat === activeTab);
+  const seedMetaMap = {};
+  if (activeTab === 'seed') {
+    const ordered = getSortedFilteredCrops('all', 'season', state.dayIdx);
+    const orderIdx = {};
+    ordered.forEach((row, i) => {
+      orderIdx[row.crop.seedItem] = i;
+      seedMetaMap[row.crop.seedItem] = row;
+    });
+    items = items.slice().sort((a, b) => (orderIdx[a.id] ?? 99) - (orderIdx[b.id] ?? 99));
+  }
   const html = `
     <div class="tabs">
       ${tabs.map(t => `<button class="tab-btn ${t.id === activeTab ? 'active' : ''}" data-st="${t.id}">${t.label}</button>`).join('')}
@@ -3133,10 +3355,14 @@ function openShopModal(activeTab = 'consumable') {
       ${items.map(it => {
         const isOneTimeIrrig = it.id === 'irrig_sprinkler' || it.id === 'irrig_drip';
         const alreadyOwned = isOneTimeIrrig && (state.inv[it.id] || 0) > 0;
+        const sm = seedMetaMap[it.id];
+        const seaBadge = sm ? ` <span class="tag ${sm.sea.tagCls}">${sm.sea.label}</span>` : '';
+        const seaLine = sm ? `<div class="shop-desc" style="color:${sm.sea.rank === 0 ? 'var(--accent)' : sm.sea.rank === 1 ? 'var(--warn)' : 'var(--muted)'};">通常適種：${sm.crop.seasonLabel}・未來 ${sm.crop.days} 天適溫率 ${sm.sea.pct}%（今日批發價 ${sm.priceInfo.price} 元／kg）</div>` : '';
         return `
           <div class="shop-row">
             <div class="shop-info">
-              <div class="shop-name">${it.name}（${it.packLabel}）</div>
+              <div class="shop-name">${it.name}（${it.packLabel}）${seaBadge}</div>
+              ${seaLine}
               <div class="shop-desc">${it.desc}</div>
               <div class="shop-desc">倉庫目前庫存：<strong>${state.inv[it.id] || 0} ${it.unitLabel}</strong></div>
             </div>
@@ -3284,7 +3510,7 @@ function openGuideModal(tab = 'pests') {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.0.9',
+    version: '0.0.10',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -3306,7 +3532,7 @@ function importSavePayload(rawObj) {
     }
     closeModal();
     renderAll();
-    toast(`存檔匯入成功（${getWeather(state.dayIdx)[0]}）`);
+    toast(`存檔匯入成功（${formatGameDate(state.dayIdx, state.year || 1)}）`);
     return true;
   } catch (e) {
     return false;
@@ -3314,7 +3540,8 @@ function importSavePayload(rawObj) {
 }
 
 function openSaveModal() {
-  const curDate = getWeather(state.dayIdx)[0];
+  const curDate = formatGameDate(state.dayIdx, state.year || 1);
+  const fileDateTag = `y${state.year || 1}_${getWeather(state.dayIdx)[0]}`;
   const html = `
     <div style="font-size:0.8125rem;">目前日期：<strong>${curDate}</strong>・現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・累計營收：<strong>NT$ ${state.totalRevenue.toLocaleString()}</strong>・累計支出：<strong>NT$ ${state.totalExpense.toLocaleString()}</strong>（平時自動存檔於本機瀏覽器）。</div>
     <div class="save-file-bar">
@@ -3344,12 +3571,12 @@ function openSaveModal() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tw_farm_edu_save_${curDate}.json`;
+      a.download = `tw_farm_edu_save_${fileDateTag}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast(`已下載存檔檔：tw_farm_edu_save_${curDate}.json`);
+      toast(`已下載存檔檔：tw_farm_edu_save_${fileDateTag}.json`);
     } catch (e) {
       toast('下載存檔檔失敗，請改用下方複製 JSON');
     }
@@ -3389,7 +3616,7 @@ function openSaveModal() {
     state = createInitialState();
     closeModal();
     renderAll();
-    toast('已重新開局（2025-01-01，週轉金 NT$ 5,000）');
+    toast('已重新開局（第 1 年 01-01，週轉金 NT$ 5,000）');
     openTutorialModal(0);
   });
 }
@@ -3397,6 +3624,7 @@ function openSaveModal() {
 function openReportModal() {
   const L = state.ledger || { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0 };
   const tier = getFarmTier();
+  const yr = state.year || 1;
   const net = state.totalRevenue - state.totalExpense;
   const avgPrice = L.totalKg > 0 ? (state.totalRevenue / L.totalKg).toFixed(1) : '—';
   const rows = Object.values(L.harvests);
@@ -3410,9 +3638,9 @@ function openReportModal() {
   ` : '<div style="font-size:0.78125rem;color:var(--muted);">尚無採收紀錄，採收任一格作物後將自動累計於此。</div>';
 
   const rotRows = state.beds.map(b => {
-    const cur = !b.unlocked ? '尚未開墾' : b.crop ? CROPS[b.crop].name : '空地';
+    const cur = !b.unlocked ? '尚未開墾' : b.crop ? CROPS[b.crop].name : (b.fallowActive ? `曬田休耕（${b.fallowDays}／3 天）` : '空地');
     const fam = b.lastFamily || '無紀錄';
-    const advice = !b.unlocked ? '待開墾' : b.sameFamilyStreak >= 2 ? '<span style="color:var(--warn);font-weight:700;">建議翻土休耕或改種豆科四季豆</span>' : '輪作狀態良好';
+    const advice = !b.unlocked ? '待開墾' : b.sameFamilyStreak >= 2 ? '<span class="warn-txt">連作風險↑：建議翻土曬田 3 天或改種豆科四季豆</span>' : '輪作狀態良好';
     return `<tr><td>${getSlotLabel(b)}</td><td>${cur}</td><td>${fam}（連 ${b.sameFamilyStreak} 期）</td><td>${advice}</td></tr>`;
   }).join('');
 
@@ -3423,7 +3651,7 @@ function openReportModal() {
       <div class="stat-item"><div class="stat-k">累計產量／均價</div><div class="stat-v" style="font-size:0.8125rem;">${L.totalKg} kg（${avgPrice} 元／kg）</div></div>
     </div>
     <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;">
-      農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・2025 天災警戒 <strong>${L.disasters}</strong> 天・病蟲害發生 <strong>${L.pestEvents}</strong> 次・已完成防治 <strong>${L.pestTreated}</strong> 次・鄰畦擴散 <strong>${L.pestSpreads}</strong> 次
+      農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害發生 <strong>${L.pestEvents}</strong> 次・已完成防治 <strong>${L.pestTreated}</strong> 次・鄰畦擴散 <strong>${L.pestSpreads}</strong> 次
     </div>
     <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
     ${harvestTable}
@@ -3433,7 +3661,7 @@ function openReportModal() {
       <tbody>${rotRows}</tbody>
     </table>
   `;
-  openModal(`2025 年度農園經營報表（第 ${state.dayIdx + 1} / 365 天）`, html);
+  openModal(`農園經營報表（第 ${yr} 年・第 ${state.dayIdx + 1}／365 天）`, html);
 }
 
 function openLogsModal() {
