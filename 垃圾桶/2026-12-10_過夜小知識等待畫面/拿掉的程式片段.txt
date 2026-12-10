@@ -1,0 +1,272 @@
+  /* v0.2.0: Next-Day Agriculture Trivia Transition Loader */
+  .day-loader-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 24, 18, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 85;
+    cursor: pointer;
+  }
+  .day-loader-backdrop.open { display: flex; }
+  .day-loader-card {
+    background: var(--panel);
+    border: 1.5px solid #9dc9ac;
+    border-radius: 12px;
+    width: min(470px, 92vw);
+    min-height: 168px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+  }
+  .day-loader-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .day-loader-trivia {
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 0.8125rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .day-loader-src {
+    margin-top: 4px;
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+  .day-loader-bar-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: #e5e2d8;
+    overflow: hidden;
+  }
+  .day-loader-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+
+/* ===== 分隔 ===== */
+<!-- Next-Day Agriculture Trivia Loader -->
+<div class="day-loader-backdrop" id="dayLoaderBackdrop" role="status" aria-live="polite" title="點擊或按 Space 立即略過">
+  <div class="day-loader-card">
+    <div class="day-loader-head">
+      <span id="dayLoaderTitle">推進農園日中…</span>
+      <span class="tag tag-ok" id="dayLoaderScope">台灣農業小知識</span>
+    </div>
+    <div class="day-loader-trivia">
+      <div id="dayLoaderText"></div>
+      <div class="day-loader-src" id="dayLoaderSource"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="day-loader-bar-track" id="dayLoaderBarWrap"><div class="day-loader-bar-fill" id="dayLoaderBar"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.75rem;color:var(--muted);">
+        <label id="lblTriviaAutoSkip" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;">
+          <input type="checkbox" id="chkTriviaAutoSkip" style="width:15px;height:15px;cursor:pointer;">
+          <span>自動 3 秒後跳過</span>
+        </label>
+        <button class="btn btn-primary btn-sm" id="btnDayLoaderNext">看完了，繼續<span class="kbd-hint">Space</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+/* ===== 分隔 ===== */
+  dayTransitionMs: 1,        // 0 = 關閉過夜小知識；> 0 = 開啟（預設停留至按 Space，勾選自動跳過則 3 秒）
+  triviaAutoSkip: false,     // 勾選後過夜小知識於 3 秒後自動跳過
+
+/* ===== 分隔 ===== */
+  triviaNextIdx: 0           // 過夜小知識下一則要出第幾則（照順序輪，到底再從頭）
+};
+/* ===== 分隔 ===== */
+function clampDayTransitionMs(val) {
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) return DEFAULT_SETTINGS.dayTransitionMs;
+  if ([0, 250, 600, 1000].includes(n)) return n;
+  return Math.max(0, Math.min(1200, n));
+}
+
+
+/* ===== 分隔 ===== */
+      const dayTransitionMs = typeof p.dayTransitionMs === 'number' ? clampDayTransitionMs(p.dayTransitionMs) : DEFAULT_SETTINGS.dayTransitionMs;
+
+/* ===== 分隔 ===== */
+      const triviaAutoSkip = typeof p.triviaAutoSkip === 'boolean' ? p.triviaAutoSkip : DEFAULT_SETTINGS.triviaAutoSkip;
+      // 舊設定檔沒有下面三項時用預設值
+/* ===== 分隔 ===== */
+      const triviaNextIdx = Number.isInteger(p.triviaNextIdx) && p.triviaNextIdx >= 0 ? p.triviaNextIdx : DEFAULT_SETTINGS.triviaNextIdx;
+      return { fontScale: scale, mobileBedsLayout: layout, fastDays, dayTransitionMs, triviaAutoSkip, birthdayEnabled, birthdayMonth, birthdayDay, seedSortBy, sowMulch, triviaNextIdx };
+/* ===== 分隔 ===== */
+let isAdvancingDay = false;
+let activeDayTransitionFinish = null;
+let lastTriviaIdx = -1;
+
+/* ===== 分隔 ===== */
+function executeAdvanceDaysCore(n) {
+  let ran = 0;
+/* ===== 分隔 ===== */
+      onContinue: () => openMorningReportModal(ran, allNotes, stopNote)
+    });
+  } else {
+    openMorningReportModal(ran, allNotes, stopNote);
+  }
+}
+/* ===== 分隔 ===== */
+function advanceDays(n) {
+  if (isAdvancingDay) return;
+  const loader = document.getElementById('dayLoaderBackdrop');
+  if (Number(uiSettings.dayTransitionMs) === 0 || !loader) {
+    executeAdvanceDaysCore(n);
+    return;
+  }
+  isAdvancingDay = true;
+  const trivia = pickNextAgriTrivia();
+  document.getElementById('dayLoaderTitle').textContent = n === 1 ? '過夜農業小知識（+1 天）' : `快轉農業小知識（最多 ${n} 天）`;
+  const scopeEl = document.getElementById('dayLoaderScope');
+  scopeEl.textContent = trivia ? `${trivia.scope}農業小知識・${trivia.topic}` : '農業小知識';
+  document.getElementById('dayLoaderText').textContent = trivia ? trivia.text : '';
+  document.getElementById('dayLoaderSource').textContent = trivia ? `資料來源：${trivia.source}` : '';
+
+  const bar = document.getElementById('dayLoaderBar');
+  const barWrap = document.getElementById('dayLoaderBarWrap');
+  const chk = document.getElementById('chkTriviaAutoSkip');
+  if (chk) chk.checked = !!uiSettings.triviaAutoSkip;
+
+  let done = false;
+  let timer = null;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (timer) clearTimeout(timer);
+    activeDayTransitionFinish = null;
+    loader.classList.remove('open');
+    isAdvancingDay = false;
+    executeAdvanceDaysCore(n);
+  };
+  const syncAutoSkipTimer = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (uiSettings.triviaAutoSkip) {
+      if (barWrap) barWrap.style.display = '';
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        bar.style.transition = 'width 3000ms linear';
+        bar.style.width = '100%';
+      });
+      timer = setTimeout(finish, 3000);
+    } else {
+      if (barWrap) barWrap.style.display = 'none';
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+    }
+  };
+
+  if (chk) {
+    chk.onchange = () => {
+      uiSettings.triviaAutoSkip = !!chk.checked;
+      applyUiSettings();
+      syncAutoSkipTimer();
+    };
+  }
+  const nextBtn = document.getElementById('btnDayLoaderNext');
+  if (nextBtn) nextBtn.onclick = (e) => { e.stopPropagation(); finish(); };
+  const lbl = document.getElementById('lblTriviaAutoSkip');
+  if (lbl) lbl.onclick = (e) => e.stopPropagation();
+
+  loader.classList.add('open');
+  activeDayTransitionFinish = finish;
+  syncAutoSkipTimer();
+}
+
+
+/* ===== 分隔 ===== */
+function openMorningReportModal(ran, allNotes, stopNote) {
+/* ===== 分隔 ===== */
+    <div class="report-list">${itemsHtml}</div>
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" id="btnCloseMorning"
+/* ===== 分隔 ===== */
+  const okBtn = document.getElementById('btnCloseMorning');
+  if (okBtn) okBtn.addEventListener('click', closeModal);
+/* ===== 分隔 ===== */
+  { keys: 'Space', desc: '過一天／略過小知識／關閉晨報' },
+/* ===== 分隔 ===== */
+<kbd>Space</kbd> 過一天；「設定」可調過夜小知識速度與字體大小。'
+/* ===== 分隔 ===== */
+  const transPresets = [
+    { val: 0, label: '關閉小知識（瞬間過日）' },
+    { val: 1, label: '手動閱讀（按 Space 繼續）' },
+    { val: 3000, label: '自動 3 秒後跳過' }
+  ];
+  const curTransMode = Number(uiSettings.dayTransitionMs) === 0 ? 0 : (uiSettings.triviaAutoSkip ? 3000 : 1);
+  const transLabel = curTransMode === 0 ? '已關閉' : (curTransMode === 3000 ? '自動 3 秒跳過' : '手動停留（按 Space）');
+
+/* ===== 分隔 ===== */
+    <div class="setting-group">
+      <div class="setting-head">
+        <span class="setting-title">過夜農業小知識過場時間</span>
+        <span class="setting-val" id="settingTransVal">${transLabel}</span>
+      </div>
+      <div class="setting-desc">按下「過一天」或快轉時短暫顯示經考證的台灣／全球農業科普小知識（期間可點畫面或按 <kbd>Space</kbd> 立即略過）。</div>
+      <div class="preset-row">
+        ${transPresets.map(p => `<button class="btn btn-sm ${curTransMode === p.val ? 'btn-primary' : ''}" data-trans-preset="${p.val}">${p.label}</button>`).join('')}
+      </div>
+    </div>
+
+
+/* ===== 分隔 ===== */
+  document.querySelectorAll('[data-trans-preset]').forEach(b => {
+    b.addEventListener('click', () => {
+      const v = Number(b.dataset.transPreset);
+      if (v === 0) { uiSettings.dayTransitionMs = 0; uiSettings.triviaAutoSkip = false; }
+      else if (v === 3000) { uiSettings.dayTransitionMs = 3000; uiSettings.triviaAutoSkip = true; }
+      else { uiSettings.dayTransitionMs = 1; uiSettings.triviaAutoSkip = false; }
+      applyUiSettings();
+      openSettingsModal(true);
+      toast(v === 0 ? '已關閉過夜小知識' : (v === 3000 ? '過夜小知識已設為自動 3 秒後跳過' : '過夜小知識已設為停留至按空白鍵繼續'));
+    });
+  });
+
+/* ===== 分隔 ===== */
+    // 「還原預設」只還原顯示與過場；播種排序、覆蓋選擇、小知識輪到第幾則照舊保留
+    uiSettings = { ...DEFAULT_SETTINGS, seedSortBy, sowMulch: selectedMulchOnSow, triviaNextIdx: uiSettings.triviaNextIdx };
+/* ===== 分隔 ===== */
+    toast('已還原預設顯示與過場設定');
+/* ===== 分隔 ===== */
+「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。
+/* ===== 分隔 ===== */
+（過夜畫面會照順序輪流出現）
+/* ===== 分隔 ===== */
+title="開啟顯示、快轉、小知識與生日設定"
+/* ===== 分隔 ===== */
+      if (typeof s.dayTransitionMs === 'number') uiSettings.dayTransitionMs = s.dayTransitionMs;
+      if (typeof s.triviaAutoSkip === 'boolean') uiSettings.triviaAutoSkip = s.triviaAutoSkip;
+
+/* ===== 分隔 ===== */
+document.getElementById('dayLoaderBackdrop').addEventListener('click', () => {
+  if (isAdvancingDay && typeof activeDayTransitionFinish === 'function') activeDayTransitionFinish();
+});
+
+/* ===== 分隔 ===== */
+  if (isAdvancingDay && (e.code === 'Space' || e.key === ' ')) {
+    e.preventDefault();
+    if (typeof activeDayTransitionFinish === 'function') activeDayTransitionFinish();
+    return;
+  }
