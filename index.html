@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.4</title>
+<title>台灣農作科普小農園 v0.3.5</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -96,6 +96,9 @@
   .ver { font-size: 0.71875rem; color: var(--muted); background: var(--panel-soft); border: 1px solid var(--border); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
   .ver-btn { cursor: pointer; font-family: inherit; font-weight: 700; transition: background .15s, border-color .15s, color .15s; }
   .ver-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  /* 剷除確認視窗的兩顆按鈕（一樣大） */
+  .abandon-confirm-row { display: flex; justify-content: flex-end; gap: 12px; }
+  .abandon-confirm-row .btn { flex: 0 0 7.5em; width: 7.5em; box-sizing: border-box; text-align: center; padding: 9px 0; }
   /* 手機版「選單」按鈕，電腦版不出現 */
   .menu-toggle { display: none; }
   .hud-strip {
@@ -1422,7 +1425,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.4</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.5</button>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
@@ -1559,11 +1562,11 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.4"></script>
-<script src="data/events_2025.js?v=0.3.4"></script>
-<script src="data/pests.js?v=0.3.4"></script>
-<script src="data/photos.js?v=0.3.4"></script>
-<script src="data/trivia.js?v=0.3.4"></script>
+<script src="data/weather_prices.js?v=0.3.5"></script>
+<script src="data/events_2025.js?v=0.3.5"></script>
+<script src="data/pests.js?v=0.3.5"></script>
+<script src="data/photos.js?v=0.3.5"></script>
+<script src="data/trivia.js?v=0.3.5"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -1578,8 +1581,13 @@ const DEFAULT_SETTINGS = {
   triviaAutoSkip: false,     // 勾選後過夜小知識於 3 秒後自動跳過
   birthdayEnabled: false,    // 「今天我生日！」娛樂設定開關
   birthdayMonth: 1,          // 生日月份（1 ~ 12）
-  birthdayDay: 1             // 生日日期（1 ~ 當月最大日數）
+  birthdayDay: 1,            // 生日日期（1 ~ 當月最大日數）
+  seedSortBy: 'season',      // 播種清單排序（記住上次選的）：'season' | 'value_desc' | 'price_desc' | 'days_asc' | 'yield_desc'
+  sowMulch: 'none',          // 播種時的覆蓋（記住上次選的）：'none' | 'straw' | 'silver'
+  triviaNextIdx: 0           // 過夜小知識下一則要出第幾則（照順序輪，到底再從頭）
 };
+const SEED_SORT_OPTIONS = ['season', 'value_desc', 'price_desc', 'days_asc', 'yield_desc'];
+const SOW_MULCH_OPTIONS = ['none', 'straw', 'silver'];
 
 const ERRORS = {
   E01: '現金不足，無法完成此次購買或擴建。',
@@ -1977,9 +1985,19 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.5',
+    date: '記住選擇・剷除防誤觸・新報紙與小知識',
+    latest: true,
+    notes: [
+      '播種的排序方式、稻草／銀黑布／無覆蓋的選擇會記住，下次打開就是上次選的。',
+      '過夜小知識改成照順序輪流出現，不會一直重複；小知識裡的驚嘆號少了很多。',
+      '「放棄剷除」改成先跳確認視窗，寫清楚剷哪一畦、什麼作物、沒有收入，不會連點就誤剷。',
+      '《台灣農情報》多了 18 期快訊，農業小知識多了 46 則。',
+    ],
+  },
+  {
     ver: 'v0.3.4',
     date: '手機選單收合',
-    latest: true,
     notes: [
       '手機版頂部選單收成一顆「選單」按鈕，點了才展開。',
       '有新報紙或可以申報天災救助時，「選單」右上角會出現小紅點。',
@@ -2284,7 +2302,8 @@ function makeEmptyBed(id) {
   };
 }
 
-// 《台灣農情報》2025 年度 14 期真實行情與農事大事紀（數值全數對應 2025 台北一果菜批發市場實測均價與臺北氣象站實測紀錄）
+// 《台灣農情報》2025 年度 32 期真實行情與農事大事紀（數值全數對應 2025 台北一果菜批發市場實測均價與臺北氣象站實測紀錄）
+// 2026-12-10：接上小奈的 v0.4 擴充快訊 18 期（id n15～n32），依 dayIdx 排序、期數重編；跟舊期同一天的兩期（5/11、8/12）各往後挪一天
 const NEWS_ISSUES_2025 = [
   {
     id: 'n01', issueNo: '01', date: '2025-01-01', dayIdx: 0,
@@ -2294,95 +2313,221 @@ const NEWS_ISSUES_2025 = [
     tip: '年初平地葉菜價穩、周轉快；想賺高單價可留意四季豆、小番茄或錯峰佈局，但也要預留足夠現金避免長天期卡資金。'
   },
   {
-    id: 'n02', issueNo: '02', date: '2025-02-12', dayIdx: 42,
+    id: 'n15', issueNo: '02', date: '2025-01-28', dayIdx: 27,
+    tag: '春節低價・寒流來襲', tagCls: 'tag-danger',
+    title: '寒流報到！香菜跌至 16.9 元谷底、油麥菜破 5 元大關',
+    body: '一月下旬寒流南下（臺北站最低 8.3°C），冷涼葉菜冬季盛產疊加年節前大量出貨，台北一市場香菜（LP1）均價觸及全年最低 16.9 元／kg（到貨 6,159 kg），油麥菜（LI5）更跌至 4.7 元／kg。',
+    tip: '冬季冷涼葉菜雖好種但容易遇上產地撞期低價，可搭配高單價耐寒或避雨作物分散風險，並留意寒流對喜溫瓜果的凍傷。'
+  },
+  {
+    id: 'n02', issueNo: '03', date: '2025-02-12', dayIdx: 42,
     tag: '菜價反彈', tagCls: 'tag-warn',
     title: '二月上旬寒流凍傷嫩葉！空心菜飆破百元、小白菜翻倍反彈',
     body: '2 月 8 ~ 9 日強烈寒流襲臺，臺北站低溫下探 9.1°C。喜溫葉菜到貨量銳減，空心菜批發價急衝至 102.4 元／kg，小白菜也從月初 10 元上下翻倍彈升至 22.1 元／kg，四季豆同步漲至 124.3 元／kg。',
     tip: '寒流前後葉菜價格容易短線跳升，冷涼耐寒的菠菜與小白菜較能穩住健康度趁勢出貨。'
   },
   {
-    id: 'n03', issueNo: '03', date: '2025-03-15', dayIdx: 73,
+    id: 'n17', issueNo: '04', date: '2025-02-22', dayIdx: 52,
+    tag: '苦瓜高價・胡蘿蔔盛產', tagCls: 'tag-warn',
+    title: '白玉苦瓜飆 180.6 元創高！清洗胡蘿蔔 8.6 元正值盛產底',
+    body: '連波寒流讓喜溫瓜類開花著果困難，白玉苦瓜（FG1）2/21 到貨僅 1,922 kg、衝上全年高點 180.6 元／kg；反觀雲林與彰化冬春清洗胡蘿蔔（SB2）正值採收旺季，隔日 2/22 觸及全年最低 8.6 元／kg。',
+    tip: '白玉苦瓜在冬末春初最值錢，但對低溫敏感；胡蘿蔔則是價格波動極小的穩健根莖作物，適合搭配疏鬆壤土穩定周轉。'
+  },
+  {
+    id: 'n16', issueNo: '05', date: '2025-02-28', dayIdx: 58,
+    tag: '果價飆漲・冬季缺果', tagCls: 'tag-warn',
+    title: '香蕉衝破 138 元天價！低溫熟成慢推升台北一全年高峰',
+    body: '受前季風災減產餘波與 2 月初濕冷寒流影響，香蕉熟成速度明顯拉長，台北一市場香蕉（A1）均價飆至全年最高 138.7 元／kg，2 月整月均價高達 121 元／kg。',
+    tip: '果樹園區規劃時，香蕉雖屬全年可採的多年生作物，但怕強風倒伏與低溫寒害，避風管理與套袋護果是穩住冬春高價的關鍵。'
+  },
+  {
+    id: 'n19', issueNo: '06', date: '2025-03-01', dayIdx: 59,
+    tag: '果樹行情・換季空窗', tagCls: 'tag-info',
+    title: '改良種百香果站上 139 元高點！春季交接期供果吃緊',
+    body: '進入初春產期交接空窗，台北一市場改良種百香果（51）到貨降至 934 kg，批發均價拉升至全年最高 139.0 元／kg。',
+    tip: '台灣百香果以「台農一號」為大宗，春末夏初開花授粉期間需留意瓜實蠅與東方果實蠅，搭配吊掛誘殺器與網下撿果可大幅降低落果損耗。'
+  },
+  {
+    id: 'n18', issueNo: '07', date: '2025-03-02', dayIdx: 60,
+    tag: '冬季天價・黃秋葵神話', tagCls: 'tag-danger',
+    title: '黃秋葵飆破 1,057 元／kg！冬季極稀缺寫下千元傳奇',
+    body: '黃秋葵（FA1）極度喜溫怕冷，冬季全台幾乎無露天產量，台北一市場 2/25 單日到貨僅 48 kg，批發均價衝上驚人的 1,057.3 元／kg（2 月均價達 549 元／kg），隔日仍維持 990.2 元高檔。',
+    tip: '黃秋葵冬季價格雖破千元，但低溫下幾乎無法正常生長，露天地塊切勿硬拚冬作；若未來擴建溫室或暖季提早定植，才有機會搶得早春紅利。'
+  },
+  {
+    id: 'n03', issueNo: '08', date: '2025-03-15', dayIdx: 73,
     tag: '菜價崩盤', tagCls: 'tag-danger',
     title: '平地高麗菜超種崩盤！批發價重摔至 5.6 元／kg 跌破監控線',
     body: '中南部平地初秋高麗菜集中採收大爆發，台北一市場批發均價一路探底至 5.6 元／kg，跌破農糧署 5.9 元／kg 產銷監控警戒線；同期白蘿蔔也回落至 7.9 元／kg，菜農大嘆連紙箱與運費都快打不平。',
     tip: '這就是台灣經典的「高麗菜紫爆」現象：冬末春初若全園押注高麗菜，極易遇上崩盤賠本，務必分散作物別把雞蛋放同一籃！'
   },
   {
-    id: 'n04', issueNo: '04', date: '2025-03-27', dayIdx: 85,
+    id: 'n04', issueNo: '09', date: '2025-03-27', dayIdx: 85,
     tag: '極端分化', tagCls: 'tag-warn',
     title: '冷暖劇烈震盪！空心菜飆出 113.4 元／kg 全年天價，高麗菜仍在 5.5 元谷底',
     body: '三月下旬氣溫劇烈起伏，空心菜因產地斷層飆出全年最高價 113.4 元／kg，菠菜也站上 52.5 元／kg；但同日高麗菜依舊深陷 5.5 元／kg 谷底，不同作物之間的價差超過 20 倍！',
     tip: '春季交界常出現「有的菜貴到天價、有的菜賤如土」的極端分化，觀察季節轉折與適溫區間能大幅提高收益。'
   },
   {
-    id: 'n05', issueNo: '05', date: '2025-04-25', dayIdx: 114,
+    id: 'n20', issueNo: '10', date: '2025-04-24', dayIdx: 113,
+    tag: '春暖豐收・菜價探底', tagCls: 'tag-danger',
+    title: '青蔥 23.2 元、地瓜葉 10.8 元！四月下旬迎全年最親民菜價',
+    body: '春季氣溫回暖、日照充足且無重大災損，全台蔬菜產能全開。台北一市場粉蔥（SE6）到貨逾 1.6 萬公斤、跌至全年低點 23.2 元／kg，地瓜葉（LO1）也觸及全年谷底 10.8 元／kg。',
+    tip: '四月市場供過於求時，別把所有地塊都押在低價葉菜上，可趁機安排部分田畦播種綠肥養地或進行土壤健檢與石灰改良。'
+  },
+  {
+    id: 'n05', issueNo: '11', date: '2025-04-25', dayIdx: 114,
     tag: '春季谷底', tagCls: 'tag-danger',
     title: '春季氣候平順全面盛產，小白菜 6.7 元、白蘿蔔 4.5 元探全年新低',
     body: '四月中下旬陽光充足且少強風，全台葉菜與根莖類產量齊開：高麗菜甫於 4 月 13 日觸及全年最低 4.6 元／kg，白蘿蔔 4 月 24 日下探 4.5 元／kg，小白菜 6.7 元／kg、空心菜也回落至 15.0 元／kg；相對抗跌的僅剩四季豆（86.8 元／kg）與小番茄（163.4 元／kg）。',
     tip: '四月下旬是全年最容易「種什麼都便宜」的時期，建議趁此時輪作豆科四季豆養地，並準備切換夏季喜溫作物。'
   },
   {
-    id: 'n06', issueNo: '06', date: '2025-05-11', dayIdx: 130,
+    id: 'n21', issueNo: '12', date: '2025-04-30', dayIdx: 119,
+    tag: '燈照調節・紅龍果天價', tagCls: 'tag-danger',
+    title: '紅肉紅龍果飆 285.7 元／kg！產期調節空窗推升早果身價',
+    body: '夏季正產期尚未開跑前，市場僅靠夜間燈照調節的早生果支撐，台北一市場紅肉紅龍果（812）4/29 單日到貨僅 84 kg，均價衝上全年最高 285.7 元／kg，4 月均價達 179 元／kg。',
+    tip: '紅龍果靠夜間補光可提早或延後產期，避開 7 月大出崩盤價；果實轉色後務必即時套袋，防範果實蠅叮咬與鳥害。'
+  },
+  {
+    id: 'n06', issueNo: '13', date: '2025-05-11', dayIdx: 130,
     tag: '氣象大事', tagCls: 'tag-info',
     title: '五月梅雨鋒面連炸臺北！5/7 單日 83 mm 豪雨襲田，防蟲網與排水受考驗',
     body: '梅雨季鋒面接連報到，臺北站 5 月 7 日單日降雨飆破 83 mm，5 月 10 ~ 11 日又連下 53 mm 與 65 mm 豪雨。此時高麗菜（7.5 元／kg）與小白菜（8.3 元／kg）尚未大漲，但田間積水、軟腐病與防蟲網風雨折損明顯升溫。',
     tip: '梅雨季起天災機率大增，提早檢查防蟲網耐久度（≤ 60% 可換新）並留意臺北豪雨預警，必要時評估提早搶收止損。'
   },
   {
-    id: 'n07', issueNo: '07', date: '2025-06-14', dayIdx: 164,
+    id: 'n22', issueNo: '14', date: '2025-05-12', dayIdx: 131,
+    tag: '梅雨豪雨・病害警報', tagCls: 'tag-warn',
+    title: '五月梅雨連降逾 200 mm！青椒出清觸底 11.8 元，慎防青枯病',
+    body: '五月梅雨鋒面重襲北台灣（臺北站 5/7 降 83 mm、5/10–11 再降 118 mm），中南部露天青椒（FK5）趕雨前搶收出貨，5/11 批發均價探底 11.8 元／kg，但雨後高溫高濕將引爆病害壓力。',
+    tip: '梅雨豪雨過後，茄科（青椒、茄子、番茄）最怕土壤積水誘發青枯病與疫病，務必清溝排水並預防性灌注液化澱粉芽孢桿菌或木黴菌。'
+  },
+  {
+    id: 'n23', issueNo: '15', date: '2025-06-06', dayIdx: 156,
+    tag: '盛夏大出・喜溫豐收', tagCls: 'tag-ok',
+    title: '黃秋葵從千元回落 31.3 元！麻荸茄、網室木瓜同步走低',
+    body: '夏季高溫讓喜溫作物全面進入盛產，黃秋葵（FA1）單日到貨暴增至 6,346 kg、跌至全年低點 31.3 元／kg；麻荸茄（FI2）6/5 觸底 16.2 元／kg，網室紅肉木瓜（I1）6/6 也來到全年最低 30.8 元／kg。',
+    tip: '盛夏是黃秋葵與茄子產量最穩的季節，雖單價不如冬季，但採收期長、總產量高，記得定期巡查斜紋夜蛾與瓜實蠅。'
+  },
+  {
+    id: 'n07', issueNo: '16', date: '2025-06-14', dayIdx: 164,
     tag: '行情回溫', tagCls: 'tag-ok',
     title: '六月中旬熱浪衝破 37°C！小白菜暴漲至 54.3 元、高麗菜終於回溫',
     body: '高溫提早報到（臺北站 6 月 15 日衝上 37.2°C），平地葉菜受烈日炙烤與午後雷雨衝擊，到貨量腰斬：小白菜衝上 54.3 元／kg，擺脫低迷近三個月的高麗菜也終於回溫至 14.7 元／kg。',
     tip: '進入盛夏後，空心菜、絲瓜等喜溫耐暑作物成為主力；冷季的菠菜與高麗菜在平地高溫下會嚴重停滯，須慎選播種。'
   },
   {
-    id: 'n08', issueNo: '08', date: '2025-07-06', dayIdx: 186,
+    id: 'n24', issueNo: '17', date: '2025-06-15', dayIdx: 165,
+    tag: '高溫熱浪・玉米盛產', tagCls: 'tag-warn',
+    title: '37.2°C 熱浪報到！甜玉米爆量觸底 7.7 元，提防玉米螟',
+    body: '六月中旬高溫熱浪來襲（臺北站 6/15 飆達 37.2°C），甜玉米（FY6）進入夏季盛產高峰，6/12 單日到貨 25,098 kg、均價探底 7.7 元／kg，冷季葉菜則面臨抽苔與萎凋考驗。',
+    tip: '高溫乾燥時甜玉米田區易爆發亞洲玉米螟，可在抽穗前釋放赤眼卵寄生蜂片寄生卵塊，同時加強滴灌或稻草覆蓋保濕。'
+  },
+  {
+    id: 'n08', issueNo: '18', date: '2025-07-06', dayIdx: 186,
     tag: '產地快訊', tagCls: 'tag-warn',
     title: '丹娜絲颱風重創中南部農損逾 24 億！臺北無災但菜價全面翻揚',
     body: '丹娜絲颱風掠過西南部帶來強風豪雨，雲嘉南高屏等主要蔬菜產區損失慘重；臺北站當日幾乎無災，但批發市場搶貨預期推升菜價：高麗菜反彈站上 25.9 元／kg，小白菜 31.6 元／kg，小黃瓜 52.6 元／kg。',
     tip: '外縣市災情不會傷害你的臺北農園，反而會讓批發菜價水漲船高——這正是北部農友把握行情的黃金視窗！'
   },
   {
-    id: 'n09', issueNo: '09', date: '2025-07-20', dayIdx: 200,
+    id: 'n25', issueNo: '19', date: '2025-07-07', dayIdx: 187,
+    tag: '颱風前夕・果價轉折', tagCls: 'tag-warn',
+    title: '紅肉紅龍果 21 元、苦瓜 22.6 元探底！丹娜絲登陸前最後低檔',
+    body: '七月初正值盛夏瓜果大出，紅肉紅龍果（812）7/3 單日到貨 2.5 萬公斤、觸及全年最低 21.0 元／kg，白玉苦瓜（FG1）隔日也跌至 22.6 元／kg；但 7/5 丹娜絲颱風登陸嘉義布袋造成中南部農損逾 24 億元，菜價隨即反轉。',
+    tip: '颱風登陸前 2–3 天常有搶收造成的短暫低價，但災後 1–3 週才是真正的缺菜高價期，手上有防雨設施或耐濕作物就能搶得先機。'
+  },
+  {
+    id: 'n09', issueNo: '20', date: '2025-07-20', dayIdx: 200,
     tag: '菜價急漲', tagCls: 'tag-warn',
     title: '薇帕外圍環流接力推波！小白菜衝上 78.2 元、小黃瓜逼近 90 元',
     body: '前一波丹娜絲災後尚未復耕完成，薇帕颱風外圍水氣再度干擾中南部採收，批發菜價連環上攻：小白菜漲至 78.2 元／kg、絲瓜 74.5 元／kg、小黃瓜 89.7 元／kg、四季豆更衝上 176.2 元／kg。',
     tip: '七月下旬至八月中旬是台灣夏季菜價最兇猛的主升段，田裡只要能保住健康與產量，單期收益往往抵得過春天三期。'
   },
   {
-    id: 'n10', issueNo: '10', date: '2025-08-12', dayIdx: 223,
+    id: 'n26', issueNo: '21', date: '2025-07-31', dayIdx: 211,
+    tag: '香菜之亂・序幕拉開', tagCls: 'tag-warn',
+    title: '香菜衝上 796.2 元／kg！雙颱過後產地爛根，餐飲業喊苦',
+    body: '丹娜絲颱風重創彰雲產區後，薇帕颱風外圍環流再度降雨，不耐高溫積水的香菜（LP1）大面積腐爛，7/22 單日到貨縮減至 442 kg，批發均價飆破 796.2 元／kg，7 月均價衝上 262 元。',
+    tip: '香菜（芫荽）最怕夏季高溫加豪雨，露天種植風險極高；若能搭設防雨溫網室並選用疏鬆壤土，夏季一畦香菜的產值足以抵上整季葉菜。'
+  },
+  {
+    id: 'n27', issueNo: '22', date: '2025-08-09', dayIdx: 220,
+    tag: '豪雨菜價・全面跳漲', tagCls: 'tag-warn',
+    title: '0728 豪雨效應發威！油麥菜飆 131.6 元、麻荸茄衝 162.9 元',
+    body: '七月底至八月初西南氣流連日豪雨造成中南部嚴重積水農損，台北一市場葉菜與果菜同步跳漲，油麥菜（LI5）8/9 衝上全年最高 131.6 元／kg，麻荸茄（FI2）也站上全年高點 162.9 元／kg。',
+    tip: '豪雨過後 7–14 天是短期葉菜價差最猛的黃金窗口，油麥菜（A 菜）生長期短且較不吸引菜青蟲，是災後快速復耕的優選。'
+  },
+  {
+    id: 'n10', issueNo: '23', date: '2025-08-12', dayIdx: 223,
     tag: '全年天價', tagCls: 'tag-danger',
     title: '0728 豪雨＋楊柳颱風連環重擊！葉菜瓜果全線飆出年度天價',
     body: '七月底西南氣流連續強降雨重創全台蔬菜供應鏈，楊柳颱風接棒引爆恐慌買盤：小白菜飆出 156.6 元／kg 全年最高價，空心菜站上 105.2 元／kg，高麗菜衝至 52.8 元／kg；四季豆（8/8 達 314.9 元）、小黃瓜（8/9 達 199.4 元）與絲瓜（8/13 達 111.7 元）同步改寫年度紀錄！',
     tip: '八月颱風季是「菜金」巔峰，但同時也是防蟲網折損與豪雨風險最高的時候；收成若遇天價行情，不妨果斷落袋為安。'
   },
   {
-    id: 'n11', issueNo: '11', date: '2025-08-29', dayIdx: 240,
+    id: 'n28', issueNo: '24', date: '2025-08-13', dayIdx: 224,
+    tag: '歷史天價・香菜破千', tagCls: 'tag-danger',
+    title: '楊柳颱風夾擊！香菜飆破 1,311.5 元登頂，地瓜葉同步破百',
+    body: '楊柳颱風接力侵台讓中南部產地雪上加霜，台北一市場香菜（LP1）8/12 到貨僅剩 89 kg，批發均價寫下 1,311.5 元／kg 的傳奇天價（較 1 月低點暴漲 77 倍）；地瓜葉（LO1）同日也創 108.3 元／kg 全年新高，隔日清洗胡蘿蔔（SB2）則溫和上揚至全年高點 27.4 元／kg。',
+    tip: '地瓜葉再生力強、颱風淹水後恢復快，常在災後高價期成為農友的救急現金流；胡蘿蔔因冷藏庫存調節，價格最抗震。'
+  },
+  {
+    id: 'n29', issueNo: '25', date: '2025-08-24', dayIdx: 235,
+    tag: '蔥價飆漲・木瓜創高', tagCls: 'tag-warn',
+    title: '粉蔥衝破 355.1 元／kg！網室木瓜 98 元、甜玉米 74.7 元齊創高',
+    body: '連續颱風與豪雨引發青蔥水傷與疫病延遲發酵，台北一市場粉蔥（SE6）8/24 飆至全年最高 355.1 元／kg；同日網室紅肉木瓜（I1）創全年最高 98.0 元／kg，甜玉米（FY6）也在 8/22 站上 74.7 元高點。',
+    tip: '青蔥怕積水又怕甜菜夜蛾與薊馬，災後若能靠高畦排水、性費洛蒙誘蟲盒與銀黑布撐住田區，就能吃滿長達三個月的高蔥價紅利。'
+  },
+  {
+    id: 'n11', issueNo: '26', date: '2025-08-29', dayIdx: 240,
     tag: '復耕回跌', tagCls: 'tag-info',
     title: '短期葉菜復耕大出！小白菜兩週重挫九成回 12.3 元，長天期菜仍居高檔',
     body: '災後農民搶種的 20 ~ 25 天短期葉菜集中上市，小白菜短短兩週從 156.6 元／kg 急跌回 12.3 元／kg，空心菜也回到 18.1 元／kg；然而生長期較長的高麗菜（44.3 元／kg）、白蘿蔔（37.8 元／kg）與小番茄（325.7 元／kg）供給仍吃緊，價格依舊亮眼。',
     tip: '颱風過後切忌「看到葉菜天價才跟風搶種葉菜」，等 25 天成熟時往往撞上復耕潮大跌；提早卡位中長天期作物更能吃到高價尾韻。'
   },
   {
-    id: 'n12', issueNo: '12', date: '2025-09-21', dayIdx: 263,
+    id: 'n12', issueNo: '27', date: '2025-09-21', dayIdx: 263,
     tag: '高檔盤整', tagCls: 'tag-ok',
     title: '玉女小番茄衝破 361.2 元全年新高！高麗菜高檔整理於 40 元上下',
     body: '初秋換季之際，玉女小番茄因平地新季尚未量產、市場極度稀缺，9 月 21 日飆上 361.2 元／kg 全年最高價；高麗菜在 9 月 9 日觸及 73.2 元／kg 高點後，逐步回檔整理於 40 元上下。',
     tip: '九月下旬起氣溫將逐步轉涼，可開始規劃秋冬主力作物（高麗菜、白蘿蔔、小番茄、菠菜）進場定植。'
   },
   {
-    id: 'n13', issueNo: '13', date: '2025-10-25', dayIdx: 297,
+    id: 'n30', issueNo: '28', date: '2025-10-21', dayIdx: 293,
+    tag: '秋季青椒・香蕉回穩', tagCls: 'tag-ok',
+    title: '青椒飆 142.9 元創全年新高！香蕉產量回穩跌回 14.8 元',
+    body: '九月下旬樺加沙颱風外圍降雨影響中南部與東部產區銜接，青椒（FK5）10/9 到貨縮至 1,412 kg、衝上全年高點 142.9 元／kg；反觀香蕉（A1）隨產量全面恢復，10/21 跌回全年最低 14.8 元／kg。',
+    tip: '同樣是 2025 年，香蕉高低價差高達 9 倍，青椒高低價差超過 12 倍，養成看農情報紙與分批錯峰定植的習慣，獲利會比盲目跟風穩健得多。'
+  },
+  {
+    id: 'n13', issueNo: '29', date: '2025-10-25', dayIdx: 297,
     tag: '共伴豪雨', tagCls: 'tag-warn',
     title: '東北季風共伴連炸四天豪雨！菠菜飆上 147 元／kg 全年新高',
     body: '10 月 19 ~ 22 日東北季風與外圍水氣共伴狂炸北台灣，臺北站 10 月 20 日單日狂降 93.5 mm、連三天達豪雨等級！秋菜產區受創推升價格：菠菜衝出 147.0 元／kg 全年新高，小白菜彈回 63 ~ 70 元／kg，空心菜站回 62.7 元／kg。',
     tip: '十月下旬的北台灣共伴效應是臺北本園最嚴峻的連日降雨考驗，務必在豪雨前檢查防蟲網與可搶收作物。'
   },
   {
-    id: 'n14', issueNo: '14', date: '2025-12-14', dayIdx: 347,
+    id: 'n31', issueNo: '30', date: '2025-11-23', dayIdx: 326,
+    tag: '冬果鳳梨・青蔥復耕', tagCls: 'tag-info',
+    title: '金鑽鳳梨冬果衝上 67.7 元／kg！青蔥復耕回落告別天價',
+    body: '鳳凰颱風掠過後入冬轉涼，金鑽鳳梨（B2）避開盛夏大出低點（7/16 最低 18.3 元），11/23 批發均價拉高至全年最高 67.7 元／kg；同時連漲三個月的粉蔥（SE6）隨產地復耕上市，價格逐步回落。',
+    tip: '金鑽鳳梨雖從定植到採收耗時較長，但透過產期調節避開 6–7 月低價潮，就能大幅提升果園單位產值。'
+  },
+  {
+    id: 'n14', issueNo: '31', date: '2025-12-14', dayIdx: 347,
     tag: '歲末回檔', tagCls: 'tag-info',
     title: '平地冬菜全面復耕上市！高麗菜跌回 7.6 元／kg，歲末回歸平價',
     body: '入冬後氣候涼爽穩定，全台平地葉菜與甘藍產量順利銜接：初秋高麗菜回跌至 7.6 元／kg、小白菜 9.0 元／kg、白蘿蔔 13.9 元／kg；高單價品項則由玉女小番茄（240.0 元／kg）與小黃瓜（64.3 元／kg）穩住盤面。',
     tip: '年末歲終菜價多回歸平穩，正好檢視全園輪作履歷、翻土養地並累積資金，迎接新年度循環！'
+  },
+  {
+    id: 'n32', issueNo: '32', date: '2025-12-31', dayIdx: 364,
+    tag: '歲末冬果・芭樂最甜', tagCls: 'tag-ok',
+    title: '珍珠芭樂衝破 112.8 元／kg！「冬芭樂最脆甜」帶動歲末行情',
+    body: '入冬日夜溫差拉大，珍珠芭樂（P1）糖度與脆度達全年巔峰，徹底告別 8/28 盛夏低點 16.8 元／kg，12/21 在台北一市場衝上全年最高 112.8 元／kg，12 月整月均價高達 98 元／kg。',
+    tip: '台灣芭樂有「夏果偏軟低價、冬果脆甜高價」的特性，果農常在夏季修剪疏果、將主力產期調至秋冬，並全程套袋防範東方果實蠅。'
   }
 ];
 
@@ -2565,7 +2710,12 @@ function loadUiSettings() {
       const birthdayEnabled = !!p.birthdayEnabled;
       const birthdayMonth = clampBirthdayMonth(p.birthdayMonth);
       const birthdayDay = clampBirthdayDay(birthdayMonth, p.birthdayDay);
-      return { fontScale: scale, mobileBedsLayout: layout, fastDays, dayTransitionMs, birthdayEnabled, birthdayMonth, birthdayDay };
+      const triviaAutoSkip = typeof p.triviaAutoSkip === 'boolean' ? p.triviaAutoSkip : DEFAULT_SETTINGS.triviaAutoSkip;
+      // 舊設定檔沒有下面三項時用預設值
+      const seedSortBy = SEED_SORT_OPTIONS.includes(p.seedSortBy) ? p.seedSortBy : DEFAULT_SETTINGS.seedSortBy;
+      const sowMulch = SOW_MULCH_OPTIONS.includes(p.sowMulch) ? p.sowMulch : DEFAULT_SETTINGS.sowMulch;
+      const triviaNextIdx = Number.isInteger(p.triviaNextIdx) && p.triviaNextIdx >= 0 ? p.triviaNextIdx : DEFAULT_SETTINGS.triviaNextIdx;
+      return { fontScale: scale, mobileBedsLayout: layout, fastDays, dayTransitionMs, triviaAutoSkip, birthdayEnabled, birthdayMonth, birthdayDay, seedSortBy, sowMulch, triviaNextIdx };
     }
   } catch (e) {}
   return { ...DEFAULT_SETTINGS };
@@ -2655,8 +2805,8 @@ let state = loadState();
 let uiSettings = loadUiSettings();
 let mobileView = 'beds';
 let seedFilterTab = 'all'; // 'all' | 'season' | 'leaf' | 'fruit'
-let seedSortBy = 'season'; // 'season' | 'days_asc' | 'price_desc' | 'yield_desc'
-let selectedMulchOnSow = 'none'; // 'none' | 'straw' | 'silver'
+let seedSortBy = uiSettings.seedSortBy; // 'season' | 'value_desc' | 'days_asc' | 'price_desc' | 'yield_desc'（記在 uiSettings）
+let selectedMulchOnSow = uiSettings.sowMulch; // 'none' | 'straw' | 'silver'（記在 uiSettings；作物不適用銀黑布時，播種照舊自動改裸土）
 let wholesaleCart = {}; // { itemId: packs }
 let isAdvancingDay = false;
 let activeDayTransitionFinish = null;
@@ -3081,17 +3231,59 @@ function hireFieldContractor(days = CONTRACTOR_DAYS) {
   return true;
 }
 
-let confirmAbandonBedIdx = -1;
+// 剷除前一定先跳確認視窗（防誤觸）：「確認剷除」和「取消」一樣大，預設焦點在「取消」，
+// 而且「確認剷除」不會出現在原本「放棄剷除」按鈕的位置，連點也不會誤剷。
+function openAbandonConfirmModal(idx) {
+  const bed = state.beds[idx];
+  if (!bed || !bed.unlocked || !bed.crop || bed.dead) return;
+  const c = CROPS[bed.crop];
+  const cName = c ? c.name : bed.crop;
+  const slot = getSlotLabel(bed);
+  const growTxt = c ? `已長 ${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%` : `健康 ${bed.health}%`;
+  const html = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>確定要把 <strong>${slot}</strong> 的 <strong>${cName}</strong> 整片剷掉嗎？</div>
+      <div style="padding:8px 10px;border-radius:8px;background:var(--panel-soft);border:1px solid var(--border);display:flex;flex-direction:column;gap:4px;">
+        <div><strong>剷的地塊</strong>：${slot}</div>
+        <div><strong>剷的作物</strong>：${cName}（${growTxt}）</div>
+        <div style="color:var(--danger);"><strong>收入</strong>：沒有收入。這期用掉的種子、覆蓋資材和肥料都不會退回。</div>
+        <div><strong>剷完</strong>：變成空地，可以重新播種。</div>
+      </div>
+      <div class="abandon-confirm-row" id="abandonConfirmRow">
+        <button class="btn btn-warn" id="btnConfirmAbandon" type="button">確認剷除</button>
+        <button class="btn" id="btnCancelAbandon" type="button">取消</button>
+      </div>
+    </div>
+  `;
+  const origBtn = document.getElementById('btnAbandonCrop');
+  const origRect = origBtn ? origBtn.getBoundingClientRect() : null;
+  openModal(`剷除前確認・${slot}`, html);
+  const confirmBtn = document.getElementById('btnConfirmAbandon');
+  const cancelBtn = document.getElementById('btnCancelAbandon');
+  const row = document.getElementById('abandonConfirmRow');
+  // 「確認剷除」若剛好疊在原本按鈕的位置，就跟「取消」換邊；還是疊到就整排靠左
+  const overlapsOrig = () => {
+    if (!origRect || !origRect.width) return false;
+    const r = confirmBtn.getBoundingClientRect();
+    const pad = 16;
+    return !(r.right < origRect.left - pad || r.left > origRect.right + pad || r.bottom < origRect.top - pad || r.top > origRect.bottom + pad);
+  };
+  if (overlapsOrig()) {
+    confirmBtn.style.order = '2';
+    cancelBtn.style.order = '1';
+    if (overlapsOrig()) row.style.justifyContent = 'flex-start';
+  }
+  cancelBtn.addEventListener('click', closeModal);
+  confirmBtn.addEventListener('click', () => {
+    closeModal();
+    abandonGrowingCrop(idx);
+  });
+  try { cancelBtn.focus({ preventScroll: true }); } catch (e) { cancelBtn.focus(); }
+}
+
 function abandonGrowingCrop(idx) {
   const bed = state.beds[idx];
   if (!bed || !bed.unlocked || !bed.crop || bed.dead) return;
-  if (confirmAbandonBedIdx !== idx) {
-    confirmAbandonBedIdx = idx;
-    renderInspector();
-    toast('請再點一次「確認剷除重種」以放棄目前作物（不會獲得收入）');
-    return;
-  }
-  confirmAbandonBedIdx = -1;
   const cName = CROPS[bed.crop] ? CROPS[bed.crop].name : bed.crop;
   bed.crop = null;
   bed.daysGrown = 0;
@@ -4179,7 +4371,6 @@ let lastInspectorBedIdx = -1;
 function renderInspector() {
   const bodyElPrev = document.getElementById('inspectorBody');
   const preserveInspScroll = (lastInspectorBedIdx === state.selectedBed) && bodyElPrev ? bodyElPrev.scrollTop : 0;
-  if (lastInspectorBedIdx !== state.selectedBed) confirmAbandonBedIdx = -1;
   lastInspectorBedIdx = state.selectedBed;
   const bed = state.beds[state.selectedBed];
   const tier = getFarmTier();
@@ -4662,7 +4853,7 @@ function renderInspector() {
           <div class="action-meta"><strong>${uiIcon('harvest')}${harvestTitle}</strong><br>${harvestSub}</div>
           <div class="action-foot" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button>
-            <button class="btn btn-sm ${confirmAbandonBedIdx === state.selectedBed ? 'btn-warn' : ''}" id="btnAbandonCrop" title="放棄並剷除目前生長中的作物（無收入，可重新播種）">${confirmAbandonBedIdx === state.selectedBed ? '確認剷除重種？' : '放棄剷除'}</button>
+            <button class="btn btn-sm" id="btnAbandonCrop" title="放棄並剷除目前生長中的作物（會先跳確認視窗；無收入，可重新播種）">放棄剷除</button>
           </div>
         </div>
         ${buildSoilCareCardHtml()}
@@ -4742,7 +4933,10 @@ function renderInspector() {
 
   body.querySelectorAll('[data-mulch-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (!SOW_MULCH_OPTIONS.includes(btn.dataset.mulchMode)) return;
       selectedMulchOnSow = btn.dataset.mulchMode;
+      uiSettings.sowMulch = selectedMulchOnSow;
+      saveUiSettings();
       renderInspector();
     });
   });
@@ -4769,7 +4963,13 @@ function renderInspector() {
   });
   const sortSel = document.getElementById('selSeedSort');
   if (sortSel) {
-    sortSel.addEventListener('change', e => { seedSortBy = e.target.value; renderInspector(); });
+    sortSel.addEventListener('change', e => {
+      if (!SEED_SORT_OPTIONS.includes(e.target.value)) return;
+      seedSortBy = e.target.value;
+      uiSettings.seedSortBy = seedSortBy;
+      saveUiSettings();
+      renderInspector();
+    });
   }
   const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   bind('btnGoRelief', () => openBankModal('relief', false));
@@ -4777,7 +4977,7 @@ function renderInspector() {
   bind('btnInspUnlockCard', () => unlockBed(state.selectedBed));
   bind('btnClearDeadTop', () => clearDeadCrop(state.selectedBed));
   bind('btnClearDeadCard', () => clearDeadCrop(state.selectedBed));
-  bind('btnAbandonCrop', () => abandonGrowingCrop(state.selectedBed));
+  bind('btnAbandonCrop', () => openAbandonConfirmModal(state.selectedBed));
   if (preserveInspScroll > 0 && body) body.scrollTop = preserveInspScroll;
   bind('btnClearWeedsTop', () => clearWeeds(state.selectedBed));
   bind('btnSowGreenManure', () => sowGreenManure(state.selectedBed));
@@ -5830,10 +6030,11 @@ function openMorningReportModal(ran, allNotes, stopNote) {
 
 function pickNextAgriTrivia() {
   if (!AGRI_TRIVIA.length) return null;
-  let idx = Math.floor(Math.random() * AGRI_TRIVIA.length);
-  if (AGRI_TRIVIA.length > 1 && idx === lastTriviaIdx) {
-    idx = (idx + 1) % AGRI_TRIVIA.length;
-  }
+  // 照 AGRI_TRIVIA 的順序往下輪，到底再從頭；輪到第幾則記在 uiSettings，重新整理也接著出
+  const n = AGRI_TRIVIA.length;
+  const idx = ((Number(uiSettings.triviaNextIdx) || 0) % n + n) % n;
+  uiSettings.triviaNextIdx = (idx + 1) % n;
+  saveUiSettings();
   lastTriviaIdx = idx;
   return AGRI_TRIVIA[idx];
 }
@@ -6326,7 +6527,8 @@ function openSettingsModal(isRefresh = false) {
     });
   });
   document.getElementById('btnResetSettings').addEventListener('click', () => {
-    uiSettings = { ...DEFAULT_SETTINGS };
+    // 「還原預設」只還原顯示與過場；播種排序、覆蓋選擇、小知識輪到第幾則照舊保留
+    uiSettings = { ...DEFAULT_SETTINGS, seedSortBy, sowMulch: selectedMulchOnSow, triviaNextIdx: uiSettings.triviaNextIdx };
     applyUiSettings();
     renderMobileNav();
     openSettingsModal(true);
@@ -6494,7 +6696,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.4</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.5</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、過夜農業小知識過場速度、快轉天數、手機排版與娛樂用「今天我生日！」。</div>
       <div><strong>五大功能分工</strong>：<strong>資材行</strong>（<kbd>S</kbd>）零買種子、肥料、防治與土質資材；<strong>批發市場</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -7441,7 +7643,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
     const list = AGRI_TRIVIA.filter(t => guideTriviaFilter === 'all' || (guideTriviaFilter === 'tw' ? t.scope === '台灣' : t.scope !== '台灣'));
     content = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:0.78125rem;color:var(--muted);">收錄 ${AGRI_TRIVIA.length} 則經查證的台灣與全球農業小知識（過夜畫面亦會隨機出現）。</span>
+        <span style="font-size:0.78125rem;color:var(--muted);">收錄 ${AGRI_TRIVIA.length} 則經查證的台灣與全球農業小知識（過夜畫面會照順序輪流出現）。</span>
         <div style="display:flex;gap:5px;">
           <button class="btn btn-sm ${guideTriviaFilter === 'all' ? 'btn-primary' : ''}" data-tf="all">全部（${AGRI_TRIVIA.length}）</button>
           <button class="btn btn-sm ${guideTriviaFilter === 'tw' ? 'btn-primary' : ''}" data-tf="tw">台灣（${twCnt}）</button>
@@ -7498,7 +7700,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.4',
+    version: '0.3.5',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings

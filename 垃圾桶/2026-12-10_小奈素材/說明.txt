@@ -2,3 +2,5 @@
 - 小奈_v0.4農業小知識50則.json：要接進 data/trivia.js
 - 小奈_v0.4農情報紙擴充快訊.json：要接進 index.html 的 NEWS_ISSUES_2025
 接完之後這個資料夾搬進 垃圾桶/。
+
+2026-12-10 補：兩份資料都已接進正式版 v0.3.5（data/trivia.js、index.html 的 NEWS_ISSUES_2025），所以搬進垃圾桶。原檔在納可的雲端硬碟。
