@@ -1,0 +1,415 @@
+{
+  "patch_note": "2026-12-10 第六批補件：補齊Y1(2024/113年與2025/114-2026/115年並排)、Y2(2024凱米/山陀兒颱風重建補助)、Y3(移除倒推冷藏庫造價並標明查無統一報價)、Y4(全面替換為官方.gov.tw來源)、Y5(改用1分地=0.0970公頃=969.9平方公尺重算全部每分地數值)。",
+  "meta": {
+    "title": "台灣農業設施與設備政府補助標準（遊戲真實定價基準・2024對齊版）",
+    "updated_at": "2026-12-10",
+    "author": "小奈",
+    "unit_conversion": {
+      "fen_to_hectare": 0.097,
+      "fen_to_sqm": 969.9,
+      "max_land_fen": 16,
+      "max_land_hectare": 1.552
+    },
+    "game_constraints": {
+      "game_year": 2024,
+      "pricing_policy": "real_price_no_div10",
+      "currency": "TWD"
+    }
+  },
+  "categories": {
+    "greenhouse": {
+      "agency": "農業部農糧署",
+      "eligibility": [
+        "符合農業發展條例之自然人農民或農民團體",
+        "蔬菜與果樹須取得產銷履歷、有機驗證、國際驗證或臺灣農產品生產追溯條碼（QR Code）四者之一（申請時尚未取得可先受理，驗收核銷前須補齊）",
+        "結構型鋼骨溫網室須投保農業設施保險至少3年"
+      ],
+      "per_person_area_caps": {
+        "reinforced_net_house_ha": 1.0,
+        "reinforced_net_house_fen": 10.31,
+        "simple_plastic_greenhouse_ha": 0.5,
+        "simple_plastic_greenhouse_fen": 5.15,
+        "steel_frame_greenhouse_ha": 0.5,
+        "steel_frame_greenhouse_fen": 5.15
+      },
+      "regular_subsidy_rates": {
+        "west_taiwan": 0.5,
+        "east_and_indigenous": 0.6,
+        "offshore_islands_2025_benchmark": 0.65,
+        "env_control_max": 0.5
+      },
+      "items_comparison_2024_vs_2025": [
+        {
+          "id": "reinforced_net_house",
+          "name": "加強型水平棚架網室",
+          "year_2024_113": {
+            "estimated_cost_per_ha": 2400000,
+            "estimated_cost_per_fen": 232800,
+            "west_subsidy_cap_per_ha": 1200000,
+            "west_subsidy_cap_per_fen": 116400,
+            "east_indigenous_subsidy_cap_per_ha": 1440000,
+            "east_indigenous_subsidy_cap_per_fen": 139680,
+            "source": "嘉義縣鹿草鄉公所轉載農糧署「112-115年推動智能防災設施型農業計畫補助原則」",
+            "source_url": "https://lutsau.cyhg.gov.tw/News_Content.aspx?n=102359&s=1159091"
+          },
+          "year_2025_114": {
+            "official_cost_per_ha": 2500000,
+            "official_cost_per_fen": 242500,
+            "west_subsidy_cap_per_ha": 1250000,
+            "west_subsidy_cap_per_fen": 121250,
+            "east_indigenous_subsidy_cap_per_ha": 1500000,
+            "east_indigenous_subsidy_cap_per_fen": 145500,
+            "islands_subsidy_cap_per_ha": 1625000,
+            "islands_subsidy_cap_per_fen": 157625,
+            "source": "農業部主管計畫補助基準（0105水平棚架網室）",
+            "source_url": "https://www.moa.gov.tw/redirect_files.php?id=56700&file_name=cALDqjbMDmQ6ypJmg2gWGSlashXtnBOuv3HFXaGugzoWGPlusIGM3HiCAbW3EJ2fZ9TTUWGPluscyV6H"
+          }
+        },
+        {
+          "id": "simple_plastic_greenhouse",
+          "name": "簡易式塑膠布溫網室",
+          "year_2024_113": {
+            "estimated_cost_per_ha": 7500000,
+            "estimated_cost_per_fen": 727500,
+            "west_subsidy_cap_per_ha": 3750000,
+            "west_subsidy_cap_per_fen": 363750,
+            "east_indigenous_subsidy_cap_per_ha": 4500000,
+            "east_indigenous_subsidy_cap_per_fen": 436500,
+            "source": "嘉義縣鹿草鄉公所轉載農糧署「112-115年推動智能防災設施型農業計畫補助原則」",
+            "source_url": "https://lutsau.cyhg.gov.tw/News_Content.aspx?n=102359&s=1159091"
+          },
+          "year_2025_114": {
+            "official_cost_per_ha": 9000000,
+            "official_cost_per_fen": 873000,
+            "west_subsidy_cap_per_ha": 4500000,
+            "west_subsidy_cap_per_fen": 436500,
+            "east_indigenous_subsidy_cap_per_ha": 5400000,
+            "east_indigenous_subsidy_cap_per_fen": 523800,
+            "islands_subsidy_cap_per_ha": 5850000,
+            "islands_subsidy_cap_per_fen": 567450,
+            "source": "農業部主管計畫補助基準（0101塑膠布溫網室）",
+            "source_url": "https://www.moa.gov.tw/redirect_files.php?id=56700&file_name=cALDqjbMDmQ6ypJmg2gWGSlashXtnBOuv3HFXaGugzoWGPlusIGM3HiCAbW3EJ2fZ9TTUWGPluscyV6H"
+          }
+        },
+        {
+          "id": "steel_frame_greenhouse",
+          "name": "結構型鋼骨塑膠布溫網室",
+          "year_2024_113": {
+            "estimated_cost_per_ha": 15000000,
+            "estimated_cost_per_fen": 1455000,
+            "west_subsidy_cap_per_ha": 7500000,
+            "west_subsidy_cap_per_fen": 727500,
+            "east_indigenous_subsidy_cap_per_ha": 9000000,
+            "east_indigenous_subsidy_cap_per_fen": 873000,
+            "source": "嘉義縣鹿草鄉公所轉載農糧署「112-115年推動智能防災設施型農業計畫補助原則」",
+            "source_url": "https://lutsau.cyhg.gov.tw/News_Content.aspx?n=102359&s=1159091"
+          },
+          "year_2025_114": {
+            "official_cost_per_ha": 18000000,
+            "official_cost_per_fen": 1746000,
+            "west_subsidy_cap_per_ha": 9000000,
+            "west_subsidy_cap_per_fen": 873000,
+            "east_indigenous_subsidy_cap_per_ha": 10800000,
+            "east_indigenous_subsidy_cap_per_fen": 1047600,
+            "islands_subsidy_cap_per_ha": 11700000,
+            "islands_subsidy_cap_per_fen": 1134900,
+            "source": "農業部主管計畫補助基準（0101塑膠布溫網室）",
+            "source_url": "https://www.moa.gov.tw/redirect_files.php?id=56700&file_name=cALDqjbMDmQ6ypJmg2gWGSlashXtnBOuv3HFXaGugzoWGPlusIGM3HiCAbW3EJ2fZ9TTUWGPluscyV6H"
+          }
+        }
+      ],
+      "typhoon_reconstruction_2024_vs_2025": {
+        "year_2024_113_gaemi_krathon": {
+          "program": "113年風災災損溫網室設施重建輔導措施（凱米、山陀兒颱風，受理延長至113/12/31）",
+          "west_rate": 0.6,
+          "east_islands_indigenous_rate": 0.7,
+          "agribusiness_separate_rate": "查無資料（113年公開公告僅見受災農民60%/70%重建措施，未如114年另列農企業50%差異）",
+          "estimated_west_60pct_cap_per_fen": {
+            "reinforced_net_house": 139680,
+            "simple_plastic_greenhouse": 436500,
+            "steel_frame_greenhouse": 873000
+          },
+          "covering_replacement_rate": 0.3333,
+          "covering_plastic_full_cap_per_ha": 1000000,
+          "covering_plastic_full_cap_per_fen": 97000,
+          "covering_net_cap_per_ha": 132000,
+          "covering_net_cap_per_fen": 12804,
+          "sources": [
+            {
+              "label": "嘉義縣政府農業處官方公告（2024）",
+              "url": "https://agriculture.cyhg.gov.tw/News_Content.aspx?n=471&s=240777"
+            },
+            {
+              "label": "NOWNEWS 今日新聞報導（2024-10-09，引述農糧署）",
+              "url": "https://www.nownews.com/news/6548607"
+            }
+          ]
+        },
+        "year_2025_114_danas": {
+          "program": "農業部114年丹娜絲颱風及0708豪雨災損溫網室設施重建輔導措施",
+          "farmer_rate": 0.8,
+          "agribusiness_rate": 0.5,
+          "farmer_simple_plastic_cap_per_ha": 7200000,
+          "farmer_simple_plastic_cap_per_fen": 698400,
+          "farmer_steel_frame_cap_per_ha": 14400000,
+          "farmer_steel_frame_cap_per_fen": 1396800,
+          "agribusiness_simple_plastic_cap_per_ha": 4500000,
+          "agribusiness_simple_plastic_cap_per_fen": 436500,
+          "covering_replacement_rate": 0.5,
+          "covering_plastic_full_cap_per_ha": 1500000,
+          "covering_plastic_full_cap_per_fen": 145500,
+          "covering_plastic_roof_cap_per_ha": 500000,
+          "covering_plastic_roof_cap_per_fen": 48500,
+          "covering_net_cap_per_ha": 200000,
+          "covering_net_cap_per_fen": 19400,
+          "sources": [
+            {
+              "label": "農業部114年丹娜絲颱風重建輔導措施 PDF（農信保轉載官方檔案）",
+              "url": "https://www.acgf.org.tw/Upload/Files/%E8%BE%B2%E6%A5%AD%E9%83%A8114%E5%B9%B4%E4%B8%B9%E5%A8%9C%E7%B5%B2%E9%A2%B1%E9%A2%A8%E5%8F%8A0708%E8%B1%AA%E9%9B%A8%E7%81%BD%E6%90%8D%E6%BA%AB%E7%B6%B2%E5%AE%A4%E8%A8%AD%E6%96%BD%E9%87%8D%E5%BB%BA%E8%BC%94%E5%B0%8E%E6%8E%AA%E6%96%BD.pdf"
+            },
+            {
+              "label": "農業部主管法規查詢系統 GL002141",
+              "url": "https://law.moa.gov.tw/LawContent.aspx?id=GL002141"
+            },
+            {
+              "label": "臺東縣政府農業處官方公告",
+              "url": "https://agriculture.taitung.gov.tw/cp.aspx?n=16676"
+            }
+          ]
+        }
+      },
+      "env_control_caps_max_50pct": [
+        {
+          "name": "溫室環控系統",
+          "cap_twd": 150000,
+          "unit": "組"
+        },
+        {
+          "name": "水養液供應系統",
+          "cap_twd": 105000,
+          "unit": "組"
+        },
+        {
+          "name": "內循環風扇",
+          "cap_twd": 4500,
+          "unit": "台",
+          "note": "每0.1公頃最多6台"
+        },
+        {
+          "name": "負壓降溫風扇",
+          "cap_twd": 24000,
+          "unit": "台"
+        },
+        {
+          "name": "光控內遮蔭",
+          "cap_twd_per_0_1_ha": 120000,
+          "cap_twd_per_fen": 116400
+        },
+        {
+          "name": "外遮蔭",
+          "cap_twd_per_0_1_ha": 150000,
+          "cap_twd_per_fen": 145500
+        },
+        {
+          "name": "微霧降溫塑膠管",
+          "cap_twd_per_0_1_ha": 37500,
+          "cap_twd_per_fen": 36375
+        }
+      ],
+      "official_sources": [
+        "https://www.guanshan.gov.tw/upload/%E6%8E%A8%E5%8B%95%E8%A8%AD%E6%96%BD%E5%9E%8B%E8%BE%B2%E6%A5%AD%E8%A8%88%E7%95%AB%E8%A3%9C%E5%8A%A9%E5%8E%9F%E5%89%87.pdf",
+        "https://lutsau.cyhg.gov.tw/News_Content.aspx?n=102359&s=1159091",
+        "https://ws.tycg.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvODAvUmVsRmlsZS8xMDcyNy84OTkxNzQvMTEx5bm06L6y57On5L2c54mp55Sf55Si6Kit5pa96IiH6Kit5YKZ6KiI55Wr56CU5o%2BQ6KaP56%2BELnBkZg%3D%3D&n=MTEx5bm06L6y57On5L2c54mp55Sf55Si6Kit5pa96IiH6Kit5YKZ6KiI55Wr56CU5o%2BQ6KaP56%2BELnBkZg%3D%3D",
+        "https://www.moa.gov.tw/redirect_files.php?id=56700&file_name=cALDqjbMDmQ6ypJmg2gWGSlashXtnBOuv3HFXaGugzoWGPlusIGM3HiCAbW3EJ2fZ9TTUWGPluscyV6H"
+      ]
+    },
+    "vehicles_and_machinery": {
+      "farm_machinery_2024_vs_2026": {
+        "agency": "農業部農糧署",
+        "year_2024_113": {
+          "program": "113年省工高效及碳匯農機補助實施計畫",
+          "fuel_rate": 0.3333,
+          "electric_rate": 0.5,
+          "indigenous_bonus": 0.1,
+          "quota_limit": "每位申請農民5年內以補助1臺為限（碳匯農機每機種1臺）",
+          "eligibility": "有機、產銷履歷、CAS、QR Code、友善耕作、青農、花卉產銷班、對地綠色環境給付任一項；依政策配合度積分排序",
+          "sample_official_4wd_carrier_price_twd": 180000,
+          "sample_models": [
+            "永三源牌YSY302",
+            "賜合牌SH-40D",
+            "順農牌SN140"
+          ],
+          "sources": [
+            "https://m.moa.gov.tw/Subsidy/Detail/107",
+            "https://m.moa.gov.tw/Subsidy/Detail/108",
+            "https://www.ttypg.gov.tw/home/attachments/article/1621/113%E5%B9%B4%E7%9C%81%E5%B7%A5%E9%AB%98%E6%95%88%E5%8F%8A%E7%A2%B3%E5%8C%AF%E8%BE%B2%E6%A9%9F%E8%A3%9C%E5%8A%A9%E7%89%8C%E5%9E%8B%E4%B8%80%E8%A6%BD%E8%A1%A8.pdf"
+          ]
+        },
+        "year_2026_115": {
+          "same_as_2024": "比例與基本資格相同（燃油1/3、電動1/2、原民加10%）；115年併行汰舊108年以前燃油農機換購電動農機免積分優先補助",
+          "source": "https://m.moa.gov.tw/Subsidy/Detail/124"
+        },
+        "highway_farm_truck_eligible": false,
+        "highway_farm_truck_note": "僅限可請領農業機械使用證之農地搬運車；監理站領牌上路之小貨卡／發財車不在農機補助範圍內"
+      },
+      "commodity_tax_rebate_2024_vs_2025": {
+        "agency": "財政部",
+        "law": "貨物稅條例第12條之5",
+        "year_2024_113": {
+          "trade_in_rebate_twd": 50000,
+          "applicable_to_small_truck": true,
+          "conditions": "自110年1月8日起適用；本人、配偶或二親等內親屬報廢或出口出廠滿10年且持有滿1年舊汽車，前後6個月換購新小客車、小貨車或小客貨兩用車，最高減徵5萬元",
+          "no_trade_in_new_purchase": "2024年尚未實施"
+        },
+        "year_2025_114_sept": {
+          "trade_in_rebate_twd": "同（延長至119/12/31）",
+          "no_trade_in_new_purchase": "114/9/7起至119/12/31新增免報廢新購減徵5萬元，但僅限2,000cc以下小客車，小貨車／發財車仍不適用"
+        },
+        "sources": [
+          "https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-secret/re5JYe3",
+          "https://www.etax.nat.gov.tw/etwmain/attachments/o8NNjVZ?dl=%E3%80%8C%E8%B3%BC%E8%B2%B7%E6%96%B0%E5%B0%8F%E5%9E%8B%E6%B1%BD%E6%A9%9F%E8%BB%8A%E3%80%8D%E5%8F%8A%E3%80%8C%E4%B8%AD%E5%8F%A4%E6%B1%BD%E6%A9%9F%E8%BB%8A%E5%A0%B1%E5%BB%A2%E6%88%96%E5%87%BA%E5%8F%A3%E6%8F%9B%E8%B3%BC%E6%96%B0%E8%BB%8A%E3%80%8D%E6%B8%9B%E5%BE%B5%E9%80%80%E9%82%84%E6%96%B0%E8%BB%8A%E8%B2%A8%E7%89%A9%E7%A8%85%EF%BC%B1%EF%BC%86%EF%BC%A1.pdf"
+        ]
+      },
+      "refrigerated_truck": {
+        "agency": "農業部農糧署（冷鏈計畫）",
+        "individual_farmer_eligible": false,
+        "eligible_entities": [
+          "農民團體",
+          "農企業"
+        ],
+        "max_rate": 0.5,
+        "source": "https://www.afa.gov.tw/cht/index.php?code=list&flag=detail&ids=3436&article_id=68"
+      }
+    },
+    "cold_storage_and_precooling": {
+      "agency": "農業部／農糧署",
+      "year_2024_vs_2025": "同（依農業部主管計畫補助基準0423冷藏庫設施）",
+      "individual_via_production_group": {
+        "item_code": "0423 冷藏庫設施",
+        "max_rate": 0.3333,
+        "cap_per_ping_twd": 24000,
+        "real_new_build_cost_per_ping": "查無公開官方或廠商統一報價（全新組合式冷藏庫依庫板厚度、機組馬力與溫層採客製報價；已移除原先以2.4萬×3倒推之7.2萬/坪數字）",
+        "used_market_reference_only": {
+          "note": "二手廠商公開刊登參考（2026年12月，飛比價格／Yahoo拍賣），非全新建置價",
+          "used_1_ping_freezer_installed_twd": 69000,
+          "used_2_ping_cooler_installed_twd": 79000,
+          "used_2_5_ping_dual_installed_twd": 99000
+        }
+      },
+      "farmer_org_and_agribusiness": {
+        "individual_farmer_eligible": false,
+        "modular_cold_room_max_rate": 0.5,
+        "modular_cold_room_cap_per_ping_twd": 36000,
+        "indigenous_org_cap_per_ping_twd": 39000,
+        "rc_cold_room_cap_per_ping_twd": 60000,
+        "rc_cold_room_max_ping": 200,
+        "low_temp_work_area_cost_cap_per_ping_twd": 40000,
+        "low_temp_work_area_unit_upgrade_cost_cap_per_ping_twd": 26000
+      },
+      "sources": [
+        "https://www.moa.gov.tw/redirect_files.php?id=56700&file_name=cALDqjbMDmQ6ypJmg2gWGSlashXtnBOuv3HFXaGugzoWGPlusIGM3HiCAbW3EJ2fZ9TTUWGPluscyV6H",
+        "https://www.afa.gov.tw/cht/index.php?code=list&flag=detail&ids=3436&article_id=68",
+        "https://law.moa.gov.tw/Download.ashx?FileID=45047&id=GL002214&type=LAW"
+      ]
+    },
+    "pipeline_irrigation": {
+      "agency": "農業部農田水利署",
+      "program": "推廣管路灌溉作業要點",
+      "year_2024_113_vs_2025_114": {
+        "annual_cap_per_person_twd": 500000,
+        "note_2024": "自113年1月1日起由40萬元調升至50萬元，113年即適用50萬元上限與現行各項補助基準",
+        "indigenous_10pct_bonus": "自114年1月1日起原住民地區55鄉鎮市區各項補助提高10%（總上限仍為50萬元）；113年尚未實施此加碼"
+      },
+      "field_pipeline_caps": [
+        {
+          "id": "perforated_pipe",
+          "name": "穿孔管",
+          "cap_per_ha_twd": 62000,
+          "cap_per_fen_twd": 6014,
+          "reapply_years": 3
+        },
+        {
+          "id": "sprinkler",
+          "name": "噴頭",
+          "cap_per_ha_twd": 120000,
+          "cap_per_fen_twd": 11640,
+          "reapply_years": 10
+        },
+        {
+          "id": "micro_sprinkler",
+          "name": "微噴",
+          "cap_per_ha_twd": 180000,
+          "cap_per_fen_twd": 17460,
+          "reapply_years": 10
+        },
+        {
+          "id": "drip",
+          "name": "滴灌",
+          "cap_per_ha_twd": 200000,
+          "cap_per_fen_twd": 19400,
+          "reapply_years": 3
+        }
+      ],
+      "control_facilities": {
+        "cap_per_ha_twd": 230000,
+        "cap_per_fen_twd": 22310,
+        "includes": [
+          "自動化控制",
+          "微氣象調節",
+          "液肥注入器",
+          "過濾器"
+        ],
+        "reapply_years": 10
+      },
+      "power_equipment": [
+        {
+          "name": "馬達(含抽水機)",
+          "cap_per_unit_twd": 4500,
+          "reapply_years": 15
+        },
+        {
+          "name": "汽油引擎",
+          "cap_per_unit_twd": 7000,
+          "reapply_years": 15
+        },
+        {
+          "name": "柴油引擎",
+          "cap_per_unit_twd": 12000,
+          "reapply_years": 15
+        },
+        {
+          "name": "柱塞式泵",
+          "cap_per_unit_twd": 7000,
+          "reapply_years": 15
+        }
+      ],
+      "storage_tank_10_to_100_tons": {
+        "min_area_ha": 0.1,
+        "min_area_fen": 1.03,
+        "plastic_or_aluminum_range_twd": [
+          24000,
+          104000
+        ],
+        "stainless_steel_range_twd": [
+          40000,
+          244000
+        ],
+        "reapply_years": 15
+      },
+      "max_16_fen_simulation": {
+        "land_fen": 16,
+        "land_ha": 1.552,
+        "drip_plus_control_per_fen_twd": 41710,
+        "total_16_fen_cap_twd": 667360,
+        "exceeds_annual_cap_500k": true,
+        "recommended_years": 2
+      },
+      "sources": [
+        "https://www.ia.gov.tw/zh-TW/operations/articles?a=20091",
+        "https://law.moa.gov.tw/LawContent.aspx?id=GL001314",
+        "https://gazette.nat.gov.tw/egFront/eguploadpubWrapper?metaid=144739&file=/EG_FileManager/eguploadpub/eg029210/ch07/type2/gov88/num26/Eg.htm",
+        "https://www.ia.gov.tw/zh-TW/news/NewsContent?a=87&nid=23165&sdate=&edate=&q=&p=11&listid=87&g=0&d="
+      ]
+    }
+  }
+}

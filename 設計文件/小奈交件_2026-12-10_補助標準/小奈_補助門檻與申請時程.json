@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "title": "台灣農業補助門檻取得與申請時程標準（Y6・Y7）",
+    "updated_at": "2026-12-10",
+    "author": "小奈",
+    "unit_conversion": {
+      "fen_to_hectare": 0.097,
+      "fen_to_sqm": 969.9
+    }
+  },
+  "Y6_prerequisites": {
+    "qr_code_traceability": {
+      "name": "臺灣農產品生產追溯（QR Code）",
+      "fee": "向系統登錄申請免費（自行印製貼紙或包裝標示須自付印刷耗材費）",
+      "processing_time": "查無官方統一法定核發天數（依各初審單位農會／公所審查與複審進度而定）",
+      "requirements_and_obligations": [
+        "將生產者、產地、產品等資訊登錄至臺灣農產品生產追溯系統並通過初審與複審",
+        "不須第三方驗證，但須負產品安全自主管理責任",
+        "須配合農糧署、地方政府農業單位或團膳供應端進行田間採收前或市售農藥殘留抽驗"
+      ],
+      "sources": [
+        {
+          "label": "農業部「確保糧食安全加強農產品安全」",
+          "url": "https://www.moa.gov.tw/ws.php?id=2504694"
+        },
+        {
+          "label": "立法院農委會預算評估報告（四章一Q與抽驗件數）",
+          "url": "https://www.ly.gov.tw/Pages/ashx/File.ashx?FilePath=~/File/Attach/166543/File_150111.pdf"
+        },
+        {
+          "label": "風傳媒報導（2017-05-17，引述農糧署北區分署說明登錄與抽驗）",
+          "url": "https://www.storm.mg/article/268099"
+        }
+      ]
+    },
+    "tap_certification": {
+      "name": "產銷履歷農產品驗證（TAP）",
+      "average_annual_fee_twd_official_stat": {
+        "individual_per_year": 23600,
+        "group_10_members_per_person_per_year": 11500,
+        "group_64_members_per_person_per_year": 8700,
+        "certificate_fee_twd": 500,
+        "label_paper_market_price_twd_per_piece": "0.2至0.5元",
+        "note": "另視驗證機構收取稽核人員交通費、住宿費（如2,000元/人天，未住宿不得收取）與產品檢驗費"
+      },
+      "government_subsidy_and_incentive": {
+        "certification_fee_subsidy_rate": 0.6667,
+        "product_testing_fee_subsidy_rate": 0.6667,
+        "barcode_printer_and_group_pc_subsidy_rate": 0.5,
+        "environment_incentive_per_ha_per_year_twd": 15000,
+        "environment_incentive_per_fen_per_year_twd": 1455
+      },
+      "timeline": {
+        "pre_application_record_requirement": "申請日前至少3個月（或1個完整生產週期）之產銷履歷紀錄與自我查核紀錄",
+        "document_check_days": 7,
+        "supplement_window_days": 30,
+        "onsite_audit_within_months_after_doc_review": 2,
+        "nonconformity_correction_days": 30,
+        "estimated_total_duration_note": "含事前3個月生產紀錄、文審、2個月內實地稽核抽樣檢驗與審議，實務全程約4至6個月"
+      },
+      "ongoing_obligations": [
+        "依臺灣良好農業規範（TGAP）操作並持續上傳生產紀錄至產銷履歷資訊系統",
+        "接受第三方驗證機構每年至少1次追蹤查驗與產品抽樣檢驗"
+      ],
+      "sources": [
+        {
+          "label": "農業部青年農民輔導平台（3年平均驗證費用官方統計）",
+          "url": "https://academy.moa.gov.tw/YF/yf_knowledge.php?type=K09&id=30"
+        },
+        {
+          "label": "農業部田邊好幫手（113年產銷履歷驗證補助作業須知）",
+          "url": "https://m.moa.gov.tw/Subsidy/Detail/60"
+        },
+        {
+          "label": "農業部食農教育平臺（每年每公頃1.5萬環境獎勵與三關流程）",
+          "url": "https://fae.moa.gov.tw/theme_data.php?theme=news&sub_theme=hot_news&id=228"
+        },
+        {
+          "label": "產銷履歷農產品驗證規範及流程 ZHSOP04",
+          "url": "https://taft.moa.gov.tw/dl-1973-db89098f37384bb49419644bdd69735e.html"
+        },
+        {
+          "label": "產銷履歷農產品驗證申請作業須知（7日核對）",
+          "url": "https://taft.moa.gov.tw/dl-1811-74d12ad638da45a59ad211f7751e15c1.html"
+        },
+        {
+          "label": "產銷履歷驗證手冊 PT2-001（文審補件30天、2個月內實地稽核、30日矯正）",
+          "url": "https://taft.moa.gov.tw/dl-1865-5ce585905e7349a7bb80bf6ec75d188a.html"
+        }
+      ]
+    },
+    "agricultural_production_group": {
+      "name": "農業產銷班",
+      "formation_requirements": {
+        "min_members": 10,
+        "household_limit": "每一產業每戶以1人為限（每人同一產業限參加1班）",
+        "min_total_area_ha": 10.0,
+        "min_total_area_fen": 103.09,
+        "min_total_facility_area_ha": 5.0,
+        "min_total_facility_area_fen": 51.55,
+        "min_member_area_ha": 0.1,
+        "min_member_area_fen": 1.03,
+        "land_legality": "須檢附合法土地使用證明文件"
+      },
+      "joining_existing_group": "向農會、合作社或鄉鎮公所輔導之產銷班提出申請，依該班班公約規定審查同意入班",
+      "fee": "政府不收申請規費；是否收取班費及金額由各產銷班班公約自訂（查無全國統一金額）",
+      "processing_time": "查無全國統一法定期限（依各班班會同意與輔導單位報請縣市政府核備時程而定）",
+      "sources": [
+        {
+          "label": "農業部主管法規「農業產銷班設立暨輔導辦法」修正對照表",
+          "url": "https://law.moa.gov.tw/Download.ashx?FileID=15493&id=2892&type=HLAW"
+        },
+        {
+          "label": "花蓮縣政府瑞穗鄉民代表會議事紀錄（說明產銷班成立、入班公約與輔導單位）",
+          "url": "https://ws.hl.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvNDIyL3JlbGZpbGUvOTk0My82NjQ5MS8wNzk2MTUyYS0wZWEyLTRmZjEtODFmOS1mM2RmNzZmYWM3OTIucGRm&n=MTA4MTEwNuesrDIx5bGGMuasoeWumuacn%2BWkp%2Bacg%2BmEieaUv%2Be4veizquipoue0gOmMhC5wZGY%3D"
+        }
+      ]
+    }
+  },
+  "Y7_application_timelines": [
+    {
+      "category": "溫網室（設施型農業計畫）",
+      "application_window": "由農糧署或各區分署每年統一通知公告，無固定單一日期（通常優先輔導上年度預審通過未完成案件）",
+      "approval_duration": "查無官方統一核定天數（須經農會／公所初審、縣市政府／分署評分審查核定）",
+      "allocation_mechanism": "評分排序審查（非先到先審；以夏季蔬果、產銷履歷／有機、集團產區、契作契銷、集中設置等評分擇優納入年度目標量）",
+      "sources": [
+        "https://m.moa.gov.tw/Subsidy/Detail/15",
+        "https://lutsau.cyhg.gov.tw/News_Content.aspx?n=102359&s=1159091"
+      ]
+    },
+    {
+      "category": "省工高效及碳匯農機（含農地搬運車）",
+      "application_window": "113年分兩階段：3/1至4/30（第一階段）、7/1至8/31（第二階段）；115年電動汰舊換新為5/25至8/31",
+      "approval_duration": "各階段截止後審查放榜（官方未訂統一放榜天數）；錄取通知後1個月內購置並申領補助款（可展延，113年最遲11/30前完成）",
+      "allocation_mechanism": "政策配合度積分高低排序審查（依預算額度公布錄取名單，同分超額時同戶籍以補助1台為原則）",
+      "sources": [
+        "https://m.moa.gov.tw/Subsidy/Detail/107",
+        "https://m.moa.gov.tw/Subsidy/Detail/108",
+        "https://m.moa.gov.tw/Subsidy/Detail/124"
+      ]
+    },
+    {
+      "category": "冷藏庫與冷鏈設施設備",
+      "application_window": "依農糧署年度冷鏈計畫或產銷班輔導計畫公告受理，無全國固定單一日期",
+      "approval_duration": "查無官方統一核定天數；冷鏈規範規定核定前須取得農業設施容許使用文件，申請時未取得者於審查結果送達後3個月內補正（可展延1次3個月）",
+      "allocation_mechanism": "資格與實績審查核定，受年度預算額度限制",
+      "sources": [
+        "https://www.afa.gov.tw/cht/index.php?code=list&flag=detail&ids=3436&article_id=68"
+      ]
+    },
+    {
+      "category": "管路灌溉設施（農田水利署）",
+      "application_window": "全年受理至各管理處年度經費用罄為止",
+      "approval_duration": "查無官方統一核准天數（須先申請並經書面審查核准後再施作；補助逾15萬元或申請2種以上設施得辦理現地勘查或功能測試）",
+      "allocation_mechanism": "先到先審，並以未曾接受補助者優先；年度經費用罄後停止當年度辦理，待補助案件列為次年度優先補助",
+      "sources": [
+        "https://law.moa.gov.tw/LawContent.aspx?id=GL001314",
+        "https://www.ia.gov.tw/zh-TW/operations/articles?a=20091",
+        "https://auditreport.audit.gov.tw/ServerFile/Get/638258024409310204855c5c6715c94cf9ac66a4d4d0ae6ed0"
+      ]
+    }
+  ]
+}
