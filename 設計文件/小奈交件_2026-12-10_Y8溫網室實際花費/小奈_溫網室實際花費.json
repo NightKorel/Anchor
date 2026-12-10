@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "title": "溫網室的實際花費（追加任務 Y8・科普小知識）",
+    "updated_date": "2026-12-10",
+    "area_unit_standard": {
+      "1_fen_ha": 0.097,
+      "1_fen_sqm": 969.9,
+      "1_fen_ping": 293.4
+    }
+  },
+  "Y8_1_actual_cost_per_fen": {
+    "facilities": [
+      {
+        "type": "加強型水平棚架網室",
+        "gov_baseline_2024_twd_per_fen": 232800,
+        "gov_baseline_2025_twd_per_fen": 242500,
+        "vendor_quote_twd_per_ping": "1500-2500",
+        "vendor_quote_twd_per_fen": "440100-733500",
+        "exclusions": "不含整地、水電工程",
+        "source_type": "廠商資料",
+        "vendor": "華南溫室",
+        "date": "2026-07-31",
+        "url": "https://hwanangreenhouse.com/article-taiwan-greenhouse-cost.html"
+      },
+      {
+        "type": "簡易式塑膠布溫網室",
+        "gov_baseline_2024_twd_per_fen": 727500,
+        "gov_baseline_2025_twd_per_fen": 873000,
+        "vendor_common_quote_twd_per_ping": "2500-3500",
+        "vendor_common_quote_twd_per_fen": "733500-1026900",
+        "vendor_full_plan_twd_per_ping": "5200-6500",
+        "vendor_full_plan_twd_per_fen": "1525680-1907100",
+        "exclusions": "不含整地、環控、水電、設計與管理；抗風或規格升級另計",
+        "source_type": "廠商資料",
+        "vendor": "華南溫室",
+        "date": "2026-07-31",
+        "url": "https://hwanangreenhouse.com/article-taiwan-greenhouse-cost.html"
+      },
+      {
+        "type": "結構型鋼骨溫網室",
+        "gov_baseline_2024_twd_per_fen": 1455000,
+        "gov_baseline_2025_twd_per_fen": 1746000,
+        "vendor_quote_twd_per_ping": "15000起",
+        "vendor_quote_twd_per_fen": "4401000起",
+        "exclusions": "基礎依地質、機電環控另計",
+        "source_type": "廠商資料",
+        "vendor": "華南溫室",
+        "date": "2026-07-31",
+        "url": "https://hwanangreenhouse.com/article-taiwan-greenhouse-cost.html"
+      }
+    ],
+    "additional_references": [
+      {
+        "source": "找師傅工程平台",
+        "date": "2026-03-24",
+        "summary": "一般溫室工程每坪參考 2,000～6,000 元（不含整地、基礎、水電與環控）。",
+        "url": "https://www.945.com.tw/articles/detail/1911"
+      },
+      {
+        "source": "農傳媒",
+        "summary": "高雄市農業局副局長王正一指出，強固型溫室每公頃施作費原約 1,300 萬元，提高補助後市場施作價跳升至 1,600 萬元／公頃（約 155.2 萬元／分地）。",
+        "url": "https://www.agriharvest.tw/archives/19758/"
+      }
+    ]
+  },
+  "Y8_2_cost_breakdown_shares": {
+    "status": "查無資料",
+    "note": "官方與廠商皆未公開骨架、基礎、披覆物、施工工資各自占比之統一百分比表；廠商僅說明每坪單價多為主體骨架與披覆，整地、基礎、水電與環控屬額外大宗費用。"
+  },
+  "Y8_3_cladding_replacement_cycle_and_cost": {
+    "insect_net_lifespan": {
+      "years": 3,
+      "spec": "52 孔目白色防蟲網",
+      "source": "國立臺灣大學生物機電工程學系《雙層透氣型錏管溫室的設計》",
+      "url": "http://ecaaser5.ecaa.ntu.edu.tw/ebook/%E9%9B%99%E5%B1%A4%E9%80%8F%E6%B0%A3%E5%9E%8B%E9%8C%8F%E7%AE%A1%E6%BA%AB%E5%AE%A4%E7%9A%84%E8%A8%AD%E8%A8%88.pdf"
+    },
+    "plastic_film_lifespan": "查無統一官方年限",
+    "replacement_cost_official_baseline": {
+      "year_2024_subsidy_1_3": {
+        "plastic_film_max_subsidy_per_0_1ha": 100000,
+        "plastic_film_implied_cost_per_fen": 291000,
+        "insect_net_max_subsidy_per_0_1ha": 13200,
+        "insect_net_implied_cost_per_fen": 38412,
+        "source": "NOWNEWS",
+        "url": "https://www.nownews.com/news/6548607"
+      },
+      "year_2025_2026_subsidy_1_2": {
+        "plastic_film_max_subsidy_per_ha": 1500000,
+        "plastic_film_implied_cost_per_fen": 291000,
+        "insect_net_max_subsidy_per_ha": 200000,
+        "insect_net_implied_cost_per_fen": 38800,
+        "source": "農業部 115 年 1 月 29 日令 GL002183",
+        "url": "https://law.moa.gov.tw/Download.ashx?FileID=44499&id=GL002183&type=LAW"
+      }
+    }
+  },
+  "Y8_4_wind_resistance_standard_cost_impact": {
+    "quantified_cost_increase": "查無資料",
+    "regulatory_status": "台灣現行法規並未對溫網室結構、建材或施工訂定強制國家標準；農糧署雖提供「6+3 強固型溫網室標準化圖樣」，但多數溫室礙於成本未按標準圖施作。",
+    "sources": [
+      {
+        "media": "上下游新聞",
+        "date": "2025-08-12",
+        "url": "https://www.newsmarket.com.tw/blog/225082/"
+      },
+      {
+        "media": "農傳媒",
+        "url": "https://www.agriharvest.tw/archives/19758/"
+      }
+    ]
+  }
+}

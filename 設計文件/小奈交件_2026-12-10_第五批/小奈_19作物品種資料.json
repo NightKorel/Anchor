@@ -1,0 +1,843 @@
+{
+  "LF2": {
+    "crop_name": "空心菜（蕹菜）",
+    "varieties": [
+      {
+        "variety_name": "竹葉種（白骨竹葉、青骨竹葉）",
+        "breeder": "台灣地方栽培種（國產種子主要於嘉義布袋、朴子一帶採種）",
+        "year_bred": "查無資料",
+        "traits": "葉片小而狹長，呈倒卵形或竹葉形，植株矮小、爬蔓力較小、再生能力強、採割頻度高，莖細而嫩，口感細嫩且產量高。耐熱不耐寒，生育適溫 26 至 32°C，夏季播種後約 14 至 16 天可採收，冬季低溫期需 28 至 32 天。",
+        "suitable_seasons": "主要產季為 4 至 9 月（春夏季），台灣平地全年皆可旱田或設施栽培。",
+        "story": "為台灣市面上最常見的商業旱蕹類型，近半產量來自雲林西螺，桃園八德居次；全台約 95% 的空心菜種子產自嘉義沿海地區，每年雙十節前後採種田會開滿白色花海。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=80",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS04&id=80",
+          "https://www.newsmarket.com.tw/blog/178023/"
+        ]
+      },
+      {
+        "variety_name": "白骨大葉（大葉種／水蕹）",
+        "breeder": "台灣地方栽培種",
+        "year_bred": "查無資料",
+        "traits": "葉片寬大，呈長卵圓形或心形，莖粗大且具匍匐性，再生能力強，適合水田或溫泉水生栽培（水深 5 至 10 公分），莖部口感清脆、葉片軟嫩。耐寒力弱，低於 15°C 生長緩慢、10°C 以下停止生長；水煮後褐化程度較竹葉種輕微。",
+        "suitable_seasons": "春、夏、秋季（宜蘭礁溪溫泉水田供應期可達 8 個月）。",
+        "story": "為宜蘭礁溪著名「溫泉空心菜」的主要栽培品種，採收時僅刈割地上部並保留根部續長，經冷水預冷並去除下位葉以呈現肥大嫩綠的粗莖。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=80",
+          "https://kmweb.moa.gov.tw/redirect_files.php?theme=knowledgebase&id=230825",
+          "https://hort.nchu.edu.tw/var/file/1/1001/img/30/777152093.pdf"
+        ]
+      },
+      {
+        "variety_name": "桃園一號（商業流通另有「新桃園一號」）",
+        "breeder": "農業部桃園區農業改良場（新桃園一號為農友種苗股份有限公司流通品種）",
+        "year_bred": "查無資料",
+        "traits": "屬於竹葉種（旱蕹）系統，葉片狹長、再生力強，適合旱田商業栽培，口感細嫩、產量穩定。",
+        "suitable_seasons": "春、夏、秋季為主（耐熱不耐寒）。",
+        "story": "查無資料",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=80",
+          "https://hort.nchu.edu.tw/var/file/1/1001/img/30/412909799.pdf"
+        ]
+      }
+    ]
+  },
+  "LB2": {
+    "crop_name": "小白菜",
+    "varieties": [
+      {
+        "variety_name": "桃園1號－金脆白",
+        "breeder": "農業部桃園區農業改良場",
+        "year_bred": "2013 年育成命名（民國 102 年 7 月命名，民國 110 年 2 月取得植物品種權）",
+        "traits": "雜交一代（F1）品種，耐熱且生長勢強，夏季設施內育苗移植約 15 至 18 天即可收穫（直播約 21 至 24 天）。株型直立、展幅中等，可降低通風不良引起的黃化腐壞；葉片大圓且厚重、質地柔嫩、葉色淺綠亮麗，葉柄長厚，可溶性固形物高，口感甜脆且鮮重與產量皆高，低溫抽苔性中等。",
+        "suitable_seasons": "全年可種，特別適合北部夏季設施栽培及颱風豪雨災後復耕。",
+        "story": "桃園區農改場自 2004 年起蒐集國內地方品種與農友自留種，耗時 9 年針對北部夏季溫網室高溫高濕逆境進行選育，以改善市面日本商業品種在夏季產量與品質不穩的問題。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=28893",
+          "https://www.tydares.gov.tw/theme_data.php?theme=prevention&id=198",
+          "https://www.agriharvest.tw/archives/64927/"
+        ]
+      },
+      {
+        "variety_name": "桃園2號－嫩香白",
+        "breeder": "農業部桃園區農業改良場",
+        "year_bred": "2013 年育成命名（民國 102 年 7 月命名，民國 110 年 2 月取得植物品種權）",
+        "traits": "雜交一代（F1）品種，耐熱、生長勢強，夏季設施移植栽培約 15 至 18 天可收穫。株型半直立、株寬中等，葉色淺綠、葉質柔嫩、葉柄長厚，最大特色為保有本土小白菜濃郁香氣且口感細嫩，夏季高溫期產量與品質穩定。",
+        "suitable_seasons": "全年可種，主打北部夏季設施栽培。",
+        "story": "與「桃園1號－金脆白」同期由桃園區農改場歷時 9 年育成，鎖定夏季設施高產與本土風味兼具的商業需求。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=28987",
+          "https://www.tydares.gov.tw/theme_data.php?theme=prevention&id=198",
+          "https://www.agriharvest.tw/archives/64927/"
+        ]
+      },
+      {
+        "variety_name": "鳳山小白菜",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "為台灣已高度馴化、適應本土氣候的短期葉菜商業品種，生育期短、栽培管理容易，亦適合作為有機栽培及本土有機採種品種（10 至 11 月播種採種量可達每 0.1 公頃 103 至 114 公斤）。",
+        "suitable_seasons": "全年皆可栽培。",
+        "story": "查無資料",
+        "sources": [
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&sub_theme=variety&id=54291"
+        ]
+      }
+    ]
+  },
+  "LH1": {
+    "crop_name": "菠菜",
+    "varieties": [
+      {
+        "variety_name": "綠神",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "株形直立，生育最適溫度 15 至 25°C，播種至採收約 30 至 35 天，屬冷涼期栽培之商業品種。",
+        "suitable_seasons": "秋、冬季（台灣播種適期為 10 月至翌年 2 月）。",
+        "story": "查無資料",
+        "sources": [
+          "https://www.knownyou.com/tw/product-detail/299/",
+          "https://www.knownyou.com/tw/product/58/108/"
+        ]
+      },
+      {
+        "variety_name": "農友392（大力水手菠菜）",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "生育強健，株形直立優美，葉色淡綠、葉柄粗、分蘗中等，不耐熱，品質脆嫩清甜。",
+        "suitable_seasons": "冬季（播種適期為 11 月至翌年 2 月）。",
+        "story": "查無資料",
+        "sources": [
+          "https://www.knownyou.com/tw/product/58/108/",
+          "https://shop.knownyou.com/products/hv-137%E5%A4%A7%E5%8A%9B%E6%B0%B4%E6%89%8B%E8%8F%A0%E8%8F%9C-%E3%80%8C%E8%BE%B2%E5%8F%8B392%E3%80%8Dspinach"
+        ]
+      },
+      {
+        "variety_name": "波寶菠菜（市場分群：角葉菠菜與圓葉菠菜）",
+        "breeder": "興農種苗股份有限公司（波寶菠菜）；角葉／圓葉為農業部官方分群",
+        "year_bred": "查無資料",
+        "traits": "波寶菠菜長勢旺盛。依桃園區農改場教材分群，台灣北部多生產「圓葉菠菜」（葉片卵形、肥厚有皺褶、葉柄短、葉色較深，適合涼爽季），中南部多生產「角葉菠菜」（葉片三角形或狹戟形、葉柄長、耐熱性與產量較佳，為目前市場主流）。",
+        "suitable_seasons": "台灣盛產期為 10 月至翌年 4 月（秋冬為主；北部如桃園八德常於冬季轉作菠菜）。",
+        "story": "菠菜原產中亞至西亞，唐代經絲路傳入中國再引進台灣；早期台灣本土種多為圓葉，因氣候暖化且角葉種產量與耐熱性較佳，現今市場以角葉改良種為大宗。",
+        "sources": [
+          "https://www.hnseeds.com/",
+          "https://fae.moa.gov.tw/files/topics/5026/A02_1.pdf",
+          "https://www.newsmarket.com.tw/blog/216192/"
+        ]
+      }
+    ]
+  },
+  "SA3": {
+    "crop_name": "白蘿蔔",
+    "varieties": [
+      {
+        "variety_name": "白娘（矸仔型）",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "屬於「矸仔（酒瓶形）」蘿蔔，板葉、根型短粗、白皮白肉，根重約 600 公克，晚抽苔、不易老化。生育適溫 18 至 30°C，適合煮湯與多元料理。",
+        "suitable_seasons": "秋、冬季為主（播種適期 9 至 11 月；南投埔里等冷涼區夏季亦有種植）。",
+        "story": "為台灣主流商業矸仔蘿蔔代表品種之一，在南投埔里為種植面積最多的品種。",
+        "sources": [
+          "https://shop.knownyou.com/products/hv-425%E7%99%BD%E5%A8%98%E8%98%BF%E8%94%94",
+          "https://fae.moa.gov.tw/theme_data.php?theme=topics&sub_theme=knowledge&id=4424",
+          "https://www.newsmarket.com.tw/blog/179839/"
+        ]
+      },
+      {
+        "variety_name": "永祥（杙仔型）",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "屬於「杙仔（木樁形）」細長型白蘿蔔，株型中開展、葉無茸毛，鬚根少、水分多、晚空心且抽苔晚。栽培適溫 20 至 30°C，適合煮湯、關東煮、醃漬及曬乾。",
+        "suitable_seasons": "夏、冬季皆有種植（播種適期 8 至 11 月，冬季口感較佳）。",
+        "story": "為台灣常見商業關東煮用蘿蔔品種，彰化二林與苗栗苑裡為主要種植區。",
+        "sources": [
+          "https://shop.knownyou.com/products/hv-328%E7%99%BD%E8%98%BF%E8%94%94%E3%80%8C%E6%B0%B8%E7%A5%A5%E3%80%8D",
+          "https://fae.moa.gov.tw/theme_data.php?theme=topics&sub_theme=knowledge&id=4256",
+          "https://www.newsmarket.com.tw/blog/179839/"
+        ]
+      },
+      {
+        "variety_name": "梅花",
+        "breeder": "台灣傳統栽培類型（地方品種群）",
+        "year_bred": "查無資料",
+        "traits": "外型渾圓飽滿，適合各種煮湯、燉煮與家庭料理，為台灣冬季（11 月至隔年 3 月）常見於新北淡水等地栽培的白蘿蔔類型。",
+        "suitable_seasons": "秋、冬季（11 月至隔年 3 月為主要產季）。",
+        "story": "查無資料",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=133"
+        ]
+      }
+    ]
+  },
+  "FF1": {
+    "crop_name": "絲瓜",
+    "varieties": [
+      {
+        "variety_name": "高雄2號－秋綠",
+        "breeder": "農業部高雄區農業改良場",
+        "year_bred": "查無資料",
+        "traits": "圓筒絲瓜雜交一代（F1）品種，抗萎凋病（但對萎凋病以外之主要病蟲害不具抗性）。秋作播種後約 29 天開雌花、約 43 天即可採收，對日照長短反應不敏感，春夏季長日照下結果率仍高。早熟、節成性高、豐產、不裂果；果實中筒形、果皮綠色且果肩條紋濃、果長約 21 公分、果重約 596 公克，肉質緊密翠綠，烹煮後完整不褐化、無苦味。",
+        "suitable_seasons": "適合秋作，但春、夏季長日照下亦具高結果率。",
+        "story": "高雄區農改場育成並廣泛非專屬授權推廣之主力品種，全台推廣面積累計曾達 500 公頃以上。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=24751&print=Y",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=96",
+          "https://www.tss.org.tw/File/Web16/File/56.pdf"
+        ]
+      },
+      {
+        "variety_name": "東光",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "生長勢旺盛、結果力強，播種至採收約 63 天。果實中筒狀、果型端直、果面光滑、兩端較平、果皮綠色，果長約 24 公分、橫徑約 7.4 公分、果重約 750 公克，果肉烹煮後不變褐色。",
+        "suitable_seasons": "適合台灣秋作及早春栽培。",
+        "story": "查無資料",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=24751&print=Y"
+        ]
+      },
+      {
+        "variety_name": "東光二號",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "植株生育強健，播種至採收約 58 天。果實中筒狀、果型端直、果臍小、果皮淡綠色，果長約 23 公分、橫徑約 6.6 公分、果重約 450 公克，肉質細緻，烹煮後不變褐色。",
+        "suitable_seasons": "全年可栽培。",
+        "story": "查無資料",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=24751&print=Y"
+        ]
+      },
+      {
+        "variety_name": "粗鱗種（代表選系：阿順1號）",
+        "breeder": "台灣地方品種（阿順1號為農民自粗鱗種中選育）",
+        "year_bred": "查無資料",
+        "traits": "晚生、葉片大，抗萎凋病，果形端正、果皮深綠色，適收期果重 600 至 800 公克，豐產且果肉煮後柔軟；缺點為長日結果率較低、裂果率較高，且低溫期部分系統果肉煮後易褐化。",
+        "suitable_seasons": "春、夏、秋季為主。",
+        "story": "為台灣中南部歷史悠久的地方品種，其中由農民選拔出的「阿順1號」在市場上頗具名氣。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=24751&print=Y"
+        ]
+      }
+    ]
+  },
+  "74": {
+    "crop_name": "小番茄",
+    "varieties": [
+      {
+        "variety_name": "玉女",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "2000 年育成",
+        "traits": "非停心型高性植株，早生、生育強，抗萎凋病（Race 1）。秋作播種至開始採收約 90 天；花序多梗，每穗可結 14 至 50 果，單株產量約 6 公斤。果實長橢圓形、色澤鮮紅亮麗、單果重約 16 至 18 公克，果皮極薄、肉質細緻、糖度可達 9.3 至 9.6°Brix 以上，貯運性佳，但露天栽培遇雨易裂果，適合溫網室設施栽培。",
+        "suitable_seasons": "秋、冬季至早春為主（設施栽培為大宗）。",
+        "story": "玉女推出初期因露天栽培遇雨極易裂果而遭農民詬病，但隨著台灣溫網室設施栽培普及克服裂果問題後，憑藉極致皮薄高甜度在北農拍出高價，搖身一變成為台灣小果番茄的絕對主力品種；同期育成的還有黃色「金童」與粉紅色「小春」。",
+        "sources": [
+          "https://book.tndais.gov.tw/Other/2013tomato/speech2.pdf",
+          "https://www.agriharvest.tw/archives/108882/",
+          "https://www.newsmarket.com.tw/blog/161950/"
+        ]
+      },
+      {
+        "variety_name": "聖女",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "1990 年育成",
+        "traits": "植株高、早生高產，耐番茄嵌紋病毒病（TMV），抗萎凋病、葉斑病及晚疫病。播種至採收約 90 天；果實長橢圓形、果皮鮮紅、單果重約 14 至 18 公克，糖度可達 9.8 至 10°Brix，皮薄多汁、酸甜平衡，種子少、不易裂果且耐貯運。",
+        "suitable_seasons": "秋、冬季（最佳播種期為 9 月至翌年 1 月）。",
+        "story": "早期國外引進的小番茄硬度高、甜度低，台灣消費者並無生食習慣；直到農友種苗於 1990 年育成「聖女」小番茄，才正式打開台灣小果番茄當作水果生食的市場，現今「聖女」已成為該果型小番茄的統稱。",
+        "sources": [
+          "https://www.agriharvest.tw/archives/108882/",
+          "https://www.newsmarket.com.tw/blog/161950/",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=87"
+        ]
+      },
+      {
+        "variety_name": "橙蜜香",
+        "breeder": "生生種子公司",
+        "year_bred": "查無資料",
+        "traits": "果色初熟時呈均勻橙黃色且無綠色雜斑，完熟轉橙紅色；果皮薄、果肉厚、耐裂果性強、耐貯運，甜度高（食農教育平臺評比甜度僅次於玉女，高於聖女），適合生食。",
+        "suitable_seasons": "秋、冬季為主（主要產期為冬季至隔年春季）。",
+        "story": "為台灣極具代表性的橙黃色小果番茄商業品種，尤以高雄美濃產區最具知名度。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=87",
+          "https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&id=479296"
+        ]
+      },
+      {
+        "variety_name": "臺南亞蔬19號",
+        "breeder": "農業部臺南區農業改良場與亞蔬－世界蔬菜中心合作育成",
+        "year_bred": "查無資料",
+        "traits": "具耐熱、抗病特性之紅色小果番茄改良品種，可克服高溫逆境，於夏季進行栽培以穩定市場供應。",
+        "suitable_seasons": "夏季亦可栽培（全年調配）。",
+        "story": "由公部門農改場與亞蔬中心合作選育，目標為解決台灣夏季高溫不易種植小番茄的瓶頸。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=87",
+          "https://book.tndais.gov.tw/Other/2013tomato/speech2.pdf"
+        ]
+      }
+    ]
+  },
+  "LA1": {
+    "crop_name": "高麗菜（甘藍）",
+    "varieties": [
+      {
+        "variety_name": "初秋",
+        "breeder": "日本瀧井種苗公司（Takii Seed）",
+        "year_bred": "1953 年引入台灣（原始育成年份查無資料）",
+        "traits": "軟種普通甘藍，相對耐熱，生育適溫 15 至 25°C，定植後約 60 至 80 天採收（依季節而異）。葉球略扁圓（低溫時略尖）、包球蓬鬆、葉片柔軟、含水量高、口感甜脆，最適合快炒與火鍋，但不耐長期貯藏。",
+        "suitable_seasons": "平地秋、冬季（11 月至隔年 4、5 月），高冷地夏、秋季（5 至 11 月）。",
+        "story": "1953 年由捷發種子行引入台灣、1954 年由台灣茂生公司取得代理權，憑藉優異的甜嫩口感與適應力，70 餘年來穩居台灣高麗菜批發市場成交量冠軍，被農糧署封為「天菜隊長」。",
+        "sources": [
+          "https://www.newsmarket.com.tw/blog/199070/",
+          "https://fae.moa.gov.tw/theme_data.php?theme=news&sub_theme=hot_news&id=2403",
+          "https://www.tcdares.gov.tw/files/tdais/web_structure/11785/5004.pdf"
+        ]
+      },
+      {
+        "variety_name": "雪翠（雪翠2號）",
+        "breeder": "台灣農生種子行（農生種苗）",
+        "year_bred": "查無資料",
+        "traits": "軟種尖頭型甘藍，耐黑腐病、抗病力佳、產量高、生長勢強。定植後春秋高溫期約 58 天、冬季低溫期約 80 天可採收；葉球呈尖桃形、色澤鮮綠、含水量高、質地較初秋更細緻清脆，適合切絲生食與快炒。",
+        "suitable_seasons": "平地秋、冬季（9 至 2 月為栽培適期），高冷地夏季亦可種植。",
+        "story": "源自台灣百年老店「農生種子行」從純進口代理轉型上游自主育種的代表作，成功建立全國供應鏈，被農糧署稱為「天菜女神」。",
+        "sources": [
+          "https://www.agriharvest.tw/archives/108893/",
+          "https://fae.moa.gov.tw/theme_data.php?theme=news&sub_theme=hot_news&id=2403"
+        ]
+      },
+      {
+        "variety_name": "臺中2號",
+        "breeder": "農業部臺中區農業改良場",
+        "year_bred": "2010 至 2013 年間育成（民國 99 至 102 年間）",
+        "traits": "耐熱軟種甘藍，中早生，結球性佳、球形端正，適口性與甜度良好，耐熱性優於初秋與雪翠，可供平地夏季炒食栽培。",
+        "suitable_seasons": "平地春末至秋季（國曆 4 至 10 月高溫期表現佳）。",
+        "story": "因應台灣平地夏季高溫導致初秋等品種不易結球，臺中區農改場育成此國產耐熱軟種，截至 2020 年種植面積已達 1,800 公頃。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=1&type=13181&keyword=&id=287556",
+          "https://ncsd.ndc.gov.tw/_ofu/VDR/45b14ce3-057c-4557-b2b6-8a1dd3279bb8/VDR.pdf?ec94f650-a58f-4bb7-be8c-02b3b2fc1176"
+        ]
+      },
+      {
+        "variety_name": "臺中3號",
+        "breeder": "農業部臺中區農業改良場",
+        "year_bred": "2024 年發表並取得植物品種權（自 2012 年起歷時 10 年育成）",
+        "traits": "耐熱一代雜交（F1）硬種圓球型甘藍，抗黃葉病。屬早收品種，幼苗定植約 65 天可採收，平均球重約 616 公克（冷涼期可達 700 至 800 公克），平地夏季高溫下良率優於傳統硬種「228」；口感嫩脆、軟硬適中，0 至 4°C 冷藏可貯放 3 個月以上，兼顧加工、切絲生食、快炒與外銷。",
+        "suitable_seasons": "平地夏季高溫期及全年皆可栽培。",
+        "story": "為解決台灣夏季加工用硬種高麗菜缺口並降低對國外種子的依賴，臺中區農改場費時 10 年育成此自有耐熱抗病品種。",
+        "sources": [
+          "https://www.agriharvest.tw/archives/118787/",
+          "https://www.newsmarket.com.tw/blog/210524/"
+        ]
+      }
+    ]
+  },
+  "FD1": {
+    "crop_name": "小黃瓜（花胡瓜／小胡瓜）",
+    "varieties": [
+      {
+        "variety_name": "文燕",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "多雌性、單為結果率高，植株強健、早生豐產、良果率高。播種至始收約 32 天；果皮濃綠、果肉淡綠、果實直順整齊，果長約 25 公分、果寬約 2.5 公分、果重約 150 公克，適合涼拌、醃製、生食與拌炒。",
+        "suitable_seasons": "台灣適播期為 3 至 11 月（北部露地與設施約 3 月中旬至 9 月中旬為主）。",
+        "story": "為農業部食農教育平臺列舉之台灣常見小胡瓜商業品種之一。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=99",
+          "https://fae.moa.gov.tw/files/topics/1161/A02_2.pdf"
+        ]
+      },
+      {
+        "variety_name": "種苗2號－青寶",
+        "breeder": "農業部種苗改良繁殖場",
+        "year_bred": "2008 年取得植物品種權（民國 97 年育成）",
+        "traits": "溫室型雜交小黃瓜，具單為結果性（不需授粉即可結果），耐熱性強、對病蟲害忍耐度高。夏季設施內可正常生育，產量極高（栽培管理良好時單株可產約 100 果），果皮光滑無刺，適合生食、沙拉及拌炒。",
+        "suitable_seasons": "全年皆宜，特別適合夏季溫網室設施栽培。",
+        "story": "為台灣政府研究單位育成的第一個雜交小黃瓜品種，打破過往台灣市面小黃瓜 95% 以上仰賴以色列與日本進口品種的局面，並克服夏季高溫減產問題。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&sub_theme=variety&id=52942",
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=43165&sub_theme=attention",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=99"
+        ]
+      },
+      {
+        "variety_name": "臺南1號",
+        "breeder": "農業部臺南區農業改良場",
+        "year_bred": "2010 年完成命名（民國 99 年）",
+        "traits": "具雌花節成性及單為結果特性，果色翠綠、果皮條溝不明顯、果面有刺，果長 22 至 23 公分、平均果重 90 至 100 公克，產量高（每 0.1 公頃約 6 公噸），冬季低溫下仍具良好表現。",
+        "suitable_seasons": "全年可栽培（特別針對台灣冬季低溫及東北季風氣候進行選育）。",
+        "story": "原品系代號為 YC育04，自 2005 年起經組合力檢定與區域試驗，於 2010 年正式命名推廣。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&sub_theme=variety&id=54081",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=99"
+        ]
+      }
+    ]
+  },
+  "FN1": {
+    "crop_name": "四季豆（菜豆）",
+    "varieties": [
+      {
+        "variety_name": "臺中5號",
+        "breeder": "農業部臺中區農業改良場",
+        "year_bred": "2013 年前後發表（民國 99 至 102 年間育成）",
+        "traits": "蔓性、中早生，播種後約 50 天開花、60 天可開始採收。結莢性佳，每花序可結 4 至 6 莢、產量高；最大特色為嫩莢「無筋絲」，料理前免去撕絲工序，莢型圓長、表面光滑、莢色淡綠、肉質細密且甜度高。",
+        "suitable_seasons": "冬、春季及涼爽季節為主（平地秋末至春季，夏季以高冷地為主）。",
+        "story": "親本源於 1992 年臺中區農改場自美國農業部引進之種源 PI1924-S-5，經五個世代純系選拔與區域試驗育成，主打「不用去筋絲」的省工料理體驗。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=1&type=13330&keyword=&id=282422",
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=1&type=13181&keyword=&id=287556"
+        ]
+      },
+      {
+        "variety_name": "臺中2號",
+        "breeder": "農業部臺中區農業改良場",
+        "year_bred": "2014 年前育成（2014 年公告非專屬授權移轉）",
+        "traits": "為農業部農業試驗所試驗中表現優良之菜豆品種，適合台灣氣候商業栽培（詳細抗病與天數數據查無資料）。",
+        "suitable_seasons": "平地秋、冬、春季，高冷地夏季。",
+        "story": "由臺中區農改場育成並於 2014 年辦理品種非專屬授權移轉予種苗業者推廣。",
+        "sources": [
+          "https://tatm.moa.gov.tw/Home/EPaperTempShowHistory.aspx?etmno=260",
+          "https://www.tari.gov.tw/scholars/100up/4-%E5%B9%B4%E5%A0%B1/112%E5%B9%B4-1140124/112%E5%B9%B4%E5%B9%B4%E5%A0%B1(%E5%85%A8%E6%9B%B8)-%E5%A3%93%E7%B8%AE.pdf"
+        ]
+      },
+      {
+        "variety_name": "臺中1號（市場主流類型：敏豆、粉豆、醜豆）",
+        "breeder": "農業部臺中區農業改良場（臺中1號）；粉豆、醜豆主要源自 Kentucky Wonder 系統",
+        "year_bred": "查無資料",
+        "traits": "臺中1號屬蔓性菜豆，具連續開花、生長期長、產量高等優點；台灣市面四季豆依莢形細分為「敏豆」（圓莢、細長平順）、「粉豆」（圓莢、飽滿）、「醜豆」（扁莢、豆仁微突、厚而軟嫩），一般播種後約 40 天開花、花後 10 至 15 天採收。",
+        "suitable_seasons": "四季豆較不耐熱，主要產期為平地秋、冬、春季，高冷地為夏季。",
+        "story": "查無資料",
+        "sources": [
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=1&type=13330&keyword=&id=282422"
+        ]
+      }
+    ]
+  },
+  "SE6": {
+    "crop_name": "青蔥",
+    "varieties": [
+      {
+        "variety_name": "蘭陽一號（青玉）",
+        "breeder": "農業部花蓮區農業改良場",
+        "year_bred": "1994 年 2 月 25 日審查命名（民國 83 年）",
+        "traits": "四季蔥改良品種，分株種植至採收約 90 天。植株直立、開張度小、適合密植，肥料需求較低，分支適當；較耐熱，高溫多濕夏季每公頃產量仍達 30 公噸。蔥白長 15 至 22 公分且潔白不帶土黃，葉色青翠；但對紫斑病、小粒菌核病、赤銹病不具抗性，耐濕不耐乾且不適長期連作。",
+        "suitable_seasons": "適合宜蘭、大台北及桃園等北部多雨地區全年生產。",
+        "story": "花蓮區農改場自 1985 年起自宜蘭地方品系選拔，命名「青玉」象徵蔥葉青翠、蔥白如玉；推廣後在宜蘭縣市占率一度高達九成，並成為許多現今地方栽培品系的源頭。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=23357",
+          "https://fae.moa.gov.tw/theme_data.php?theme=topics&sub_theme=knowledge&id=4351"
+        ]
+      },
+      {
+        "variety_name": "蘭陽4號",
+        "breeder": "農業部花蓮區農業改良場",
+        "year_bred": "2008 年 5 月 6 日取得植物品種權（自 1992 年起選育）",
+        "traits": "四季蔥品種，分株種植至採收約 85 至 107 天（平均約 90 天）。株高約 70 公分、平均分蘗數 8.2 支，蔥白長約 20 公分、寬約 1.1 公分、雪白美觀；春季不易開花，適合分株無性繁殖。較蘭陽一號更耐熱高產（晚春至夏季每公頃達 26 至 38 公噸，秋作平均 31.4 公噸），且較耐軟腐病及甜菜夜蛾危害。",
+        "suitable_seasons": "全年皆適合栽培，適種區域包括宜蘭、花蓮、台北及台中等地。",
+        "story": "為因應全球暖化導致夏季青蔥減產與價格劇烈波動，花蓮區農改場歷時 16 年選育出更耐熱耐濕的優良品種。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&id=52943"
+        ]
+      },
+      {
+        "variety_name": "桃園3號",
+        "breeder": "農業部桃園區農業改良場（樹林分場）",
+        "year_bred": "查無資料",
+        "traits": "四季蔥改良品種，具晚抽苔、低抽苔性、抽苔期短及產量高等特性，能避免春季開花導致蔥管老化。",
+        "suitable_seasons": "適合北部地區秋、冬、春季及周年栽培。",
+        "story": "為桃園區農改場針對北部青蔥春季易抽苔開花影響品質的問題所選育。",
+        "sources": [
+          "https://www.tydares.gov.tw/ws.php?id=7363",
+          "https://health.ltn.com.tw/article/breakingnews/4093527"
+        ]
+      },
+      {
+        "variety_name": "桃園4號",
+        "breeder": "農業部桃園區農業改良場（樹林分場）",
+        "year_bred": "查無資料",
+        "traits": "耐熱高品質四季蔥改良品種，特色為蔥白長、莖粗、耐熱性佳，適合夏季高溫多濕環境與周年栽培。",
+        "suitable_seasons": "適合夏季及全年栽培。",
+        "story": "桃園區農改場為解決台灣夏季高溫多濕導致青蔥生育不良、菜價高漲所育成之夏季栽培專用品種。",
+        "sources": [
+          "https://www.tydares.gov.tw/ws.php?id=7363",
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=1&type=13194&keyword=&id=393817",
+          "https://health.ltn.com.tw/article/breakingnews/4093527"
+        ]
+      }
+    ]
+  },
+  "LO1": {
+    "crop_name": "地瓜葉（葉用甘藷）",
+    "varieties": [
+      {
+        "variety_name": "桃園2號",
+        "breeder": "農業部桃園區農業改良場",
+        "year_bred": "1998 年育成",
+        "traits": "葉菜專用甘藷品種（塊根白皮白肉，不以收穫地瓜為主），莖蔓半直立性適合機械採收，再生力強、產量高、無茸毛。最大特色為不需去除莖及葉柄表皮即可煮食，纖維化少、質地細嫩、無苦澀味與甘藷腥味，蒸炒烹煮後莖葉不易褐變。",
+        "suitable_seasons": "全年可栽培（春、夏、秋季生長最旺盛）。",
+        "story": "為台灣第一個正式育成的葉菜專用地瓜品種，顛覆過去民眾食用一般塊根地瓜粗硬藤葉或僅作飼料的印象，成功開拓台灣夏季耐風雨蔬菜市場。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=429",
+          "https://www.moa.gov.tw/ws.php?id=6176",
+          "https://kmweb.moa.gov.tw/knowledge_view.php?id=13032"
+        ]
+      },
+      {
+        "variety_name": "臺農71號",
+        "breeder": "農業部農業試驗所嘉義農業試驗分所",
+        "year_bred": "查無資料",
+        "traits": "葉菜專用甘藷品種，株型半直立、莖葉向上生長，適合機械採收。生長快速且再生力極強，夏季約 7 至 14 天即可再次採收；對病蟲害及颱風豪雨的抗性佳，幾乎不需使用農藥。葉片質地細柔，不需剝皮即可煮食，煮後不易變色。",
+        "suitable_seasons": "全年可栽培，特別適合夏季高溫多雨及颱風災後快速復耕供應。",
+        "story": "與桃園2號並列台灣唯二正式命名的葉用甘藷品種，為台灣夏季颱風後紓解菜價波動的重要救援葉菜。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=429",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=1",
+          "https://kmweb.moa.gov.tw/knowledge_view.php?id=13032"
+        ]
+      }
+    ]
+  },
+  "LI5": {
+    "patch_2026_12_10": "第五批補件 W1：由原先誤植之福山萵苣（大陸妹／本島圓葉）全面改為 A 菜（尖葉萵苣／本島尖葉）資料。",
+    "crop_name": "油麥菜（A 菜／尖葉萵苣）",
+    "official_named_cultivar_note": "經查農業部資料庫，台灣查無獨立育成命名之尖葉萵苣商業品種，實務以本島尖葉地方品種群與種苗商流通之尖葉萵苣種子為主。",
+    "varieties": [
+      {
+        "variety_name": "本島尖葉萵苣（A 菜／地方栽培種）",
+        "breeder": "台灣地方栽培品種群（查無單一育成單位）",
+        "year_bred": "查無資料",
+        "traits": "學名 Lactuca sativa，又名 A 菜、萵仔菜、媚仔菜、劍菜、鵝仔菜。屬不結球尖葉型萵苣，葉片青綠色、狹長且葉尖明顯，與圓葉型的福山萵苣（大陸妹）不同。依高雄區農改場旗南分場試驗，夏季簡易網室生育日數約 23～25 天（較露地縮短 2～5 天），產量較露地平均增加約 35%，具輕度耐濕性。",
+        "suitable_seasons": "全年皆可生產。",
+        "story": "台語俗稱「萵仔菜（音近 A 菜）」或「媚仔菜」，因葉片帶微苦甘香氣較不易招蟲，是台灣最經典的平價日常葉菜之一。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=600",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=316",
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=2&type=12937&keyword=&id=19753"
+        ]
+      },
+      {
+        "variety_name": "農友種苗－尖葉萵苣（A 菜）",
+        "breeder": "農友種苗股份有限公司（商業流通種子品項）",
+        "year_bred": "查無資料",
+        "traits": "台灣市面流通之尖葉型不結球萵苣商業種子，葉片細長翠綠、生長快速，適合平地露地與簡易網室週年栽培。",
+        "suitable_seasons": "全年皆可栽培。",
+        "story": "查無資料",
+        "sources": [
+          "https://kmweb.moa.gov.tw/subject/subject.php?id=600"
+        ]
+      }
+    ]
+  },
+  "FI2": {
+    "crop_name": "麻荸茄（麻糬茄／長茄）",
+    "varieties": [
+      {
+        "variety_name": "麻糬長茄（麻芝茄）",
+        "breeder": "台灣地方品種（中部彰化一帶為主要栽培與留種區）",
+        "year_bred": "查無資料",
+        "traits": "株形直立、枝幹較細、葉片薄而稍小、花紫紅色、無刺、耐熱性強、結果率高。果形細長稍彎曲、尾尖，一般果長 30 至 35 公分（夏季管理良好可達 40 至 60 公分），果色深紫光亮（高溫期轉紫紅色），皮薄嫩、果肉軟嫩、甜度較高，適合蒸煮或炸食。",
+        "suitable_seasons": "適合春作種植（1 至 3 月播種定植，夏秋季為主要產季）。",
+        "story": "為台灣栽培面積最大、鮮食消費量最多的茄子類型；民間流傳「南胭脂、中麻糬，四季皆有茄可嘗」，意指中部春夏產麻糬茄，與南部秋冬產胭脂茄（屏東長茄、高雄2號）接力供應全台。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=111",
+          "https://www.kdais.gov.tw/files/kdais/web_structure/5374/261.pdf"
+        ]
+      },
+      {
+        "variety_name": "高雄2號－紫娘",
+        "breeder": "農業部高雄區農業改良場",
+        "year_bred": "2001 年 5 月正式命名推廣（民國 90 年）",
+        "traits": "一代雜交（F1）品種，直立型、生長強健旺盛，耐熱性較屏東長茄強，且具抗青枯病特性。花序著生 3 至 7 朵花、結果率強、產量高；果形細長而直，果長約 35 至 40 公分（秋冬至早春可達 45 至 50 公分），果皮亮麗深紫色，口感細嫩、風味佳。",
+        "suitable_seasons": "適合秋作種植（8 至 9 月定植，11 月至翌年 4 月盛產）。",
+        "story": "高雄區農改場歷時 6 年以屏東長茄自交系為母本、高雄1號為父本雜交育成，推廣面積逾 300 公頃，並於 2007 年完成境外授權至日本九州地區推廣種植。",
+        "sources": [
+          "https://www.kdais.gov.tw/files/kdais/web_structure/5374/261.pdf",
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=111",
+          "https://book.tndais.gov.tw/Other/2008biotech/3-1-%E7%86%B1%E5%B8%B6%E8%94%AC%E6%9E%9C%E6%96%B0%E5%93%81%E7%A8%AE%E9%96%8B%E7%99%BC%E5%8F%8A%E5%A2%83%E5%A4%96%E6%8E%88%E6%AC%8A.pdf"
+        ]
+      },
+      {
+        "variety_name": "屏東長茄",
+        "breeder": "台灣地方品種（高屏地區為主）",
+        "year_bred": "查無資料",
+        "traits": "屬傳統胭脂茄類型長茄，採收期長（南部 5 至 6 月播種、7 至 8 月定植，9 月起可連續採收至翌年 4 月），1 至 3 月品質最佳；果實細長、色澤紫紅，適合各式炒煮料理，但耐熱性略遜於高雄2號。",
+        "suitable_seasons": "秋、冬季為主（高屏主力，春夏季中北部亦可搭配栽培）。",
+        "story": "為台灣經典地方長茄品種，亦是育成「高雄2號－紫娘」的母本來源。",
+        "sources": [
+          "https://www.kdais.gov.tw/files/kdais/web_structure/5374/261.pdf",
+          "https://fae.moa.gov.tw/theme_data.php?theme=topics&sub_theme=knowledge&id=39"
+        ]
+      }
+    ]
+  },
+  "FG1": {
+    "crop_name": "白玉苦瓜",
+    "varieties": [
+      {
+        "variety_name": "月華",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "白皮大苦瓜商業品種，早生、植株生長強健，粗瘤、果實碩大肥長、腰身豐滿、肉厚，單果重約 600 至 700 公克，苦味較淡且果肉厚實回甘。",
+        "suitable_seasons": "台灣北部播種適期為 3 至 6 月，中部 2 至 9 月，南部 2 至 10 月（全年可產）。",
+        "story": "農業部苦瓜教材明確列舉「月華」與「秀月」、「大美珠」、「雪寶」、「日寶」、「日華」、「日輝」等為台灣白玉苦瓜產區主力商業品種（白玉苦瓜占台灣苦瓜總產量 75% 以上）。",
+        "sources": [
+          "https://www.knownyou.com/tw/product-detail/133/",
+          "https://fae.moa.gov.tw/files/topics/3002/A02_2.pdf"
+        ]
+      },
+      {
+        "variety_name": "白玉蘋",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "2022 年前育成推出（2022 年刊登於《園藝之友》）",
+        "traits": "白皮蘋果型苦瓜，播種至採收約 68 天，適宜生長溫度 20 至 32°C。著果期早、著果量大、果實一致性高、產量豐盛且收穫期長；果實短橢圓心形如蘋果，長約 15 公分、寬約 10 公分、果重約 500 公克，果色潔白、瘤粒大而飽滿，口感爽脆、苦味較淡。連作地可搭配絲瓜根砧嫁接以增強抗病力。",
+        "suitable_seasons": "平地適合稍冷涼的 2 至 5 月或降溫期的 8 至 10 月（高溫易生熱障礙）。",
+        "story": "農友種苗為突破傳統白皮大苦瓜果型過大、著果較慢的市場限制，研發出小巧討喜、適合小家庭消費的蘋果型白玉苦瓜。",
+        "sources": [
+          "https://www.knownyou.com.tw/DownloadFile?filename=Glbyhz5lr0.pdf&filepath=upload/gardener&filetype=PDF&viewonly=N"
+        ]
+      },
+      {
+        "variety_name": "蘋果苦瓜（民間選育白皮短果種；另列大美珠等商業種）",
+        "breeder": "台灣民間育種者（如彰化農友吳秋榮等選育）；大美珠為農生種苗主力商業種",
+        "year_bred": "查無資料",
+        "traits": "果形呈短圓筒形或長球形，果長在 20 至 25 公分以內，果色潔白淡雅，表面具珍珠瘤粒與不完全肋條突起；入口甘醇微苦、清脆富果香，適合生食、打汁或涼拌，但單位面積產量較傳統長型白玉苦瓜略低。",
+        "suitable_seasons": "北部 3 至 6 月播種，夏秋季為主要產期。",
+        "story": "因外型酷似蘋果且苦味低，近年廣受年輕消費族群與生機飲食市場歡迎。",
+        "sources": [
+          "https://fae.moa.gov.tw/files/topics/3002/A02_2.pdf",
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&sub_theme=agri_life&id=52467",
+          "https://www.kdais.gov.tw/ws.php?id=3329"
+        ]
+      }
+    ]
+  },
+  "FY6": {
+    "crop_name": "甜玉米",
+    "varieties": [
+      {
+        "variety_name": "華珍",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "熱帶型黃色超甜玉米，耐高溫、耐高濕，植株強健、抗病性佳、產量高且好管理，播種至採收約 70 至 75 天。籽粒果皮較厚（市場俗稱「甜硬殼」），甜度與保鮮度佳，煮湯、水煮、冷凍加工皆宜。",
+        "suitable_seasons": "全年皆可栽培。",
+        "story": "台灣早期引進的美日甜玉米多不耐夏季高溫高濕，易染銹病與葉斑病；農友種苗推出「華珍」後迅速成為台灣市占率最高的甜玉米霸主（全盛期占拍賣市場交易量逾六成）。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=151",
+          "https://book.tndais.gov.tw/Magazine/mag44-5.htm"
+        ]
+      },
+      {
+        "variety_name": "臺南26號",
+        "breeder": "農業部臺南區農業改良場",
+        "year_bred": "2011 年 1 月 6 日命名（民國 100 年）",
+        "traits": "單雜交耐熱超甜玉米（帶有 sh2 基因），對葉斑病及銹病達「抗」級，抗倒伏、穗位適中、適合有機栽培。中熟品種，春作採收期 73 至 90 天、秋作 74 至 113 天；果穗碩大整齊，每公頃含苞葉鮮穗產量可達 23,000 公斤（較華珍增產 47%）。籽粒可溶性固形物達 14 至 16°Brix，鮮嫩可口且耐貯藏。",
+        "suitable_seasons": "四季均可種植。",
+        "story": "原品系代號 PSC952052，以美國夏威夷大學引進品系自交系為母本、市售品種國維自交系為父本雜交選育，旨在提供台灣農民兼具高產、抗病與優異風味的本土超甜玉米品種。",
+        "sources": [
+          "https://book.tndais.gov.tw/RBulletin/paper58-2.htm",
+          "https://fae.moa.gov.tw/theme_data.php?theme=topics&sub_theme=knowledge&id=4656"
+        ]
+      },
+      {
+        "variety_name": "白龍王（市場俗稱超甜白／水果玉米）",
+        "breeder": "國外引進商業品種（詳細育成公司查無資料）",
+        "year_bred": "查無資料",
+        "traits": "白色超甜玉米，株高約 160 至 165 公分、穗位高 45 至 50 公分、果穗長 18 至 20 公分，果皮極薄多汁，甜度可達 16 至 17°Brix，適合鮮食或微燙食用。",
+        "suitable_seasons": "秋、冬、春季涼爽期為主（高溫多濕期病蟲害壓力較高）。",
+        "story": "以高甜度與細緻薄皮聞名，俗稱水果玉米，在台北果菜消費市場頗受重視口感的消費者青睞。",
+        "sources": [
+          "https://fae.moa.gov.tw/theme_data.php?theme=topics&sub_theme=knowledge&id=4656",
+          "https://book.tndais.gov.tw/Magazine/mag44-5.htm"
+        ]
+      },
+      {
+        "variety_name": "興農236",
+        "breeder": "興農種苗引進／推廣之商業品種（美日系甜軟殼系統）",
+        "year_bred": "查無資料",
+        "traits": "屬「甜軟殼」黃色甜玉米，籽粒果皮薄、質地柔軟、食味品質優於甜硬殼品種，但較不耐台灣夏季高溫高濕環境，4 至 8 月栽培易感染銹病與葉斑病。",
+        "suitable_seasons": "秋、冬季及早春（9 月至翌年 3 月為主要栽培適期）。",
+        "story": "為早期繼臺南15號之後引進並領先台灣甜軟殼鮮食市場的代表性品種之一。",
+        "sources": [
+          "https://book.tndais.gov.tw/Magazine/mag44-5.htm"
+        ]
+      }
+    ]
+  },
+  "SB2": {
+    "crop_name": "胡蘿蔔",
+    "varieties": [
+      {
+        "variety_name": "彩譽（彩誉）",
+        "breeder": "日本種苗公司（詳細公司名查無資料）",
+        "year_bred": "約 2013 年前後引進台灣（原始育成年份查無資料）",
+        "traits": "早生種，好照顧、產量高；表皮與肉質均呈濃紅色，皮肉邊界不明顯，根長約 16 至 19 公分、尾端渾圓（採收儲運不易斷裂），肉質細緻、草腥味不明顯，口感與風味佳，以供應鮮銷為主。",
+        "suitable_seasons": "秋、冬季栽培（台灣主要播種期為秋季，產季 10 月至翌年 4 月）。",
+        "story": "約十餘年前引進台灣後，因栽培適應力與產量表現優於逐漸退化的向陽品種，短短數年便全面躍升為台灣目前市面最主流的胡蘿蔔流通品種。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=100",
+          "https://www.newsmarket.com.tw/blog/183188/",
+          "https://book.tndais.gov.tw/Newslett/news297.pdf"
+        ]
+      },
+      {
+        "variety_name": "向陽2號",
+        "breeder": "日本種苗公司（詳細公司名查無資料）",
+        "year_bred": "2002 年後由雲林斗南鎮農會引進台灣（原始育成年份查無資料）",
+        "traits": "根形整齊度高、大小適中、色澤鮮豔、外觀圓潤，纖維質少且甜度高，生吃熟食皆宜，且耐貯藏，適合冷藏調節與外銷。",
+        "suitable_seasons": "秋、冬季栽培。",
+        "story": "2002 年台灣加入 WTO 後，雲林斗南鎮農會為活化休耕農地，自日本引進當時台灣無人種植的「向陽2號」，並首創作物條碼追溯系統，不僅成功回銷日本，更啟發了台灣農政單位後續推動「產銷履歷」制度。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=100",
+          "https://www.dnrice.org/blogs/%E5%AA%92%E9%AB%94%E5%A0%B1%E5%B0%8E/news01"
+        ]
+      },
+      {
+        "variety_name": "新黑田五寸",
+        "breeder": "日本八江農藝育成（日本黑田系統）",
+        "year_bred": "查無資料",
+        "traits": "早生種，根長約 18 公分、根徑約 4 公分，長圓錐形、外皮光滑、心部細小不明顯、表皮與肉質均鮮紅。肉質細、富甜味、產量高（每 0.1 公頃約 3,000 至 4,000 公斤），但較不耐長時間貯藏，以鮮銷為主。生育適溫 16 至 21°C。",
+        "suitable_seasons": "秋、冬季（播種期為 7 月下旬至 9 月下旬）。",
+        "story": "早期引進台灣後在短短兩年內即取代美國 6811 等舊品種，成為台灣數十年來最經典的鮮銷胡蘿蔔代表品種之一。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS01&id=100",
+          "https://book.tndais.gov.tw/Brochure/pub2-8.htm",
+          "https://kmweb.moa.gov.tw/redirect_files.php?id=99704"
+        ]
+      }
+    ]
+  },
+  "FK5": {
+    "crop_name": "青椒（甜椒）",
+    "varieties": [
+      {
+        "variety_name": "翠綠星",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "植株高性，中耐馬鈴薯 Y 病毒病（PVY），最適溫度 20 至 30°C，播種至採收約 80 天。果實長筒形、果長約 18 公分、果寬約 6.2 公分、單果重約 190 公克、果肉厚約 0.45 公分，青熟果青綠色（完熟轉紅），儲運性中等，品質細嫩，適合炒食或作沙拉用。",
+        "suitable_seasons": "平地 8 至 9 月播種（秋冬季產），高冷地 1 至 3 月播種（春夏季產）。",
+        "story": "查無資料",
+        "sources": [
+          "https://www.knownyou.com/tw/product-detail/182/",
+          "https://www.knownyou.com/tw/product/58/128/"
+        ]
+      },
+      {
+        "variety_name": "大同仔（傳統綠果青椒）",
+        "breeder": "台灣早期引入並普遍栽培之傳統商業類型",
+        "year_bred": "台灣光復（1945 年）後普遍推廣栽培",
+        "traits": "以青熟期採收為主的傳統甜椒，果肉脆嫩、帶有濃郁青椒香氣，適合大火快炒。北部地區適合春季氣溫轉暖後播種育苗，中南部以秋冬季為主。",
+        "suitable_seasons": "平地秋、冬、春季，高冷地夏季（台灣全年皆有不同產區供應）。",
+        "story": "番椒於 17 世紀初隨歐洲東進貿易引進台灣，但直到二戰後台灣農民才普遍栽培不具辣味的甜椒，早期即以俗稱「大同仔」的青椒為主力，直到民國 80 年代後才由荷蘭引進彩色甜椒。",
+        "sources": [
+          "https://fae.moa.gov.tw/map/food_item.php?type=AS08&id=82",
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=production_map&id=41"
+        ]
+      },
+      {
+        "variety_name": "叮噹甜椒（小型青椒）",
+        "breeder": "興農種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "迷你型青椒，株型直立，第 13 節左右開始結果，不宜溫室栽培。果色濃綠有光澤，單果重約 25 至 30 公克、果長約 7 至 8 公分、肩幅約 3.5 公分、果肉厚約 2 毫米。",
+        "suitable_seasons": "春、秋季及平地冬季（溫暖乾燥氣候為佳）。",
+        "story": "查無資料",
+        "sources": [
+          "https://www.hnseeds.com/seed/gs0710.html",
+          "https://www.hnseeds.com/seed/gs.html"
+        ]
+      },
+      {
+        "variety_name": "星光甜椒（及世界王大甜椒）",
+        "breeder": "興農種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "星光甜椒特色為果肉厚、甜度高；世界王大甜椒則發育旺盛、栽培容易，為國內常見之甜椒／青椒商業種子品項。",
+        "suitable_seasons": "平地秋、冬、春季，北部春作及高冷地夏季。",
+        "story": "查無資料",
+        "sources": [
+          "https://www.hnseeds.com/seed/gs.html"
+        ]
+      }
+    ]
+  },
+  "LP1": {
+    "crop_name": "香菜（芫荽）",
+    "varieties": [
+      {
+        "variety_name": "大葉種（北斗地方種）",
+        "breeder": "台灣彰化北斗等產區農民歷年自行留種選育之地方品種",
+        "year_bred": "查無資料",
+        "traits": "喜冷涼氣候，生長適溫白天 17 至 25°C（最適 17 至 20°C），高於 30°C 生長遲緩且發芽率低，耐熱性略差。正常採收期約 40 至 50 天（株高約 15 公分手工採收），葉片大且產量高（春、秋、冬季每分地約 700 公斤，夏季低於 500 公斤）。因具特殊氣味，病蟲害少，但有連作障礙現象，農民常採每半年換地輪作。",
+        "suitable_seasons": "春、秋、冬季為主（夏季需搭配遮蔭網栽培，產量較低）。",
+        "story": "芫荽相傳於清朝初期引進台灣，彰化北斗農民世代選留種並逐漸以大葉種取代產量低的小葉種，使北斗成為全台香菜王國，夏季占全台產量約 80%、冬季更幾近 100%。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=2&type=2&id=292164",
+          "https://kmweb.moa.gov.tw/theme_data.php?theme=news&sub_theme=agri_life&id=54213",
+          "https://www.newsmarket.com.tw/blog/182734/"
+        ]
+      },
+      {
+        "variety_name": "黑龍種",
+        "breeder": "台灣屏東地區早期地方品種",
+        "year_bred": "查無資料",
+        "traits": "為早期彰化北斗香菜農引進作為種源的屏東地方品種，經多年異花授粉與在地選種後，逐步演變成今日台灣主流的大葉種香菜（詳細單一性狀數據查無資料）。",
+        "suitable_seasons": "春、秋、冬季。",
+        "story": "據彰化北斗農民口述與農業部研究紀錄，早期產區種植的香菜多源自屏東「黑龍種」，後經在地馴化選拔為現今大葉種。",
+        "sources": [
+          "https://kmweb.moa.gov.tw/knowledgebase.php?func=2&type=2&id=292164"
+        ]
+      },
+      {
+        "variety_name": "農友香菜／香荽（HV-164、HV-165）及興農香菜（PS1609）",
+        "breeder": "農友種苗股份有限公司／興農種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "台灣芫荽商業品種數量極少，農友種苗提供「香菜」與「香荽」兩款商業品項；興農種苗「香菜（PS1609）」採高畦直播，約 30 至 40 天可採收，適合肥沃排水良好之濕潤壤土。",
+        "suitable_seasons": "春、秋、冬季播種。",
+        "story": "因芫荽屬繖形花科異花授粉作物且市場多由產地農民自留種，國內種苗公司多直接以「香菜／芫荽」作為商業種子品名販售。",
+        "sources": [
+          "https://www.knownyou.com/tw/product/58/99/",
+          "https://www.hnseeds.com/seed/ps1609.html"
+        ]
+      }
+    ]
+  },
+  "FA1": {
+    "crop_name": "黃秋葵",
+    "varieties": [
+      {
+        "variety_name": "永福",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "五角型黃秋葵，性喜高溫（生育適溫 25 至 30°C，月均溫低於 17°C 影響開花結果），耐熱、耐濕、病蟲害少，栽種後約 2 個月可開始連續採收，花謝後 4 至 6 天須及時採收嫩果以免老化纖維化。",
+        "suitable_seasons": "南部平地 2 月下旬至 8 月，中北部 3 至 7 月（產期橫跨春夏秋三季）。",
+        "story": "根據農業部食農教育平臺 2024 年最新教材統計，台灣市售黃秋葵以「永福」占約 9 成市場份額，為國內壓倒性的主力商業品種，最大產地為嘉義縣鹿草鄉。",
+        "sources": [
+          "https://fae.moa.gov.tw/files/topics/5027/A02_1.pdf",
+          "https://www.knownyou.com/tw/product/58/82/",
+          "https://www.knownyou.com.tw/DownloadFile?filename=Gjkm4nppo0.pdf&filepath=upload/gardener&filetype=PDF&viewonly=N"
+        ]
+      },
+      {
+        "variety_name": "清福",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "早生五角型黃秋葵，株形高、結果節位低、葉形中大缺刻深；耐熱、耐濕、病害少，最適溫度 20 至 35°C，播種至採收約 50 天。果型端正、莢色深綠、果重約 14 公克、果長約 11 × 1.9 公分，產量高穩，適合家庭園藝及專業栽培。",
+        "suitable_seasons": "南部平地 2 至 8 月，中北部 3 至 7 月。",
+        "story": "與永福、五福並列台灣市售最常見之五角型綠莢黃秋葵商業品種。",
+        "sources": [
+          "https://www.knownyou.com/tw/product-detail/349/",
+          "https://shop.knownyou.com/products/hv-011%E9%BB%83%E7%A7%8B%E8%91%B5%E3%80%8C%E6%B8%85%E7%A6%8F%E3%80%8Dokra",
+          "https://www.agriharvest.tw/archives/60558/"
+        ]
+      },
+      {
+        "variety_name": "五福（另列無剛毛圓果種「艷嬌」）",
+        "breeder": "農友種苗股份有限公司",
+        "year_bred": "查無資料",
+        "traits": "五福為農傳媒與農友種苗列舉之台灣主力五角型黃秋葵商業品種，耐高溫、耐潮濕、生長快；另農友種苗近年育出無剛毛圓果種「艷嬌」，可降低絨毛刺癢口感，提供鮮食新選擇。",
+        "suitable_seasons": "南部 3 至 9 月，中北部 4 至 8 月（生育適溫 25 至 30°C）。",
+        "story": "台灣自 1970 年引進秋葵栽培，因花朵大而呈黃色故中文學名定為「黃秋葵」，現今嘉義縣鹿草鄉為全台最大產區。",
+        "sources": [
+          "https://www.agriharvest.tw/archives/60558/",
+          "https://www.knownyou.com/tw/product/58/82/",
+          "https://www.newsmarket.com.tw/blog/170465/"
+        ]
+      }
+    ]
+  }
+}
