@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.7</title>
+<title>台灣農作科普小農園 v0.3.13</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -237,6 +237,7 @@
     padding-right: 1px;
   }
   .bed-card {
+    position: relative;
     border: 1.5px solid var(--border);
     border-radius: 8px;
     background: var(--panel-soft);
@@ -251,6 +252,17 @@
     min-height: 0;
     height: 100%;
     overflow: hidden;
+  }
+  .bed-card.has-pest::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #dc2626;
+    z-index: 2;
+    pointer-events: none;
   }
   .bed-card:hover { border-color: #8ca894; background: #fff; }
   .bed-card.selected { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 2px rgba(47,107,67,0.16); }
@@ -292,8 +304,22 @@
   .tag-ok { background: var(--accent-soft); color: var(--accent); }
   .tag-warn { background: var(--warn-soft); color: var(--warn); }
   .tag-danger { background: var(--danger-soft); color: var(--danger); }
+  .tag-pest-short { display: none; }
   .tag-info { background: var(--info-soft); color: var(--info); }
   .tag-muted { background: #e8e5dc; color: var(--muted); }
+  .abandon-row {
+    margin-top: 8px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .btn-abandon {
+    font-size: 0.71875rem;
+    padding: 4px 10px;
+    color: var(--muted);
+    border-color: var(--border);
+    background: transparent;
+  }
+  .btn-abandon:hover { color: var(--danger); border-color: #e5b8b8; background: #fff5f5; }
   .bed-bars {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -311,10 +337,49 @@
 
   /* Bed Card: Mini Real Photo + Compact Circular Liquid-Level Water & Fert Gauges */
   .bed-thumb {
+    position: relative;
     width: 44px; height: 44px; flex: 0 0 44px; border-radius: 7px; overflow: hidden;
     border: 1px solid var(--border); background: #e6e2d6;
   }
   .bed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bed-thumb .thumb-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bed-thumb .thumb-blur {
+    filter: blur(5px);
+    transform: scale(1.12);
+  }
+  .bed-thumb .thumb-alt-2 {
+    opacity: 0;
+    animation: bedThumbFade2 6s ease-in-out infinite;
+  }
+  .bed-thumb .thumb-alt-3a {
+    opacity: 0;
+    animation: bedThumbFade3A 9s ease-in-out infinite;
+  }
+  .bed-thumb .thumb-alt-3b {
+    opacity: 0;
+    animation: bedThumbFade3B 9s ease-in-out infinite;
+  }
+  @keyframes bedThumbFade2 {
+    0%, 38% { opacity: 0; }
+    50%, 88% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes bedThumbFade3A {
+    0%, 24% { opacity: 0; }
+    33%, 57% { opacity: 1; }
+    66%, 100% { opacity: 0; }
+  }
+  @keyframes bedThumbFade3B {
+    0%, 57% { opacity: 0; }
+    66%, 90% { opacity: 1; }
+    100% { opacity: 0; }
+  }
   .wet-soil-img { filter: brightness(0.60) saturate(1.22) contrast(1.15); }
   .bed-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
   .bed-subline { font-size: 0.6875rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
@@ -493,6 +558,7 @@
   .card-btn-row .btn-subbuy { flex: 0 0 auto; padding: 6px 7px; font-size: 0.71875rem; }
   /* 三顆按鈕一樣大（防蟲網：換網／拆網／補買） */
   .card-btn-row.eq .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 0.75rem; }
+  .btn-lbl-short { display: none; }
   .inline-buy-note {
     font-size: 0.65625rem;
     color: var(--accent);
@@ -554,6 +620,28 @@
   }
   .ticker-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .time-btns { display: flex; gap: 8px; flex: 0 0 auto; flex-wrap: wrap; }
+
+  .purchase-mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .purchase-mode-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--panel-soft);
+    color: var(--muted);
+    font-size: 0.84375rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .purchase-mode-btn:hover { border-color: #8ca894; color: var(--text); }
+  .purchase-mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
   /* Modals */
   .modal-backdrop {
@@ -1360,6 +1448,9 @@
     .action-card, .seed-card { padding: 6px 7px; }
     .action-btn { padding: 8px 4px; font-size: 0.8125rem; }
     .card-btn-row .btn { padding: 7px 4px; font-size: 0.75rem; }
+    .card-btn-row.eq .btn { white-space: nowrap; padding-left: 2px; padding-right: 2px; }
+    .btn-lbl-full { display: none; }
+    .btn-lbl-short { display: inline; }
 
     .bottombar { padding: 6px 8px; gap: 6px; }
     .ticker { font-size: 0.71875rem; }
@@ -1367,6 +1458,17 @@
     .time-btns .btn { padding: 7px 10px; font-size: 0.78125rem; }
     .fast-select { padding: 6px 6px; font-size: 0.75rem; }
 
+    .tag-pest {
+      order: -1;
+      background: #dc2626;
+      color: #fff;
+      width: 2.35rem;
+      padding: 1px 0;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .tag-pest-full { display: none; }
+    .tag-pest-short { display: inline; }
     .layout-switch-grid { grid-template-columns: 1fr; }
     .kbd-grid { grid-template-columns: 1fr; }
   }
@@ -1378,13 +1480,12 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.7</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.13</button>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
     <div class="nav-btns top-nav" id="topNavBtns">
-      <button class="btn btn-sm" id="btnShop" title="農會資材行：零售購買種子、土壤改良與資材（快捷鍵 S）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9v2a2.5 2.5 0 0 1-2.5 2.5c-.9 0-1.7-.5-2.1-1.2a2.5 2.5 0 0 1-4.3 0 2.5 2.5 0 0 1-4.3 0A2.5 2.5 0 0 1 4 11V9zm2 6h12v5H6v-5z"/></svg>資材行<span class="kbd-hint">S</span></button>
-      <button class="btn btn-sm" id="btnWholesale" title="出門前往區域農資批發市場：大宗 5 組 88 折／10 組 80 折（快捷鍵 M）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v9H2V6zm13 3h4l3 3.5V15h-7V9zm-9 8a2.2 2.2 0 1 1 0 4.4A2.2 2.2 0 0 1 6 17zm12 0a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></svg>批發市場<span class="kbd-hint">M</span></button>
+      <button class="btn btn-sm" id="btnPurchase" title="採購：零買資材（快捷鍵 S）或批發大宗採購（快捷鍵 M）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9v2a2.5 2.5 0 0 1-2.5 2.5c-.9 0-1.7-.5-2.1-1.2a2.5 2.5 0 0 1-4.3 0 2.5 2.5 0 0 1-4.3 0A2.5 2.5 0 0 1 4 11V9zm2 6h12v5H6v-5z"/></svg>採購<span class="kbd-hint">S</span></button>
       <button class="btn btn-sm" id="btnInv" title="我的倉庫：純檢視現有種子與資材庫存（快捷鍵 I）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.3L18.5 7.5 12 10.7 5.5 7.5 12 4.3zm-7 5.1l6 3v6.8l-6-3V9.4zm14 0v6.8l-6 3v-6.8l6-3z"/></svg>倉庫<span class="kbd-hint">I</span></button>
       <button class="btn btn-sm" id="btnEquip" title="農機與設備中心：管線、自動化、代耕土質與後期建設（快捷鍵 U）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4 2.1 1.6a7.8 7.8 0 0 0-.1 1c0 .3 0 .7.1 1l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.4L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>農機設備<span class="kbd-hint">U</span></button>
       <button class="btn btn-sm" id="btnBank" title="農會信用部存貸與天災現金救助（快捷鍵 B）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7v2h20V7L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>農會金融<span class="news-dot" id="reliefDot" style="display:none;">助</span><span class="kbd-hint">B</span></button>
@@ -1491,11 +1592,11 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.7"></script>
-<script src="data/events_2025.js?v=0.3.7"></script>
-<script src="data/pests.js?v=0.3.7"></script>
-<script src="data/photos.js?v=0.3.7"></script>
-<script src="data/trivia.js?v=0.3.7"></script>
+<script src="data/weather_prices.js?v=0.3.13"></script>
+<script src="data/events_2025.js?v=0.3.13"></script>
+<script src="data/pests.js?v=0.3.13"></script>
+<script src="data/photos.js?v=0.3.13"></script>
+<script src="data/trivia.js?v=0.3.13"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -1519,17 +1620,17 @@ const SOW_MULCH_OPTIONS = ['none', 'straw', 'silver'];
 
 const ERRORS = {
   E01: '現金不足，無法完成此次購買或擴建。',
-  E02: '倉庫庫存不足，可於本頁直接購買，或前往資材行／批發市場補貨。',
+  E02: '倉庫庫存不足，可於本頁直接購買，或前往「採購」（零買／批發）補貨。',
   E03: '目前這格已有作物，無法重複播種或翻土。',
   E04: '這格目前沒有需要防治的病蟲害或害獸。',
   E05: '尚未達到可搶收或採收進度。',
   E06: '存檔格式不正確或版本不符，無法匯入。',
   E07: '這格防蟲網耐久尚良好（＞ 60%），暫無須更換。',
   E08: '需先開墾滿 10 畦（半分地），才能進行全園翻倍擴建。',
-  E09: '目前已達最大農園規模（2 分地），無法再擴建。'
+  E09: '目前已達最大農園規模（8 分地），無法再擴建。'
 };
 
-// 全園規模階級（維持 10 格操作，依序翻倍：半分地 1 畦/格 → 1 分地 2 畦/格 → 2 分地 4 畦/格）
+// 全園規模階級（維持 10 格操作，依序翻倍：半分地 1 畦/格 → 1 分地 2 畦/格 → 2 分地 4 畦/格 → 4 分地 8 畦/格 → 8 分地 16 畦/格）
 const FARM_TIERS = [
   {
     tier: 0, mult: 1, name: '半分地', totalFen: 0.5, totalPing: 146.7,
@@ -1545,8 +1646,21 @@ const FARM_TIERS = [
     tier: 2, mult: 4, name: '2 分地', totalFen: 2.0, totalPing: 586.8,
     bedsPerSlot: 4, totalBeds: 40, slotFen: 0.20, slotPing: 58.7, upgradeCost: 70000,
     desc: '再度整園翻倍：畫面維持 10 格，每格升級為 4 畦（0.20 分地），播種、水肥、資材消耗與採收產量均等比例 ×4。'
+  },
+  {
+    tier: 3, mult: 8, name: '4 分地', totalFen: 4.0, totalPing: 1173.6,
+    bedsPerSlot: 8, totalBeds: 80, slotFen: 0.40, slotPing: 117.4, upgradeCost: 140000,
+    desc: '大型農園擴建：畫面維持 10 格，每格升級為 8 畦（0.40 分地），播種、水肥、資材消耗與採收產量均等比例 ×8。'
+  },
+  {
+    tier: 4, mult: 16, name: '8 分地', totalFen: 8.0, totalPing: 2347.2,
+    bedsPerSlot: 16, totalBeds: 160, slotFen: 0.80, slotPing: 234.7, upgradeCost: 280000,
+    desc: '滿級露天農園：畫面維持 10 格，每格升級為 16 畦（0.80 分地），播種、水肥、資材消耗與採收產量均等比例 ×16。'
   }
 ];
+
+// 北農向供應人收取之批發市場管理費率（出處：天下雜誌 2016-11-24，https://www.cw.com.tw/article/5079596）
+const MARKET_FEE_RATE = 0.015;
 
 // 銷售與批發通路架構（零售資材行 vs 區域農資批發市場）
 const SHOP_CHANNELS = {
@@ -1845,7 +1959,7 @@ const SHOP_ITEMS = {
   farm_truck: {
     id: 'farm_truck', cat: 'infra', name: '農用搬運小貨卡（發財車）',
     packLabel: '1 輛（全園共用）', price: 18000, packUnits: 1, unitLabel: '輛',
-    desc: '後期擴張必備：前往「批發市場」免除 NT$ 120 運費，且直運批發市場降低折損，全園採收實售價 +4%。'
+    desc: '後期擴張必備：於「採購 → 批發」採購免除 NT$ 120 運費，且直運批發市場降低折損，全園採收實售價 +4%。'
   },
   cold_storage: {
     id: 'cold_storage', cat: 'infra', name: '田間小型預冷冷藏庫',
@@ -1913,9 +2027,57 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.13',
+    date: '修正手機版防蟲網按鈕換行問題',
+    latest: true,
+    notes: [
+      '修正手機版防蟲網卡片三顆按鈕太窄導致字折成兩行的問題：手機版按鈕文字精簡為「換網」「拆網」「補買」（單行固定寬度），完整說明保留在按鈕提示裡，電腦版維持原字樣。',
+    ],
+  },
+  {
+    ver: 'v0.3.12',
+    date: '賣菜計入北農市場管理費 1.5%',
+    notes: [
+      '採收賣菜時一律扣除成交金額的 1.5% 作為北農市場管理費，採收卡預覽、農務紀錄與經營報表都會清楚列出這筆費用。',
+      '小貨卡 +4% 與預冷冷藏庫 +6% 等設備加成維持不變。',
+    ],
+  },
+  {
+    ver: 'v0.3.11',
+    date: '田卡頭像交替顯示受害照',
+    notes: [
+      '作物遭遇天災或病蟲害時，田卡頭像會以淡入淡出慢慢交替顯示原本的作物照片與受害照，不再整張蓋掉作物原本的樣子。',
+      '病蟲害受害照優先挑選沒有蟲體入鏡的照片；兩張都有蟲體的斜紋夜蛾自動模糊打碼處理。',
+    ],
+  },
+  {
+    ver: 'v0.3.10',
+    date: '病蟲害防治優先置頂・手機病害提示加強',
+    notes: [
+      '地塊發生病蟲害時，病蟲害防治卡自動移到田間管理第一張（整排寬），點進來第一眼就能處理；沒有病蟲害時維持放在最後。',
+      '「放棄剷除」移出採收卡，改放到田間管理區最下方並縮小淡化，避免採收時誤觸（確認視窗照舊）。',
+      '手機版病蟲害標籤縮短為固定寬度的紅底白字「蟲 2」「病 3」「獸 1」並排在「可採收」前面；所有有病蟲害的田卡左側都加上紅色直條，可採收又有病蟲害時不會漏看。',
+    ],
+  },
+  {
+    ver: 'v0.3.9',
+    date: '資材行與批發市場合併為「採購」',
+    notes: [
+      '頂部「資材行」與「批發市場」合成一顆「採購」按鈕，點進去上方有等寬的「零買」「批發」兩個分頁可直接切換。',
+      '快捷鍵照舊保留：按 S 開啟採購並停在「零買」，按 M 開啟採購並停在「批發」。',
+    ],
+  },
+  {
+    ver: 'v0.3.8',
+    date: '農園擴建上限提升至 8 分地',
+    notes: [
+      '全園翻倍擴建新增兩級：2 分地之後可再擴建為 4 分地（NT$ 140,000，每格 8 畦、共 80 畦，消耗與產量 ×8）與 8 分地（NT$ 280,000，每格 16 畦、共 160 畦，消耗與產量 ×16），操作畫面維持 10 格不變。',
+      '青壯年農民從農貸款上限配合規模同步提高，4 分地最高 NT$ 240,000、8 分地最高 NT$ 480,000。',
+    ],
+  },
+  {
     ver: 'v0.3.7',
     date: '拆網・小知識搬進晨報',
-    latest: true,
     notes: [
       '防蟲網可以拆下來：耐久還有 80% 以上，整張收回倉庫；低於 80% 拆下來就丟掉，按下去會先跳確認視窗。',
       '過夜不用再等小知識畫面，小知識改放在田間晨報裡。點標題可以展開或收合，會記住你上次的選擇。',
@@ -2044,7 +2206,7 @@ const BANK_CONFIG = {
   fixedRate: 0.0145,         // 30 天期定存年利率 1.45%
   fixedEarlyPenalty: 0.8,    // 提前解約利息打 8 折
   youthLoanRate: 0.01415,    // 青壯年農民從農貸款（週轉金）年利率 1.415%
-  youthLoanCapByTier: [30000, 60000, 120000],
+  youthLoanCapByTier: [30000, 60000, 120000, 240000, 480000],
   reliefLoanRate: 0.01915,   // 農民紓困／農家綜合週轉貸款年利率 1.915%
   reliefLoanCap: 50000
 };
@@ -2508,7 +2670,7 @@ function createInitialState() {
     lastReadNewsIdx: -1,
     soilTested: false, // 農改場免費土壤健檢（檢出精準 pH 與黏土處方）
     contractorDaysLeft: 0, // 農業師傅定期巡田合約剩餘天數
-    farmTier: 0, // 0 = 半分地 (1 畦/格), 1 = 1 分地 (2 畦/格), 2 = 2 分地 (4 畦/格)
+    farmTier: 0, // 0 = 半分地 (1 畦/格), 1 = 1 分地 (2 畦/格), 2 = 2 分地 (4 畦/格), 3 = 4 分地 (8 畦/格), 4 = 8 分地 (16 畦/格)
     world: { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail', 'wholesale_market'] },
     bank: makeInitialBank(),
     automation: makeInitialAutomation(),
@@ -2522,7 +2684,7 @@ function createInitialState() {
       seed_LF2: 2, seed_LB2: 2, seed_LH1: 2, seed_LA1: 0, seed_SA3: 0, seed_FF1: 0, seed_74: 0, seed_FD1: 0, seed_FN1: 2, seed_SE6: 0, seed_LO1: 0, seed_LI5: 0, seed_FI2: 0, seed_FG1: 0, seed_FY6: 0, seed_SB2: 0, seed_FK5: 0, seed_LP1: 0, seed_FA1: 0
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
-    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0 },
+    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0 },
     logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；台北盆地土壤偏酸黏重，建議先到「農機設備 → 農務代耕與土質」做免費土壤健檢。']
   };
 }
@@ -3867,16 +4029,30 @@ function calcEstimatedYield(bed, isEarly) {
   return Math.max(3 * activeMult, kg);
 }
 
+function getPestDamagePhotoSpec(pestId) {
+  if (!pestId) return null;
+  const prefix = pestId === 'bulbul' ? 'dmg_bird_' : `dmg_${pestId}_`;
+  const candidates = [`${prefix}1`, `${prefix}2`].filter(k => !!PHOTOS[k]);
+  if (!candidates.length) return null;
+  const noInsectKey = candidates.find(k => !(PHOTO_META[k] && PHOTO_META[k].is_insect));
+  if (noInsectKey) return { key: noInsectKey, blur: false };
+  return { key: candidates[0], blur: true };
+}
+
 function getBedPhotoInfo(bed) {
+  if (bed.unlocked && !bed.dead && bed.disaster) {
+    const dis = DISASTERS[bed.disaster.type];
+    return { key: dis.key, label: `${bed.disaster.eventName || dis.name}（Lv.${bed.disaster.level}）`, illus: true };
+  }
+  return getBedBasePhotoInfo(bed);
+}
+
+function getBedBasePhotoInfo(bed) {
   if (!bed.unlocked) {
     return { key: 'soil_empty', label: `第 ${bed.id} 畦・尚未開墾`, illus: false };
   }
   if (bed.dead) {
     return { key: 'disaster_drought', label: `作物已枯死報廢（${bed.deadReason || '受損過度'}）`, illus: true };
-  }
-  if (bed.disaster) {
-    const dis = DISASTERS[bed.disaster.type];
-    return { key: dis.key, label: `${bed.disaster.eventName || dis.name}（Lv.${bed.disaster.level}）`, illus: true };
   }
   if (!bed.crop) {
     if ((bed.greenManureDays || 0) > 0) {
@@ -4149,19 +4325,44 @@ function renderBeds() {
     const issue = bedHasIssue(bed);
     const fit = c ? getTempFit(c, tavg) : null;
     // Green harvest border ALWAYS visually overrides red issue border (CSS: .ready.has-issue)
-    const cls = `bed-card ${selected} ${bed.dead ? 'is-dead' : ''} ${issue ? 'has-issue' : ''} ${ready ? 'ready' : ''}`;
-    const pInfo = getBedPhotoInfo(bed);
+    const hasPest = !!(bed.pest && !bed.dead);
+    const cls = `bed-card ${selected} ${bed.dead ? 'is-dead' : ''} ${issue ? 'has-issue' : ''} ${hasPest ? 'has-pest' : ''} ${ready ? 'ready' : ''}`;
+    const pInfo = getBedBasePhotoInfo(bed);
+    const thumbOverlays = [];
+    if (!bed.dead && bed.disaster && DISASTERS[bed.disaster.type]) {
+      const dis = DISASTERS[bed.disaster.type];
+      if (PHOTOS[dis.key]) thumbOverlays.push({ key: dis.key, label: `${bed.disaster.eventName || dis.name}`, blur: false });
+    }
+    if (!bed.dead && bed.pest) {
+      const dmgSpec = getPestDamagePhotoSpec(bed.pest.id);
+      if (dmgSpec && PHOTOS[dmgSpec.key]) {
+        thumbOverlays.push({ key: dmgSpec.key, label: `${PESTS[bed.pest.id].name}受害照`, blur: dmgSpec.blur });
+      }
+    }
+    // 田區每次重畫都會重建頭像，動畫照時鐘對齊，重畫後接著原本的進度播，不會一直跳回作物原照
+    const thumbDelay2 = `animation-delay:-${(Date.now() % 6000) / 1000}s`;
+    const thumbDelay3 = `animation-delay:-${(Date.now() % 9000) / 1000}s`;
+    const thumbLayersHtml = thumbOverlays.length === 0
+      ? `<img class="${pInfo.wetSoil ? 'wet-soil-img' : ''}" src="${PHOTOS[pInfo.key]}" alt="${pInfo.label}">`
+      : thumbOverlays.length === 1
+        ? `<img class="thumb-layer ${pInfo.wetSoil ? 'wet-soil-img' : ''}" src="${PHOTOS[pInfo.key]}" alt="${pInfo.label}"><img class="thumb-layer thumb-alt-2 ${thumbOverlays[0].blur ? 'thumb-blur' : ''}" style="${thumbDelay2}" src="${PHOTOS[thumbOverlays[0].key]}" alt="${thumbOverlays[0].label}">`
+        : `<img class="thumb-layer ${pInfo.wetSoil ? 'wet-soil-img' : ''}" src="${PHOTOS[pInfo.key]}" alt="${pInfo.label}"><img class="thumb-layer thumb-alt-3a ${thumbOverlays[0].blur ? 'thumb-blur' : ''}" style="${thumbDelay3}" src="${PHOTOS[thumbOverlays[0].key]}" alt="${thumbOverlays[0].label}"><img class="thumb-layer thumb-alt-3b ${thumbOverlays[1].blur ? 'thumb-blur' : ''}" style="${thumbDelay3}" src="${PHOTOS[thumbOverlays[1].key]}" alt="${thumbOverlays[1].label}">`;
     const activeMult = getBedActiveMult(bed);
 
     const hasRelief = !!(bed.reliefEligible && state.totalDays <= bed.reliefEligible.deadlineTotalDay);
     const hasTreat = Array.isArray(bed.treatments) && bed.treatments.length > 0;
-    // Cap to at most 2 highest-priority tags; READY always shows first so players never miss harvest!
+    const getPestShortTag = (pest) => {
+      const cat = (PESTS[pest.id] && PESTS[pest.id].category) || '';
+      const prefix = cat.includes('病') ? '病' : (cat.includes('獸') || cat.includes('軟體')) ? '獸' : '蟲';
+      return `${prefix} ${pest.level}`;
+    };
+    // Cap to at most 2 highest-priority tags; on mobile .tag-pest uses CSS order:-1 to appear before READY
     const tagList = [];
     if (bed.dead) tagList.push(`<span class="tag tag-danger">${uiIcon('skull')}枯死</span>`);
     else if (ready) tagList.push(`<span class="tag tag-ok">${uiIcon('harvest')}可採收</span>`);
     if (!bed.dead) {
       if (bed.disaster) tagList.push(`<span class="tag tag-danger">災 Lv.${bed.disaster.level}</span>`);
-      else if (bed.pest) tagList.push(`<span class="tag tag-danger">${PESTS[bed.pest.id].category} Lv.${bed.pest.level}</span>`);
+      else if (bed.pest) tagList.push(`<span class="tag tag-danger tag-pest"><span class="tag-pest-full">${PESTS[bed.pest.id].category} Lv.${bed.pest.level}</span><span class="tag-pest-short">${getPestShortTag(bed.pest)}</span></span>`);
       else if (!ready && early) tagList.push(`<span class="tag tag-warn">搶收</span>`);
       else if (c && bed.water <= 30) tagList.push(`<span class="tag tag-warn">缺水</span>`);
       else if ((bed.weeds || 0) > 0) tagList.push(`<span class="tag tag-warn">${uiIcon('weed')}雜草</span>`);
@@ -4203,7 +4404,7 @@ function renderBeds() {
     return `
       <div class="${cls}" data-bed="${idx}">
         <div class="bed-head-row">
-          <div class="bed-thumb"><img class="${pInfo.wetSoil ? 'wet-soil-img' : ''}" src="${PHOTOS[pInfo.key]}" alt="${pInfo.label}"></div>
+          <div class="bed-thumb">${thumbLayersHtml}</div>
           <div class="bed-mid">
             <div class="bed-top">
               <span class="bed-id">${slotTitle}</span>
@@ -4266,15 +4467,15 @@ function buildNetCardSpec(bed, tier) {
   } else if (canReplace) {
     btnsHtml = netDef === 0
       ? `<div class="card-btn-row eq">
-           <button class="btn btn-warn" id="btnReplaceNet">更換新網</button>
+           <button class="btn btn-warn" id="btnReplaceNet" title="更換新網（使用倉庫防蟲網 ${netNeed} 組）"><span class="btn-lbl-full">更換新網</span><span class="btn-lbl-short">換網</span></button>
            ${removeBtn}
-           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>補買</button>
+           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''} title="購入 1 捲（+${netItem.packUnits} 組）NT$ ${netItem.price.toLocaleString()}">補買</button>
          </div>`
       : `<div class="inline-buy-note lack">缺 ${netDef} 組・買 ${netPacks} 捲 NT$ ${netBuyCost.toLocaleString()}</div>
          <div class="card-btn-row eq">
-           <button class="btn btn-warn" id="btnBuyReplaceNet" ${state.cash < netBuyCost ? 'disabled' : ''}>買並換網</button>
+           <button class="btn btn-warn" id="btnBuyReplaceNet" ${state.cash < netBuyCost ? 'disabled' : ''} title="買並換網（補足 ${netDef} 組，買 ${netPacks} 捲 NT$ ${netBuyCost.toLocaleString()}）"><span class="btn-lbl-full">買並換網</span><span class="btn-lbl-short">換網</span></button>
            ${removeBtn}
-           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''}>買入庫</button>
+           <button class="btn btn-subbuy" data-direct-buy="net_32" ${state.cash < netItem.price ? 'disabled' : ''} title="購入 1 捲（+${netItem.packUnits} 組）NT$ ${netItem.price.toLocaleString()} 入庫"><span class="btn-lbl-full">買入庫</span><span class="btn-lbl-short">補買</span></button>
          </div>`;
   } else {
     btnsHtml = netDef === 0
@@ -4371,7 +4572,9 @@ function renderInspector() {
   const ready = !!(c && bed.daysGrown >= c.days);
   const early = !!(c && !ready && (bed.daysGrown / c.days >= c.earlyRatio));
   const estKg = c ? calcEstimatedYield(bed, early && !ready) : 0;
-  const estRev = c ? Math.round(estKg * priceInfo.price * sellMult) : 0;
+  const estGrossRev = c ? Math.round(estKg * priceInfo.price * sellMult) : 0;
+  const estMarketFee = c ? Math.round(estGrossRev * MARKET_FEE_RATE) : 0;
+  const estRev = estGrossRev - estMarketFee;
   const graceTotal = c ? (c.grace || 0) + extraGrace : 0;
 
   let bannerHtml = '';
@@ -4648,12 +4851,13 @@ function renderInspector() {
     const hasLocalHazard = !!(bed.disaster || (upcomingAlert && (upcomingAlert.isLocalDisaster || upcomingAlert.isAdvisory)));
     const harvestTitle = ready ? '正式採收' : early ? (hasLocalHazard ? '預警前搶收' : '提早搶收') : '尚未成熟';
     const harvestLabel = ready ? '採收' : '搶收';
+    const feeLine = `<br>市場管理費 1.5%　−NT$ ${estMarketFee.toLocaleString()}・實收約 NT$ ${estRev.toLocaleString()}`;
     const harvestSub = ready
       ? (timing.overDays > 0
-          ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}（逾耐放期 ${timing.overDays} 天）`
-          : `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}（可留田 ${timing.graceRemain} 天不減產）`)
+          ? `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}（逾耐放期 ${timing.overDays} 天）${feeLine}`
+          : `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}（可留田 ${timing.graceRemain} 天不減產）${feeLine}`)
       : early
-        ? `約 ${estKg} kg・估 NT$ ${estRev.toLocaleString()}（距成熟約 ${timing.daysToReady} 天）`
+        ? `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}（距成熟約 ${timing.daysToReady} 天）${feeLine}`
         : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可搶收・熟後耐放 ${timing.graceTotal} 天`;
     const mode = bedIrrig;
     const waterCost = mode.cost * activeMult;
@@ -4765,9 +4969,11 @@ function renderInspector() {
       `;
     }
 
+    const hasActivePestCard = treatOpts.length > 0;
     actionsHtml = `
       <div class="action-group-title">田間管理作業（本期 ${activeMult} 畦・缺貨可本頁直購）<button class="qbtn" data-q="warehouse" title="資材與防治說明">?</button></div>
       <div class="action-grid">
+        ${hasActivePestCard ? treatCardInner : ''}
         <div class="action-card">
           <div class="action-meta"><strong>${mode.name}</strong><br>水分 +${mode.waterGain}%（NT$ ${waterCost}／${activeMult} 畦）</div>
           <div class="action-foot">
@@ -4789,13 +4995,15 @@ function renderInspector() {
         </div>
         <div class="action-card">
           <div class="action-meta"><strong>${uiIcon('harvest')}${harvestTitle}</strong><br>${harvestSub}</div>
-          <div class="action-foot" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <div class="action-foot">
             <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button>
-            <button class="btn btn-sm" id="btnAbandonCrop" title="放棄並剷除目前生長中的作物（會先跳確認視窗；無收入，可重新播種）">放棄剷除</button>
           </div>
         </div>
         ${buildSoilCareCardHtml()}
-        ${treatCardInner}
+        ${hasActivePestCard ? '' : treatCardInner}
+      </div>
+      <div class="abandon-row">
+        <button class="btn btn-abandon" id="btnAbandonCrop" title="放棄並剷除目前生長中的作物（會先跳確認視窗；無收入，可重新播種）">放棄剷除</button>
       </div>
     `;
   }
@@ -5088,7 +5296,7 @@ function fertAllBeds() {
       skippedSlots += 1;
     }
   });
-  if (doneSlots === 0) return toast('倉庫台肥 43 號複合肥庫存不足，請至資材行或批發市場補貨');
+  if (doneSlots === 0) return toast('倉庫台肥 43 號複合肥庫存不足，請至「採購」（零買／批發）補貨');
   const skipTxt = skippedSlots > 0 ? `（另有 ${skippedSlots} 格因庫存不足略過）` : '';
   addLog(`使用電動背負式施肥機全園追肥：完成 ${doneSlots} 格（消耗台肥 43 號 ${usedUnits} 畦次）${skipTxt}。`);
   toast(`全園追肥完成 ${doneSlots} 格（耗 ${usedUnits} 畦次）${skipTxt}`);
@@ -5358,16 +5566,20 @@ function harvestBed(idx) {
   const pInfo = getPrice(c.code, state.dayIdx);
   const sellMult = getHarvestSellMultiplier();
   const kg = calcEstimatedYield(bed, early);
-  const rev = Math.round(kg * pInfo.price * sellMult);
-  state.cash += rev;
-  state.totalRevenue += rev;
+  const grossRev = Math.round(kg * pInfo.price * sellMult);
+  const marketFee = Math.round(grossRev * MARKET_FEE_RATE);
+  const netRev = grossRev - marketFee;
+  state.cash += netRev;
+  state.totalRevenue += grossRev;
+  state.totalExpense += marketFee;
   if (state.ledger) {
     state.ledger.totalKg = Math.round((state.ledger.totalKg + kg) * 10) / 10;
+    state.ledger.marketFeeTotal = (state.ledger.marketFeeTotal || 0) + marketFee;
     const h = state.ledger.harvests[c.code] || { name: c.name, count: 0, early: 0, kg: 0, rev: 0 };
     h.count += 1;
     if (early) h.early += 1;
     h.kg = Math.round((h.kg + kg) * 10) / 10;
-    h.rev += rev;
+    h.rev += grossRev;
     state.ledger.harvests[c.code] = h;
   }
   if (c.family === '豆科') {
@@ -5397,8 +5609,8 @@ function harvestBed(idx) {
 
   const bonusPct = Math.round((sellMult - 1) * 100);
   const bonusNote = bonusPct > 0 ? `（含設備保鮮／運銷 +${bonusPct}%）` : '';
-  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），進帳 NT$ ${rev.toLocaleString()}${netNote}${strawNote}。`);
-  toast(`${early ? '搶收' : '採收'} ${kg} kg，進帳 NT$ ${rev.toLocaleString()}`);
+  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${marketFee.toLocaleString()}，實收 NT$ ${netRev.toLocaleString()}${netNote}${strawNote}。`);
+  toast(`${early ? '搶收' : '採收'} ${kg} kg，實收 NT$ ${netRev.toLocaleString()}（市場管理費 −NT$ ${marketFee.toLocaleString()}）`);
   bed.crop = null;
   bed.dead = false;
   bed.deadReason = '';
@@ -6130,8 +6342,8 @@ const SHORTCUT_LIST = [
   { keys: 'E', desc: '全園追肥（購施肥機後）' },
   { keys: 'T', desc: '快速執行目前地塊推薦防治' },
   { keys: 'H', desc: '採收或搶收目前地塊' },
-  { keys: 'S', desc: '開啟資材行（零售）' },
-  { keys: 'M', desc: '開啟批發市場（大宗折扣）' },
+  { keys: 'S', desc: '開啟採購 → 零買' },
+  { keys: 'M', desc: '開啟採購 → 批發（大宗折扣）' },
   { keys: 'I', desc: '開啟倉庫（純檢視庫存）' },
   { keys: 'U', desc: '開啟農機設備中心' },
   { keys: 'B', desc: '開啟農會金融與天災救助' },
@@ -6153,8 +6365,8 @@ const TUTORIAL_STEPS = [
     title: '歡迎開園！無債起步的 NT$ 5,000 週轉金',
     bullets: [
       '為了不背債，你把積蓄都投入在整好眼前的 <strong>4 畦農地</strong>、基本農具與少量初期種子、肥料、蘇力菌和 1 組防蟲網，手邊保留 <strong>NT$ 5,000</strong> 週轉金。',
-      '頂部選單分工明確：<strong>「資材行」</strong>（<kbd>S</kbd>）零買補給、<strong>「批發市場」</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折、<strong>「倉庫」</strong>（<kbd>I</kbd>）純查庫存、<strong>「農機設備」</strong>（<kbd>U</kbd>）管線與後期建設、<strong>「農會金融」</strong>（<kbd>B</kbd>）存貸與救助。',
-      '開墾滿 10 畦（半分地）後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面升級成 1 分地（每格 2 畦）與 2 分地（每格 4 畦），並可投資小貨卡、預冷庫與防雨溫網室。'
+      '頂部選單分工明確：<strong>「採購」</strong>內分「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，大宗 10 組 88 折、30 組 82 折、50 組 78 折）、<strong>「倉庫」</strong>（<kbd>I</kbd>）純查庫存、<strong>「農機設備」</strong>（<kbd>U</kbd>）管線與後期建設、<strong>「農會金融」</strong>（<kbd>B</kbd>）存貸與救助。',
+      '開墾滿 10 畦（半分地）後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面依序升級為 1 分地、2 分地、4 分地與 8 分地（每格最多 16 畦），並可投資小貨卡、預冷庫與防雨溫網室。'
     ]
   },
   {
@@ -6504,7 +6716,7 @@ function openTopicHelp(topic, arg) {
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>台灣農地常用面積</strong>：1 甲 ＝ 10 分 ＝ 2,934 坪；1 分地約 293.4 坪（約 970 平方公尺）。</div>
         <div><strong>為什麼初期是半分地 10 畦</strong>：台灣蔬菜田單條標準畦寬含溝約 1.5 公尺、長約 30 公尺，1 分地大約可做 20 畦。玩家從 4 畦起步，逐步開墾滿 <strong>10 畦（半分地）</strong>，每畦約 0.05 分地（約 14.7 坪）。</div>
-        <div><strong>全園翻倍擴建</strong>：開墾滿 10 畦後，開放整園翻倍擴建，依序升級為 <strong>1 分地（每格 2 畦，共 20 畦）</strong> 與 <strong>2 分地（每格 4 畦，共 40 畦）</strong>，操作介面維持 10 格不變。</div>
+        <div><strong>全園翻倍擴建</strong>：開墾滿 10 畦後，開放整園翻倍擴建，依序升級為 <strong>1 分地（每格 2 畦，共 20 畦）</strong>、<strong>2 分地（每格 4 畦，共 40 畦）</strong>、<strong>4 分地（每格 8 畦，共 80 畦）</strong> 與 <strong>8 分地（每格 16 畦，共 160 畦）</strong>，操作介面維持 10 格不變。</div>
       </div>
     `, { restoreFn: restore });
   }
@@ -6512,9 +6724,11 @@ function openTopicHelp(topic, arg) {
     return openModal('全園規模翻倍擴建說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>解鎖條件</strong>：先將開局 4 畦逐步開墾滿 10 畦（半分地，每格 1 畦）。</div>
-        <div><strong>兩階段整園翻倍</strong>：</div>
+        <div><strong>四階段整園翻倍</strong>：</div>
         <div>1. 升級為 <strong>1 分地</strong>（NT$ 35,000）：維持 10 格管理，每格升級為 <strong>2 畦</strong>（共 20 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×2</strong>。</div>
         <div>2. 升級為 <strong>2 分地</strong>（NT$ 70,000）：維持 10 格管理，每格升級為 <strong>4 畦</strong>（共 40 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×4</strong>。</div>
+        <div>3. 升級為 <strong>4 分地</strong>（NT$ 140,000）：維持 10 格管理，每格升級為 <strong>8 畦</strong>（共 80 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×8</strong>。</div>
+        <div>4. 升級為 <strong>8 分地</strong>（NT$ 280,000）：維持 10 格管理，每格升級為 <strong>16 畦</strong>（共 160 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×16</strong>。</div>
         <div><strong>既有作物原則</strong>：擴建當下若某些格子已有生長中作物，該期會維持原播種畦數收成，採收後下一期播種即自動套用新規模。</div>
       </div>
     `, { restoreFn: restore });
@@ -6522,7 +6736,7 @@ function openTopicHelp(topic, arg) {
   if (topic === 'temp') {
     return openModal('當季推薦、適溫與非適溫播種說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>為什麼「今天適溫」不等於「當季推薦」</strong>：播種頁與資材行依台灣農作月曆的<strong>當月與下月適種季節</strong>標示「當季／換季／非當季」，不會劇透未來實際氣溫，讓你依照季節常識評估種植風險。</div>
+        <div><strong>為什麼「今天適溫」不等於「當季推薦」</strong>：播種頁與「採購 → 零買」依台灣農作月曆的<strong>當月與下月適種季節</strong>標示「當季／換季／非當季」，不會劇透未來實際氣溫，讓你依照季節常識評估種植風險。</div>
         <div><strong>四季都能種，不鎖按鈕</strong>：你可以隨時在任何季節播種任意作物，但台灣氣候四季溫差大，非適溫種植會承受真實農藝代價。</div>
         <div><strong>適溫區間內</strong>：每日正常推進 1 天生長進度，不扣健康。</div>
         <div><strong>微偏離（超出適溫 1~4°C）</strong>：仍正常推進，但作物略受逆境壓力，每日健康 -1%（鋪設乾燥稻草可緩衝扣血）。</div>
@@ -6556,7 +6770,7 @@ function openTopicHelp(topic, arg) {
         <div><strong>台肥黑旺特 43 號複合肥</strong>：整包 40 kg／470 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +30%。</div>
         <div><strong>台肥生技 1 號有機肥</strong>：整包 20 kg／290 元，每畦每次施用 4 kg（1 畦次），土壤肥力 +20%、降低 1 層連作風險，並讓過夜健康自然恢復額外 +1%／天。</div>
         <div><strong>全園追肥與自動施肥</strong>：於「農機設備」（<kbd>U</kbd>）購置「電動背負式施肥機」（NT$ 1,800）解鎖「全園追肥」（<kbd>E</kbd>）；購置後可再升級「水肥一體自動注入控制器」（NT$ 4,500），自訂低於幾 % 自動追肥與指定肥料。</div>
-        <div><strong>批發省成本</strong>：全園翻倍為每格 2 畦或 4 畦後，前往頂部「批發市場」（<kbd>M</kbd>）一次囤 5 組享 88 折、10 組享 80 折最划算。</div>
+        <div><strong>批發省成本</strong>：全園翻倍擴建後，前往頂部「採購 → 批發」（<kbd>M</kbd>）一次囤 10 組享 88 折、30 組享 82 折、50 組以上享 78 折最划算。</div>
       </div>
     `, { restoreFn: restore });
   }
@@ -6564,7 +6778,7 @@ function openTopicHelp(topic, arg) {
     return openModal('2025 台北一果菜批發市場菜價說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>真實批發行情</strong>：直接採用農業部 民國 114 年（2025）台北一果菜批發市場逐日實測平均價（元／公斤）。</div>
-        <div><strong>單價與單畦估價並列</strong>：考量玩家換算每公斤與整畦產量的負擔，系統在播種清單、地塊檢視與資材行均同步列出<strong>單畦／本格預估總價（kg × 元／kg）</strong>，一眼看出每期產值。</div>
+        <div><strong>單價與單畦估價並列</strong>：考量玩家換算每公斤與整畦產量的負擔，系統在播種清單、地塊檢視與「採購」視窗均同步列出<strong>單畦／本格預估總價（kg × 元／kg）</strong>，一眼看出每期產值。</div>
         <div><strong>休市與非產季</strong>：批發市場逢週一或節日休市時，自動沿用前一個交易日價格；若像夏季菠菜進入非產季而市場完全無交易，會標示「（估）」並以該品項全年均價估算。</div>
         <div><strong>運銷加值</strong>：購置「農用搬運小貨卡」（+4%）與「田間小型預冷冷藏庫」（+6%）可降低損耗並提升分級拍賣價（最高疊加 +10%）。</div>
       </div>
@@ -6582,9 +6796,9 @@ function openTopicHelp(topic, arg) {
     `, { restoreFn: restore });
   }
   if (topic === 'warehouse') {
-    return openModal('資材行、批發市場、土質代耕與防蟲網知識', `
+    return openModal('採購、土質代耕與防蟲網知識', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>分工清晰的五大補給與管理視窗</strong>：<strong>資材行</strong>（<kbd>S</kbd>）零售直購（含土壤改良與綠肥）、<strong>批發市場</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折（每趟運費 NT$ 120，有小貨卡免運）、<strong>倉庫</strong>（<kbd>I</kbd>）純查庫存、<strong>農機設備</strong>（<kbd>U</kbd>）管線／自動化／後期建設／<strong>農務代耕與土質服務</strong>、<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災救助。</div>
+        <div><strong>分工清晰的補給與管理視窗</strong>：<strong>採購</strong>內含「零買」（<kbd>S</kbd>，免運直購）與「批發」（<kbd>M</kbd>，10 組 88 折／30 組 82 折／50 組 78 折，每趟運費 NT$ 120、有小貨卡免運）、<strong>倉庫</strong>（<kbd>I</kbd>）純查庫存、<strong>農機設備</strong>（<kbd>U</kbd>）管線／自動化／後期建設／<strong>農務代耕與土質服務</strong>、<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災救助。</div>
         <div><strong>並非所有作物都適合密閉防蟲網</strong>：<strong>絲瓜</strong>為雌雄異花且花粉黏重，高度依賴蜜蜂昆蟲授粉，全密閉 32 目防蟲網會造成授粉不足、著果率 <strong>-30%</strong>！使用「一鍵換網」時系統會貼心自動略過絲瓜地塊。</div>
         <div><strong>台灣真實付費農務服務</strong>：於「農機設備 → 農務代耕與土質」可申請<strong>農業部區域農改場免費土壤健檢</strong>、預約<strong>青農農機代耕隊</strong>一次曳引機深耕＋石灰粗糠全園整地，或簽訂<strong>在地農業師傅 30 天巡田合約</strong>（自動除草、緩解酸化、維護防蟲網、過夜恢復 +1%）。</div>
         <div><strong>對症分級與過夜藥效防治</strong>：苦楝油（4 天：蚜蟲特效、菜青蟲中效、葉蚤微效）、蘇力菌 Bt（3 天：菜青蟲特效）、葵花油乳劑（3 天：白粉病特效、蚜蟲中效）、苦茶粕（5 天：蝸牛特效、葉蚤中效）。所有防治皆於<strong>過夜後結算降級</strong>；後續版本規劃加入捕植蟎、草蛉、性費洛蒙等進階生物天敵防治。</div>
@@ -6654,8 +6868,8 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.7</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
-      <div><strong>五大功能分工</strong>：<strong>資材行</strong>（<kbd>S</kbd>）零買種子、肥料、防治與土質資材；<strong>批發市場</strong>（<kbd>M</kbd>）大宗 5 組 88 折／10 組 80 折；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.13</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
+      <div><strong>主要功能分工</strong>：<strong>採購</strong>內含「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，10 組起大宗折扣）；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
       <div style="margin-top:4px;font-weight:700;">電腦版單鍵快捷鍵（於輸入框中自動停用）</div>
@@ -7158,7 +7372,7 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
     }).join('');
 
     content = `
-      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・擴建至 1 分地／2 分地後，可將獲利投入運銷物流、採後保鮮與防雨設施，全面拉高批發售價與抗災韌性（防雨溫網室更可讓玉女小番茄產量 +35% 且免裂果）。</div>
+      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・擴建至 1～8 分地後，可將獲利投入運銷物流、採後保鮮與防雨設施，全面拉高批發售價與抗災韌性（防雨溫網室更可讓玉女小番茄產量 +35% 且免裂果）。</div>
       <div class="shop-list">${infraRows}</div>
       <div class="setting-group" style="background:var(--accent-soft);border-color:#b7d8c2;">
         <div class="setting-head">
@@ -7241,81 +7455,92 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
   }
 }
 
-function openShopModal(activeTab = 'consumable', isRefresh = false) {
-  const validTab = ['consumable', 'soil', 'cover', 'seed'].includes(activeTab) ? activeTab : 'consumable';
-  const tabs = [
-    { id: 'consumable', label: '肥料與防治資材' },
-    { id: 'soil', label: '土壤改良與綠肥' },
-    { id: 'cover', label: '覆蓋與防蟲網（稻草／銀黑布／網）' },
-    { id: 'seed', label: '種子包與穴盤苗（當季優先）' }
-  ];
-  let items = Object.values(SHOP_ITEMS).filter(x => x.cat === validTab);
-  const seedMetaMap = {};
-  const mult = getFarmMult();
-  if (validTab === 'seed') {
-    const ordered = getSortedFilteredCrops('all', 'season', state.dayIdx);
-    const orderIdx = {};
-    ordered.forEach((row, i) => {
-      orderIdx[row.crop.seedItem] = i;
-      seedMetaMap[row.crop.seedItem] = row;
-    });
-    items = items.slice().sort((a, b) => (orderIdx[a.id] ?? 99) - (orderIdx[b.id] ?? 99));
-  }
-  const html = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-      <div class="tabs" style="margin:0;">
-        ${tabs.map(t => `<button class="tab-btn ${t.id === validTab ? 'active' : ''}" data-st="${t.id}">${t.label}</button>`).join('')}
-        <button class="qbtn" data-q="warehouse" title="資材行、批發、土質與防蟲網說明">?</button>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-sm" id="btnShopGoWholesale">前往批發市場（88~80 折）</button>
-        <button class="btn btn-sm" id="btnShopGoEquip">農機與代耕</button>
-      </div>
-    </div>
-    <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・本頁為農會資材行<strong>零售直購</strong>（免運費、即時入庫）；若要大量補貨（5 組以上），前往「批發市場」更省錢。</div>
-    <div class="shop-list">
-      ${items.map(it => {
-        const sm = seedMetaMap[it.id];
-        const seaBadge = sm ? ` <span class="tag ${sm.sea.tagCls}">${sm.sea.label}</span>` : '';
-        const perBedTag = sm ? formatPerBedPriceTag(sm.crop.code, sm.priceInfo.price, mult) : '';
-        const seaLine = sm ? `<div class="shop-desc" style="color:${sm.sea.rank === 0 ? 'var(--accent)' : sm.sea.rank === 1 ? 'var(--warn)' : 'var(--muted)'};">適溫 ${sm.crop.tMin}~${sm.crop.tMax}°C・通常適種：${sm.crop.seasonLabel}・今日 ${sm.priceInfo.price} 元／kg（<strong>${perBedTag}</strong>）</div>` : '';
-        const itemPhotoKey = PHOTOS[it.id] ? it.id : (sm ? sm.crop.photo : null);
-        const thumbHtml = itemPhotoKey
-          ? `<img src="${PHOTOS[itemPhotoKey]}" alt="${it.name}" class="shop-thumb zoomable-img" data-lightbox-key="${itemPhotoKey}" data-lightbox-title="${it.name}（實拍）" title="點擊放大檢視原圖">`
-          : '';
-        return `
-          <div class="shop-row">
-            ${thumbHtml}
-            <div class="shop-info">
-              <div class="shop-name">${it.name}（${it.packLabel}）${seaBadge}</div>
-              ${seaLine}
-              <div class="shop-desc">${it.desc}</div>
-              <div class="shop-desc">倉庫目前庫存：<strong>${state.inv[it.id] || 0} ${it.unitLabel}</strong></div>
-            </div>
-            <div class="shop-buy">
-              <div class="shop-price"><strong>NT$ ${it.price.toLocaleString()}</strong><span>+${it.packUnits} ${it.unitLabel.split('（')[0]}</span></div>
-              <button class="btn btn-primary btn-sm" data-buy="${it.id}" ${state.cash < it.price ? 'disabled' : ''}>零售購入</button>
-            </div>
-          </div>
-        `;
-      }).join('')}
+function openPurchaseModal(mode = 'retail', activeTab = null, isRefresh = false) {
+  const validMode = mode === 'wholesale' ? 'wholesale' : 'retail';
+  const modeTabsHtml = `
+    <div class="purchase-mode-tabs">
+      <button class="purchase-mode-btn ${validMode === 'retail' ? 'active' : ''}" data-pm="retail" title="農會資材行零買（免運直購，快捷鍵 S）">零買</button>
+      <button class="purchase-mode-btn ${validMode === 'wholesale' ? 'active' : ''}" data-pm="wholesale" title="區域農資批發大宗採購（10 組起折扣，快捷鍵 M）">批發</button>
     </div>
   `;
-  openModal('農會資材行（零售補給）', html, {
-    replace: isRefresh,
-    restoreFn: () => openShopModal(validTab, false)
-  });
-  document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => openShopModal(b.dataset.st, true)));
-  document.getElementById('btnShopGoWholesale').addEventListener('click', () => openWholesaleModal('all', false));
-  document.getElementById('btnShopGoEquip').addEventListener('click', () => openEquipmentModal('piping', false));
-  document.querySelectorAll('[data-buy]').forEach(b => {
-    b.addEventListener('click', () => {
-      if (buyShopItem(b.dataset.buy, 1)) openShopModal(validTab, true);
-    });
-  });
-}
 
-function openWholesaleModal(activeTab = 'all', isRefresh = false) {
+  if (validMode === 'retail') {
+    const validTab = ['consumable', 'soil', 'cover', 'seed'].includes(activeTab) ? activeTab : 'consumable';
+    const tabs = [
+      { id: 'consumable', label: '肥料與防治資材' },
+      { id: 'soil', label: '土壤改良與綠肥' },
+      { id: 'cover', label: '覆蓋與防蟲網（稻草／銀黑布／網）' },
+      { id: 'seed', label: '種子包與穴盤苗（當季優先）' }
+    ];
+    let items = Object.values(SHOP_ITEMS).filter(x => x.cat === validTab);
+    const seedMetaMap = {};
+    const mult = getFarmMult();
+    if (validTab === 'seed') {
+      const ordered = getSortedFilteredCrops('all', 'season', state.dayIdx);
+      const orderIdx = {};
+      ordered.forEach((row, i) => {
+        orderIdx[row.crop.seedItem] = i;
+        seedMetaMap[row.crop.seedItem] = row;
+      });
+      items = items.slice().sort((a, b) => (orderIdx[a.id] ?? 99) - (orderIdx[b.id] ?? 99));
+    }
+    const html = `
+      ${modeTabsHtml}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div class="tabs" style="margin:0;">
+          ${tabs.map(t => `<button class="tab-btn ${t.id === validTab ? 'active' : ''}" data-st="${t.id}">${t.label}</button>`).join('')}
+          <button class="qbtn" data-q="warehouse" title="採購、土質與防蟲網說明">?</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="btnShopGoEquip">農機與代耕</button>
+        </div>
+      </div>
+      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・本分頁為農會資材行<strong>零買直購</strong>（免運費、即時入庫）；若要大量補貨（10 組以上），可切換上方「批發」分頁。</div>
+      <div class="shop-list">
+        ${items.map(it => {
+          const sm = seedMetaMap[it.id];
+          const seaBadge = sm ? ` <span class="tag ${sm.sea.tagCls}">${sm.sea.label}</span>` : '';
+          const perBedTag = sm ? formatPerBedPriceTag(sm.crop.code, sm.priceInfo.price, mult) : '';
+          const seaLine = sm ? `<div class="shop-desc" style="color:${sm.sea.rank === 0 ? 'var(--accent)' : sm.sea.rank === 1 ? 'var(--warn)' : 'var(--muted)'};">適溫 ${sm.crop.tMin}~${sm.crop.tMax}°C・通常適種：${sm.crop.seasonLabel}・今日 ${sm.priceInfo.price} 元／kg（<strong>${perBedTag}</strong>）</div>` : '';
+          const itemPhotoKey = PHOTOS[it.id] ? it.id : (sm ? sm.crop.photo : null);
+          const thumbHtml = itemPhotoKey
+            ? `<img src="${PHOTOS[itemPhotoKey]}" alt="${it.name}" class="shop-thumb zoomable-img" data-lightbox-key="${itemPhotoKey}" data-lightbox-title="${it.name}（實拍）" title="點擊放大檢視原圖">`
+            : '';
+          return `
+            <div class="shop-row">
+              ${thumbHtml}
+              <div class="shop-info">
+                <div class="shop-name">${it.name}（${it.packLabel}）${seaBadge}</div>
+                ${seaLine}
+                <div class="shop-desc">${it.desc}</div>
+                <div class="shop-desc">倉庫目前庫存：<strong>${state.inv[it.id] || 0} ${it.unitLabel}</strong></div>
+              </div>
+              <div class="shop-buy">
+                <div class="shop-price"><strong>NT$ ${it.price.toLocaleString()}</strong><span>+${it.packUnits} ${it.unitLabel.split('（')[0]}</span></div>
+                <button class="btn btn-primary btn-sm" data-buy="${it.id}" ${state.cash < it.price ? 'disabled' : ''}>購入</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    openModal('採購', html, {
+      replace: isRefresh,
+      restoreFn: () => openPurchaseModal('retail', validTab, false)
+    });
+    document.querySelectorAll('[data-pm]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.pm !== validMode) openPurchaseModal(b.dataset.pm, null, true);
+    }));
+    document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => openPurchaseModal('retail', b.dataset.st, true)));
+    document.getElementById('btnShopGoEquip').addEventListener('click', () => openEquipmentModal('piping', false));
+    document.querySelectorAll('[data-buy]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (buyShopItem(b.dataset.buy, 1)) openPurchaseModal('retail', validTab, true);
+      });
+    });
+    return;
+  }
+
   const validTab = ['all', 'consumable', 'soil', 'cover', 'seed'].includes(activeTab) ? activeTab : 'all';
   const tabs = [
     { id: 'all', label: '全部批發品項' },
@@ -7333,11 +7558,12 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
   const sum = getWholesaleCartSummary();
 
   const html = `
+    ${modeTabsHtml}
     <div style="padding:8px 10px;background:var(--accent-soft);border:1px solid #b7d8c2;border-radius:8px;font-size:0.78125rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
       ${PHOTOS.wholesale_market ? `<img src="${PHOTOS.wholesale_market}" alt="台北農產運銷批發市場實景" class="shop-thumb zoomable-img" data-lightbox-key="wholesale_market" data-lightbox-title="台北農產運銷批發市場（實拍）" title="點擊放大檢視原圖">` : ''}
       <div style="flex:1;min-width:200px;">
-        <strong>區域農資批發市場（大宗採購）</strong>・大宗 10 組起跳折扣：<strong>10 組 88 折</strong>、<strong>30 組 82 折</strong>、<strong>50 組以上 78 折</strong>（可自由填入任意組數！）。
-        每趟結帳固定運費 <strong>${hasTruck ? 'NT$ 0（小貨卡自運免運）' : `NT$ ${freightCost}`}</strong>，適合 1~2 分地一次囤貨！
+        <strong>區域農資批發市場（大宗採購）</strong>・大宗 10 組起跳折扣：<strong>10 組 88 折</strong>、<strong>30 組 82 折</strong>、<strong>50 組以上 78 折</strong>（可自由填入任意組數）。
+        每趟結帳固定運費 <strong>${hasTruck ? 'NT$ 0（小貨卡自運免運）' : `NT$ ${freightCost}`}</strong>，適合 1～8 分地一次囤貨。
       </div>
       <span style="font-weight:700;">現金 NT$ ${state.cash.toLocaleString()}</span>
     </div>
@@ -7364,7 +7590,7 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
             <div class="shop-info">
               <div class="shop-name">${it.name}（${it.packLabel}） ${tierBadge}</div>
               ${perBedLine}
-              <div class="shop-desc">零售 NT$ ${it.price} → 10 組 <strong>NT$ ${p10}</strong> → 30 組 <strong>NT$ ${p30}</strong> → 50 組 <strong>NT$ ${p50}</strong>／組・倉庫現有 <strong>${state.inv[it.id] || 0}</strong> ${it.unitLabel.split('（')[0]}</div>
+              <div class="shop-desc">零買 NT$ ${it.price} → 10 組 <strong>NT$ ${p10}</strong> → 30 組 <strong>NT$ ${p30}</strong> → 50 組 <strong>NT$ ${p50}</strong>／組・倉庫現有 <strong>${state.inv[it.id] || 0}</strong> ${it.unitLabel.split('（')[0]}</div>
               ${q ? `<div class="shop-desc" style="color:var(--accent);font-weight:600;">已選 ${qty} 組（+${q.totalUnits} ${it.unitLabel.split('（')[0]}）・小計 NT$ ${q.totalPrice.toLocaleString()}（省 NT$ ${q.saved.toLocaleString()}）</div>` : ''}
             </div>
             <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:flex-end;flex:0 0 auto;">
@@ -7381,7 +7607,7 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
     <div class="wholesale-cart-bar">
       <div style="font-size:0.78125rem;display:flex;flex-direction:column;gap:2px;">
         <div>批發購物車：<strong>${sum.lines.length} 品項（共 ${sum.totalPacks} 組）</strong>・貨款 NT$ ${sum.subtotal.toLocaleString()} ＋ 運費 NT$ ${sum.freight.toLocaleString()} ＝ <strong style="color:var(--accent);font-size:0.875rem;">NT$ ${sum.grandTotal.toLocaleString()}</strong></div>
-        <div style="font-size:0.71875rem;color:var(--muted);">${sum.lines.length ? (sum.netSaved > 0 ? `含運費仍比零售省下 NT$ ${sum.netSaved.toLocaleString()}！` : '提示：多選幾組湊滿單品 5 組（88 折）或 10 組（80 折）更能攤平運費。') : '點選上方「+5 組」或「+10 組」加入本趟批發清單。'}</div>
+        <div style="font-size:0.71875rem;color:var(--muted);">${sum.lines.length ? (sum.netSaved > 0 ? `含運費仍比零買省下 NT$ ${sum.netSaved.toLocaleString()}。` : '提示：多選幾組湊滿單品 10 組（88 折）、30 組（82 折）或 50 組（78 折）更能攤平運費。') : '點選上方「+10」「+50」或直接輸入組數加入本趟批發清單。'}</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-sm" id="btnWsResetCart" ${sum.lines.length === 0 ? 'disabled' : ''}>清空清單</button>
@@ -7389,19 +7615,22 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
       </div>
     </div>
   `;
-  openModal('區域農資批發市場（大宗採購）', html, {
+  openModal('採購', html, {
     replace: isRefresh,
-    restoreFn: () => openWholesaleModal(validTab, false)
+    restoreFn: () => openPurchaseModal('wholesale', validTab, false)
   });
 
-  document.querySelectorAll('[data-wt]').forEach(b => b.addEventListener('click', () => openWholesaleModal(b.dataset.wt, true)));
+  document.querySelectorAll('[data-pm]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.pm !== validMode) openPurchaseModal(b.dataset.pm, null, true);
+  }));
+  document.querySelectorAll('[data-wt]').forEach(b => b.addEventListener('click', () => openPurchaseModal('wholesale', b.dataset.wt, true)));
   document.querySelectorAll('[data-ws-add]').forEach(b => {
     b.addEventListener('click', () => {
       const [itemId, deltaStr] = b.dataset.wsAdd.split(':');
       const next = Math.max(0, (wholesaleCart[itemId] || 0) + Number(deltaStr));
       if (next <= 0) delete wholesaleCart[itemId];
       else wholesaleCart[itemId] = Math.min(999, next);
-      openWholesaleModal(validTab, true);
+      openPurchaseModal('wholesale', validTab, true);
     });
   });
   document.querySelectorAll('[data-ws-input]').forEach(inp => {
@@ -7410,22 +7639,30 @@ function openWholesaleModal(activeTab = 'all', isRefresh = false) {
       const val = Math.max(0, Math.min(999, Math.floor(Number(inp.value) || 0)));
       if (val <= 0) delete wholesaleCart[itemId];
       else wholesaleCart[itemId] = val;
-      openWholesaleModal(validTab, true);
+      openPurchaseModal('wholesale', validTab, true);
     });
   });
   document.querySelectorAll('[data-ws-clear]').forEach(b => {
     b.addEventListener('click', () => {
       delete wholesaleCart[b.dataset.wsClear];
-      openWholesaleModal(validTab, true);
+      openPurchaseModal('wholesale', validTab, true);
     });
   });
   document.getElementById('btnWsResetCart').addEventListener('click', () => {
     wholesaleCart = {};
-    openWholesaleModal(validTab, true);
+    openPurchaseModal('wholesale', validTab, true);
   });
   document.getElementById('btnWsCheckout').addEventListener('click', () => {
-    if (checkoutWholesaleCart()) openWholesaleModal(validTab, true);
+    if (checkoutWholesaleCart()) openPurchaseModal('wholesale', validTab, true);
   });
+}
+
+function openShopModal(activeTab = 'consumable', isRefresh = false) {
+  openPurchaseModal('retail', activeTab, isRefresh);
+}
+
+function openWholesaleModal(activeTab = 'all', isRefresh = false) {
+  openPurchaseModal('wholesale', activeTab, isRefresh);
 }
 
 function openInventoryModal(isRefresh = false) {
@@ -7462,10 +7699,10 @@ function openInventoryModal(isRefresh = false) {
 
   const html = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;font-size:0.78125rem;">
-      <span>本頁僅檢視現有庫存與已購資產（不含商店購買，補貨請前往資材行或批發市場）。</span>
+      <span>本頁僅檢視現有庫存與已購資產（不含商店購買，補貨請前往「採購」零買或批發）。</span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-sm" id="btnInvGoShop">資材行（零售）</button>
-        <button class="btn btn-sm btn-primary" id="btnInvGoWholesale">批發市場（88~80 折）</button>
+        <button class="btn btn-sm" id="btnInvGoShop">採購 → 零買</button>
+        <button class="btn btn-sm btn-primary" id="btnInvGoWholesale">採購 → 批發</button>
         <button class="btn btn-sm" id="btnInvGoEquip">農機與代耕</button>
       </div>
     </div>
@@ -7658,7 +7895,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.7',
+    version: '0.3.13',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -7808,7 +8045,7 @@ function openReportModal() {
     </div>
     <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:4px;">
       <div>農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害 <strong>${L.pestEvents}</strong> 次（防治 ${L.pestTreated}／擴散 ${L.pestSpreads}）・枯死清園 <strong>${L.deadCrops || 0}</strong> 次</div>
-      <div>農會金融與代耕：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong></div>
+      <div>農會金融與代耕：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・北農市場管理費累計 <strong>NT$ ${(L.marketFeeTotal || 0).toLocaleString()}</strong>（已計入累計支出）・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong></div>
     </div>
     <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
     ${harvestTable}
@@ -7856,8 +8093,7 @@ document.getElementById('btnChangelog').addEventListener('click', openChangelogM
     setOpen(false);
   }, true);
 })();
-document.getElementById('btnShop').addEventListener('click', () => openShopModal('consumable', false));
-document.getElementById('btnWholesale').addEventListener('click', () => openWholesaleModal('all', false));
+document.getElementById('btnPurchase').addEventListener('click', () => openPurchaseModal('retail', 'consumable', false));
 document.getElementById('btnInv').addEventListener('click', () => openInventoryModal(false));
 document.getElementById('btnEquip').addEventListener('click', () => openEquipmentModal('piping', false));
 document.getElementById('btnBank').addEventListener('click', () => openBankModal('credit', false));
