@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.15</title>
+<title>台灣農作科普小農園 v0.3.16</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -1210,6 +1210,62 @@
     opacity: 0.55;
     cursor: not-allowed;
   }
+  .price-chart-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-soft);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .price-chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .price-chart-head strong { color: var(--text); }
+  .price-chart-svg {
+    width: 100%;
+    height: 148px;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .price-chart-empty {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .price-chart-foot {
+    font-size: 0.6875rem;
+    color: var(--muted);
+  }
+  .solar-details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 7px 10px;
+  }
+  .solar-details > summary {
+    cursor: pointer;
+    font-size: 0.78125rem;
+    font-weight: 700;
+    color: var(--accent);
+    user-select: none;
+  }
   .inv-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1545,7 +1601,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.15</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.16</button>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
@@ -1657,11 +1713,12 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.15"></script>
-<script src="data/events_2025.js?v=0.3.15"></script>
-<script src="data/pests.js?v=0.3.15"></script>
-<script src="data/photos.js?v=0.3.15"></script>
-<script src="data/trivia.js?v=0.3.15"></script>
+<script src="data/weather_prices.js?v=0.3.16"></script>
+<script src="data/events_2025.js?v=0.3.16"></script>
+<script src="data/pests.js?v=0.3.16"></script>
+<script src="data/photos.js?v=0.3.16"></script>
+<script src="data/trivia.js?v=0.3.16"></script>
+<script src="data/solar_terms.js?v=0.3.16"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -2097,9 +2154,18 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.16',
+    date: '二十四節氣傳統農諺對照、歷史菜價走勢圖（不劇透未來）與年底農園年度回顧',
+    latest: true,
+    notes: [
+      '頂部日期欄顯示目前二十四節氣（依中央氣象署 2025 節氣日），點擊日期旁「?」可閱讀當季台灣傳統農諺、白話釋義與現代農改場／氣象署科學對照，並附可折疊的全年 24 節氣總覽；交節日當天晨報也會貼心提醒。',
+      '點擊任一作物的詳細「?」說明，新增純原生折線圖顯示「今年開年至今日為止」的台北一果菜批發市場實測價走勢與最低／均價／最高價統計，嚴格只畫到今天、絕不預知未來菜價。',
+      '新增「你的第 X 年農園年度回顧」：每年 12/31 跨入新年度時自動彈出年度成績單，記錄整年收支、最賺作物、最常遇病蟲害地塊、天災救助、水電管理費，並對照 2025 台灣真實產銷大事；平時也可從「報表 → 查看年度回顧」隨時回看本年即時統計或歷年紀錄。',
+    ],
+  },
+  {
     ver: 'v0.3.15',
     date: '設施升級改採 2024 真實定價與政府補助、擴建上限開至 16 分地、導入農用水電費',
-    latest: true,
     notes: [
       '農園擴建上限新增第 5 階「16 分地」（每格 32 畦、共 320 畦，NT$ 560,000）；配合真實設施價，青農貸款上限依規模提高為 20 萬～300 萬。',
       '發財車（3 級：985／2,275／5,000 kg）、預冷冷藏庫（3 級：2／5／10 坪，單日暫存 1,200／3,000／6,000 kg）與防雨溫網室（6 級：0.5～16 分地）全面改為 2024 真實定價與可升級制度，升級只拉高處理量與面積、趴數不膨脹；舊存檔已購設施免費保留（溫網室自動對應原規模等級）。',
@@ -2826,6 +2892,8 @@ function createInitialState() {
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
     ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0, utilityFeeTotal: 0 },
+    yearStats: makeEmptyYearStats(1, null),
+    yearHistory: [],
     logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；台北盆地土壤偏酸黏重，建議先到「農機設備 → 農務代耕與土質」做免費土壤健檢。']
   };
 }
@@ -2911,6 +2979,26 @@ function normalizeState(parsed) {
   if (typeof parsed.ledger.deadCrops !== 'number') parsed.ledger.deadCrops = 0;
   if (typeof parsed.ledger.marketFeeTotal !== 'number') parsed.ledger.marketFeeTotal = 0;
   if (typeof parsed.ledger.utilityFeeTotal !== 'number') parsed.ledger.utilityFeeTotal = 0;
+  if (!Array.isArray(parsed.yearHistory)) parsed.yearHistory = [];
+  if (!parsed.yearStats || typeof parsed.yearStats !== 'object') {
+    if (parsed.year === 1) {
+      const ys = makeEmptyYearStats(1, null);
+      ys.totalKg = parsed.ledger.totalKg || 0;
+      ys.harvests = JSON.parse(JSON.stringify(parsed.ledger.harvests || {}));
+      const planted = new Set(Object.keys(ys.harvests));
+      parsed.beds.forEach(b => { if (b && b.crop) planted.add(b.crop); });
+      ys.plantedCrops = Array.from(planted);
+      parsed.yearStats = ys;
+    } else {
+      parsed.yearStats = makeEmptyYearStats(parsed.year, parsed);
+    }
+  } else {
+    if (!Array.isArray(parsed.yearStats.bedPests) || parsed.yearStats.bedPests.length !== 10) {
+      parsed.yearStats.bedPests = Array(10).fill(0);
+    }
+    if (!Array.isArray(parsed.yearStats.plantedCrops)) parsed.yearStats.plantedCrops = [];
+    if (!parsed.yearStats.harvests || typeof parsed.yearStats.harvests !== 'object') parsed.yearStats.harvests = {};
+  }
   return parsed;
 }
 
@@ -3483,6 +3571,173 @@ function buildInfraUpgrade(kind, useSubsidy = false) {
   toast(`已升級 ${kindName} Lv.${spec.lv}！`);
   renderAll();
   return true;
+}
+
+/* v0.3.16: 24 Solar Terms, Past-Only SVG Price Trend Chart & Year-End Review */
+function getCurrentSolarTerm(dayIdx) {
+  if (typeof SOLAR_TERMS_2025 === 'undefined' || !Array.isArray(SOLAR_TERMS_2025) || !SOLAR_TERMS_2025.length) {
+    return null;
+  }
+  const w = getWeather(dayIdx);
+  const dateStr = w ? w[0] : '2025-01-01';
+  let activeIdx = -1;
+  for (let i = 0; i < SOLAR_TERMS_2025.length; i++) {
+    if (SOLAR_TERMS_2025[i].date_2025 <= dateStr) activeIdx = i;
+  }
+  if (activeIdx < 0) activeIdx = SOLAR_TERMS_2025.length - 1; // 01-01 ~ 01-04 屬冬至期間
+  const term = SOLAR_TERMS_2025[activeIdx];
+  const nextIdx = (activeIdx + 1) % SOLAR_TERMS_2025.length;
+  const nextTerm = SOLAR_TERMS_2025[nextIdx];
+  const nextDayIdx = GAME_DATA.weather.findIndex(row => row[0] === nextTerm.date_2025);
+  let daysUntilNext = 0;
+  if (nextDayIdx >= 0) {
+    daysUntilNext = nextDayIdx > dayIdx
+      ? (nextDayIdx - dayIdx)
+      : (GAME_DATA.weather.length - dayIdx + nextDayIdx);
+  }
+  return {
+    term,
+    isExactDay: term.date_2025 === dateStr,
+    nextTerm,
+    daysUntilNext
+  };
+}
+
+function buildPastPriceChartHtml(cropCode, upToDayIdx) {
+  const maxD = Math.max(0, Math.min(GAME_DATA.weather.length - 1, Math.floor(Number(upToDayIdx) || 0)));
+  const pts = [];
+  for (let d = 0; d <= maxD; d++) {
+    const p = getPrice(cropCode, d);
+    const dt = getWeather(d)[0];
+    pts.push({ d, date: dt, price: p.price, estimated: p.estimated });
+  }
+  const todayPt = pts[pts.length - 1];
+  if (!todayPt) return '';
+  if (pts.length < 2) {
+    return `
+      <div class="price-chart-box">
+        <div class="price-chart-head">
+          <span><strong>今年歷史批發價走勢</strong>（截至 ${todayPt.date.slice(5)}）</span>
+          <span>今日 ${todayPt.price.toFixed(1)} 元／kg</span>
+        </div>
+        <div class="price-chart-empty">
+          今日為本年第 1 天（${todayPt.date.slice(5)}），台北一市場均價 <strong>${todayPt.price.toFixed(1)} 元／kg</strong>；推進天數後將自動繪製截至當日的歷史走勢圖（絕不預知未來菜價）。
+        </div>
+      </div>
+    `;
+  }
+  let minPt = pts[0];
+  let maxPt = pts[0];
+  let sum = 0;
+  for (const pt of pts) {
+    sum += pt.price;
+    if (pt.price < minPt.price) minPt = pt;
+    if (pt.price > maxPt.price) maxPt = pt;
+  }
+  const avgPrice = sum / pts.length;
+  const padL = 40;
+  const padR = 14;
+  const padT = 14;
+  const padB = 22;
+  const svgW = 460;
+  const svgH = 148;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  let yMin = Math.max(0, Math.floor(minPt.price * 0.85));
+  let yMax = Math.ceil(maxPt.price * 1.1);
+  if (yMax <= yMin) yMax = yMin + 10;
+  const yMid = Math.round((yMin + yMax) / 2);
+
+  const toX = idx => padL + (pts.length === 1 ? plotW : (idx / (pts.length - 1)) * plotW);
+  const toY = val => padT + (1 - (val - yMin) / (yMax - yMin)) * plotH;
+
+  const polyPts = pts.map((pt, i) => `${toX(i).toFixed(1)},${toY(pt.price).toFixed(1)}`).join(' ');
+  const baseLineY = (padT + plotH).toFixed(1);
+  const areaPts = `${padL},${baseLineY} ${polyPts} ${toX(pts.length - 1).toFixed(1)},${baseLineY}`;
+  const lastX = toX(pts.length - 1).toFixed(1);
+  const lastY = toY(todayPt.price).toFixed(1);
+  const midIdx = Math.floor((pts.length - 1) / 2);
+
+  const yTicks = [yMin, yMid, yMax].map(v => {
+    const y = toY(v).toFixed(1);
+    return `
+      <line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#dcd7c9" stroke-dasharray="3 3" stroke-width="1"/>
+      <text x="${padL - 5}" y="${(Number(y) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#5d6456">${v}</text>
+    `;
+  }).join('');
+
+  const xMidLabel = pts.length >= 10
+    ? `<text x="${toX(midIdx).toFixed(1)}" y="${svgH - 5}" text-anchor="middle" font-size="10" fill="#5d6456">${pts[midIdx].date.slice(5)}</text>`
+    : '';
+
+  return `
+    <div class="price-chart-box">
+      <div class="price-chart-head">
+        <span><strong>今年歷史批發價走勢</strong>（截至 ${todayPt.date.slice(5)}・共 ${pts.length} 天）</span>
+        <span>低 ${minPt.price.toFixed(1)}（${minPt.date.slice(5)}）・均 ${avgPrice.toFixed(1)}・高 ${maxPt.price.toFixed(1)}（${maxPt.date.slice(5)}）</span>
+      </div>
+      <svg class="price-chart-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="今年截至今日歷史批發菜價走勢圖">
+        ${yTicks}
+        <polygon points="${areaPts}" fill="rgba(47,107,67,0.12)"/>
+        <polyline points="${polyPts}" fill="none" stroke="#2f6b43" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${lastX}" cy="${lastY}" r="3.5" fill="#2f6b43" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="${padL}" y="${svgH - 5}" text-anchor="start" font-size="10" fill="#5d6456">${pts[0].date.slice(5)}</text>
+        ${xMidLabel}
+        <text x="${svgW - padR}" y="${svgH - 5}" text-anchor="end" font-size="10" font-weight="700" fill="#2f6b43">${todayPt.date.slice(5)}</text>
+      </svg>
+      <div class="price-chart-foot">單位：元／kg（台北一果菜批發市場實測價，僅統計開年至今、絕不預知未來${todayPt.estimated ? '・今日無交易以年均估計' : ''}）</div>
+    </div>
+  `;
+}
+
+function makeEmptyYearStats(yr, base = null) {
+  const L = base && base.ledger ? base.ledger : null;
+  return {
+    year: yr || 1,
+    startRevenue: base ? (base.totalRevenue || 0) : 0,
+    startExpense: base ? (base.totalExpense || 0) : 0,
+    startMarketFee: L ? (L.marketFeeTotal || 0) : 0,
+    startUtilityFee: L ? (L.utilityFeeTotal || 0) : 0,
+    startRelief: L ? (L.reliefReceived || 0) : 0,
+    startDisasters: L ? (L.disasters || 0) : 0,
+    startDeadCrops: L ? (L.deadCrops || 0) : 0,
+    totalKg: 0,
+    harvests: {},
+    bedPests: Array(10).fill(0),
+    reliefCount: 0,
+    plantedCrops: []
+  };
+}
+
+function buildYearReviewSnapshot(isLive = false) {
+  const ys = state.yearStats || makeEmptyYearStats(state.year || 1, null);
+  const L = state.ledger || {};
+  return {
+    year: ys.year || state.year || 1,
+    isLive: !!isLive,
+    tierName: getFarmTier().name,
+    revenue: Math.max(0, (state.totalRevenue || 0) - (ys.startRevenue || 0)),
+    expense: Math.max(0, (state.totalExpense || 0) - (ys.startExpense || 0)),
+    totalKg: Math.round((ys.totalKg || 0) * 10) / 10,
+    harvests: JSON.parse(JSON.stringify(ys.harvests || {})),
+    bedPests: Array.isArray(ys.bedPests) ? [...ys.bedPests] : Array(10).fill(0),
+    disasters: Math.max(0, (L.disasters || 0) - (ys.startDisasters || 0)),
+    reliefCount: ys.reliefCount || 0,
+    reliefReceived: Math.max(0, (L.reliefReceived || 0) - (ys.startRelief || 0)),
+    marketFee: Math.max(0, (L.marketFeeTotal || 0) - (ys.startMarketFee || 0)),
+    utilityFee: Math.max(0, (L.utilityFeeTotal || 0) - (ys.startUtilityFee || 0)),
+    deadCrops: Math.max(0, (L.deadCrops || 0) - (ys.startDeadCrops || 0)),
+    plantedCrops: Array.isArray(ys.plantedCrops) ? [...ys.plantedCrops] : []
+  };
+}
+
+function finalizeCurrentYearStats() {
+  const snap = buildYearReviewSnapshot(false);
+  if (!Array.isArray(state.yearHistory)) state.yearHistory = [];
+  const existIdx = state.yearHistory.findIndex(h => h && h.year === snap.year);
+  if (existIdx >= 0) state.yearHistory[existIdx] = snap;
+  else state.yearHistory.unshift(snap);
+  return snap;
 }
 
 /* Equipment Prerequisite & Superseded Lower-Tier Lock Helpers */
@@ -4628,8 +4883,11 @@ function renderHud() {
   const ctrBadge = (state.contractorDaysLeft || 0) > 0 ? `・代管 ${state.contractorDaysLeft} 天` : '';
   const alertCls = alert ? alert.level : 'calm-slot';
   const alertTxt = alert ? alert.text : '氣象平穩・無警特報';
+  const stInfo = getCurrentSolarTerm(state.dayIdx);
+  const stLabel = stInfo && stInfo.term ? `・${stInfo.term.term}` : '';
+  const stBtn = stInfo && stInfo.term ? ` <button class="qbtn" data-q="solar" title="查看「${stInfo.term.term}」傳統農諺與現代農改場科學對照">?</button>` : '';
   const html = `
-    <span class="pill">${uiIcon('cal', 'var(--muted)')}${hudDateLabel}</span>
+    <span class="pill">${uiIcon('cal', 'var(--muted)')}${hudDateLabel}${stLabel}${stBtn}</span>
     <span class="pill">${uiIcon('weather', 'var(--info)')}臺北站 ${weatherDesc}・${w[1]}°C・雨 ${w[5]} mm・溼 ${w[4]}% <button class="qbtn" data-q="weather" title="氣象與天災說明">?</button></span>
     <span class="pill">${uiIcon('land', 'var(--accent)')}${tier.name}（${getUnlockedSlotCount() * tier.bedsPerSlot} 畦${ghBadge}${ctrBadge}）</span>
     <span class="pill cash">${uiIcon('coin', '#b45309')}NT$ ${state.cash.toLocaleString()}</span>
@@ -5666,6 +5924,10 @@ function sowCrop(idx, code) {
   if (effMulch === 'silver') state.inv.mulch_silver -= need;
   if (effMulch === 'straw') state.inv.mulch_straw -= need;
   bed.crop = code;
+  if (state.yearStats) {
+    if (!Array.isArray(state.yearStats.plantedCrops)) state.yearStats.plantedCrops = [];
+    if (!state.yearStats.plantedCrops.includes(code)) state.yearStats.plantedCrops.push(code);
+  }
   bed.dead = false;
   bed.deadReason = '';
   bed.plantedMult = need;
@@ -6094,6 +6356,17 @@ function harvestBed(idx) {
     h.rev += fin.grossRev;
     state.ledger.harvests[c.code] = h;
   }
+  if (state.yearStats) {
+    state.yearStats.totalKg = Math.round(((state.yearStats.totalKg || 0) + kg) * 10) / 10;
+    if (!state.yearStats.harvests) state.yearStats.harvests = {};
+    const yh = state.yearStats.harvests[c.code] || { name: c.name, count: 0, kg: 0, rev: 0 };
+    yh.count += 1;
+    yh.kg = Math.round((yh.kg + kg) * 10) / 10;
+    yh.rev += fin.grossRev;
+    state.yearStats.harvests[c.code] = yh;
+    if (!Array.isArray(state.yearStats.plantedCrops)) state.yearStats.plantedCrops = [];
+    if (!state.yearStats.plantedCrops.includes(c.code)) state.yearStats.plantedCrops.push(c.code);
+  }
   if (c.family === '豆科') {
     bed.lastFamily = null;
     bed.sameFamilyStreak = 0;
@@ -6154,10 +6427,13 @@ function harvestBed(idx) {
 /* Day Simulation: Endless 365-Day Cycle + Soil/Weeds/Green Manure + Crop Death + Ecological Weather/Bird vs Pest + Auto/Relief */
 function simulateOneDay() {
   let rolledYear = false;
+  let yearReviewSnap = null;
   if (state.dayIdx >= GAME_DATA.weather.length - 1) {
+    yearReviewSnap = finalizeCurrentYearStats();
     state.dayIdx = 0;
     state.year = (state.year || 1) + 1;
     state.lastReadNewsIdx = -1;
+    state.yearStats = makeEmptyYearStats(state.year, state);
     rolledYear = true;
   } else {
     state.dayIdx += 1;
@@ -6288,10 +6564,16 @@ function simulateOneDay() {
         state.cash += cl.amount;
         state.totalRevenue += cl.amount;
         if (state.ledger) state.ledger.reliefReceived = (state.ledger.reliefReceived || 0) + cl.amount;
+        if (state.yearStats) state.yearStats.reliefCount = (state.yearStats.reliefCount || 0) + 1;
         addLog(`農業部天然災害現金救助撥款：第 ${cl.bedId} 畦（${cl.cropName}）核撥 NT$ ${cl.amount.toLocaleString()} 入帳。`);
         dayNotes.push({ cls: 'ok', bedIdx: -1, text: `天災現金救助撥款入帳：第 ${cl.bedId} 畦（${cl.cropName}）實領 NT$ ${cl.amount.toLocaleString()}。` });
       }
     });
+  }
+
+  const solarInfoToday = getCurrentSolarTerm(state.dayIdx);
+  if (solarInfoToday && solarInfoToday.isExactDay) {
+    dayNotes.push({ cls: 'ok', bedIdx: -1, text: `節氣轉換：今日「${solarInfoToday.term.term}」（「${solarInfoToday.term.saying}」，點日期旁 ? 查看農諺與現代對照）。` });
   }
 
   const publishedToday = NEWS_ISSUES_2025.find(n => n.dayIdx === state.dayIdx);
@@ -6649,6 +6931,9 @@ function simulateOneDay() {
           if (!deflectedBySilver && !deflectedByStraw && !blockedByTreat) {
             bed.pest = { id: pick.id, level: 1, days: 1 };
             if (state.ledger) state.ledger.pestEvents += 1;
+            if (state.yearStats && Array.isArray(state.yearStats.bedPests)) {
+              state.yearStats.bedPests[bIdx] = (state.yearStats.bedPests[bIdx] || 0) + 1;
+            }
             stopReasons.push(`${getSlotLabel(bed)}出現${pick.name}`);
             addLog(`${getSlotLabel(bed)}偵測到${pick.name}（Lv.1 初期），請儘早處理以免惡化或擴散。`);
             dayNotes.push({ cls: 'danger', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}出現${pick.name}（Lv.1 初期）！` });
@@ -6757,7 +7042,8 @@ function simulateOneDay() {
     reason: [...new Set(stopReasons)].slice(0, 2).join('、'),
     notes: dayNotes,
     dateStr: displayDate,
-    publishedIssue: publishedToday || null
+    publishedIssue: publishedToday || null,
+    yearReviewSnap
   };
 }
 
@@ -6850,6 +7136,7 @@ function executeAdvanceDaysCore(n) {
   let stopNote = '';
   let allNotes = [];
   let newIssues = [];
+  let yearReviewSnap = null;
   for (let i = 0; i < n; i++) {
     const res = simulateOneDay();
     ran++;
@@ -6859,17 +7146,25 @@ function executeAdvanceDaysCore(n) {
     if (res.publishedIssue) {
       newIssues.push(res.publishedIssue);
     }
+    if (res.yearReviewSnap) {
+      yearReviewSnap = res.yearReviewSnap;
+    }
     if (res.stopped) { stopNote = res.reason; break; }
   }
   renderAll();
+  const showReport = () => openMorningReportModal(ran, allNotes, stopNote, trivia);
+  const showAfterNews = () => {
+    if (yearReviewSnap) openYearReviewModal(yearReviewSnap, showReport);
+    else showReport();
+  };
   if (newIssues.length > 0) {
     openNewsModal('current', false, {
       autoPopup: true,
       newCount: newIssues.length,
-      onContinue: () => openMorningReportModal(ran, allNotes, stopNote, trivia)
+      onContinue: showAfterNews
     });
   } else {
-    openMorningReportModal(ran, allNotes, stopNote, trivia);
+    showAfterNews();
   }
 }
 
@@ -7375,6 +7670,35 @@ function openTopicHelp(topic, arg) {
       </div>
     `, { restoreFn: restore });
   }
+  if (topic === 'solar') {
+    const info = getCurrentSolarTerm(state.dayIdx);
+    const cur = info.term;
+    const sourcesHtml = (cur.sources || []).map((u, idx) => `<a href="${u}" target="_blank" rel="noopener">官方來源 ${idx + 1} ↗</a>`).join('・');
+    const allTermsHtml = (typeof SOLAR_TERMS_2025 !== 'undefined' ? SOLAR_TERMS_2025 : []).map(t => `
+      <div style="padding:6px 8px;border:1px solid var(--border);border-radius:7px;background:${t.term === cur.term ? 'var(--accent-soft)' : 'var(--panel-soft)'};font-size:0.75rem;display:flex;flex-direction:column;gap:2px;">
+        <div><strong>${t.date_2025.slice(5)}｜${t.term}</strong>${t.term === cur.term ? ' <span class="tag tag-ok">目前節氣</span>' : ''}・農諺：「${t.saying}」</div>
+        <div style="color:var(--muted);">白話：${t.saying_meaning}</div>
+        <div>現代對照：${t.modern_note}</div>
+      </div>
+    `).join('');
+    return openModal(`二十四節氣・${cur.term}（${cur.date_2025.slice(5)}）`, `
+      <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:10px 12px;background:var(--accent-soft);border:1px solid #b7d8c2;border-radius:8px;display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:0.875rem;"><strong>目前節氣：${cur.term}</strong>（2025 交節日 ${cur.date_2025.slice(5)}${info.nextTerm ? `・距下個節氣「${info.nextTerm.term}」還有 ${info.daysUntilNext} 天` : ''}）</div>
+          <div><strong>傳統台灣農諺</strong>：「${cur.saying}」</div>
+          <div><strong>白話意思</strong>：${cur.saying_meaning}</div>
+        </div>
+        <div style="padding:9px 11px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:4px;">
+          <div><strong>現代農改場／氣象署科學對照</strong>：${cur.modern_note}</div>
+          <div style="font-size:0.71875rem;color:var(--muted);">出處：${sourcesHtml}</div>
+        </div>
+        <details class="solar-details">
+          <summary>展開全年二十四節氣與農諺總覽（24）</summary>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">${allTermsHtml}</div>
+        </details>
+      </div>
+    `, { restoreFn: restore });
+  }
   if (topic === 'crop' && CROPS[arg]) {
     const c = CROPS[arg];
     const selBed = state.beds[state.selectedBed];
@@ -7398,6 +7722,7 @@ function openTopicHelp(topic, arg) {
           <div><strong>農藝特性</strong>：${c.note}</div>
         </div>
       </div>
+      ${buildPastPriceChartHtml(c.code, state.dayIdx)}
       ${(() => {
         const stages = [];
         const seenUrls = new Set();
@@ -7446,7 +7771,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.15</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.16</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
       <div><strong>主要功能分工</strong>：<strong>採購</strong>內含「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，10 組起大宗折扣）；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -8704,7 +9029,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.15',
+    version: '0.3.16',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -8857,7 +9182,10 @@ function openReportModal() {
       <div>農會金融與費用：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・北農市場管理費累計 <strong>NT$ ${(L.marketFeeTotal || 0).toLocaleString()}</strong>・農用水電費累計（抽水＋預冷） <strong>NT$ ${(L.utilityFeeTotal || 0).toLocaleString()}</strong>（皆已計入累計支出）</div>
       <div>資格與合約：生產追溯 QR Code <strong>${state.subsidies && state.subsidies.qrTraceability ? '已登錄' : '未登錄'}</strong>・農業產銷班 <strong>${state.subsidies && state.subsidies.coopGroupJoined ? '已入班' : '未入班'}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong></div>
     </div>
-    <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
+      <button class="btn btn-sm" id="btnOpenYearReview">查看年度回顧${(state.yearHistory && state.yearHistory.length) ? `（已累積 ${state.yearHistory.length} 年）` : '（本年即時）'}</button>
+    </div>
     ${harvestTable}
     <div style="font-weight:700;font-size:0.8125rem;">${tier.name} 10 格土質與輪作履歷</div>
     <table class="attr-table">
@@ -8866,6 +9194,92 @@ function openReportModal() {
     </table>
   `;
   openModal(`農園經營報表（第 ${yr} 年・第 ${state.dayIdx + 1}／365 天）`, html, { restoreFn: openReportModal });
+  const btnYr = document.getElementById('btnOpenYearReview');
+  if (btnYr) {
+    btnYr.addEventListener('click', () => {
+      const latestSnap = (state.yearHistory && state.yearHistory.length) ? state.yearHistory[0] : buildYearReviewSnapshot(true);
+      openYearReviewModal(latestSnap, null);
+    });
+  }
+}
+
+function openYearReviewModal(snap, onContinue = null) {
+  if (!snap) snap = buildYearReviewSnapshot(true);
+  const net = (snap.revenue || 0) - (snap.expense || 0);
+  const avgPrice = snap.totalKg > 0 ? (snap.revenue / snap.totalKg).toFixed(1) : '—';
+  const harvestList = Object.values(snap.harvests || {});
+  const topRevCrop = harvestList.length ? [...harvestList].sort((a, b) => b.rev - a.rev)[0] : null;
+  const topCntCrop = harvestList.length ? [...harvestList].sort((a, b) => b.count - a.count)[0] : null;
+  const bedPests = Array.isArray(snap.bedPests) ? snap.bedPests : [];
+  let worstBedIdx = -1;
+  let worstBedCnt = 0;
+  bedPests.forEach((cnt, idx) => { if (cnt > worstBedCnt) { worstBedCnt = cnt; worstBedIdx = idx; } });
+
+  const plantedSet = new Set(snap.plantedCrops || []);
+  const milestones = [
+    { period: '1～2 月', title: '寒流連襲與春節菜價波動', codes: ['LA1', 'LB2', 'LH1', 'SA3'], note: '冬季冷涼葉菜與甘藍盛產，寒流低溫考驗喜溫作物耐寒力。' },
+    { period: '5～6 月', title: '梅雨豪雨與裂果考驗', codes: ['74', 'FD1', 'LF2', 'LO1'], note: '連續降雨易引發軟腐病、蝸牛與露天小番茄裂果。' },
+    { period: '7～8 月', title: '夏季颱風預警與香菜／青蔥飆漲', codes: ['LP1', 'SE6', 'FA1', 'FG1'], note: '颱風警報與豪雨拉抬全台批發菜價，香菜、粉蔥曾飆出年度高檔行情。' },
+    { period: '9～10 月', title: '秋老虎與換季菜價震盪', codes: ['FF1', 'FI2', 'FY6', 'FN1'], note: '盛夏瓜果轉入秋冬葉菜交接期，掌握換季空窗可避開菜價谷底。' },
+    { period: '11～12 月', title: '東北季風與秋冬根菜盛季', codes: ['SB2', 'LI5', 'FK5', 'LA1'], note: '冷涼氣候適合胡蘿蔔、油麥菜、青椒與高麗菜穩定高產。' }
+  ];
+  const milestoneRows = milestones.map(m => {
+    const matched = m.codes.filter(code => plantedSet.has(code) || (snap.harvests && snap.harvests[code])).map(code => CROPS[code] ? CROPS[code].name : code);
+    const matchTxt = matched.length ? `<span style="color:var(--accent);font-weight:600;">你這年種過：${matched.join('、')}</span>` : '<span style="color:var(--muted);">這年未種植相關代表作物</span>';
+    return `
+      <div style="padding:6px 9px;background:var(--panel-soft);border:1px solid var(--border);border-radius:7px;font-size:0.75rem;display:flex;flex-direction:column;gap:2px;">
+        <div><strong>${m.period}｜${m.title}</strong></div>
+        <div style="color:var(--muted);">${m.note}</div>
+        <div>${matchTxt}</div>
+      </div>
+    `;
+  }).join('');
+
+  const history = Array.isArray(state.yearHistory) ? state.yearHistory : [];
+  const switcherHtml = !onContinue && (history.length > 0)
+    ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+         <span style="font-size:0.75rem;color:var(--muted);">切換年份：</span>
+         <button class="btn btn-sm ${snap.isLive ? 'btn-primary' : ''}" data-yr-view="live">第 ${state.year} 年（進行中）</button>
+         ${history.map((h, i) => `<button class="btn btn-sm ${!snap.isLive && h.year === snap.year ? 'btn-primary' : ''}" data-yr-view="${i}">第 ${h.year} 年</button>`).join('')}
+       </div>`
+    : '';
+
+  const html = `
+    ${switcherHtml}
+    <div style="font-size:0.8125rem;color:var(--muted);">
+      ${snap.isLive ? `統計第 ${snap.year} 年截至第 ${state.dayIdx + 1} 天的即時農園紀錄（年底跨年時會自動保存完整年度回顧）。` : `恭喜完成第 ${snap.year} 年全年 365 天耕作！以下為你這一年在臺北農園的真實紀錄與台灣產銷大事對照。`}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+      <div class="stat-item"><div class="stat-k">年度營收／支出</div><div class="stat-v" style="font-size:0.8125rem;">NT$ ${(snap.revenue || 0).toLocaleString()} ／ ${(snap.expense || 0).toLocaleString()}</div><div class="stat-sub">本年度累計收支</div></div>
+      <div class="stat-item"><div class="stat-k">年度淨損益</div><div class="stat-v" style="font-size:0.8125rem;color:${net >= 0 ? 'var(--accent)' : 'var(--danger)'};">${net >= 0 ? '+' : ''}NT$ ${net.toLocaleString()}</div><div class="stat-sub">規模：${snap.tierName || getFarmTier().name}</div></div>
+      <div class="stat-item"><div class="stat-k">年度總產量／均價</div><div class="stat-v" style="font-size:0.8125rem;">${snap.totalKg || 0} kg（${avgPrice} 元／kg）</div><div class="stat-sub">共種植 ${plantedSet.size} 種作物</div></div>
+    </div>
+    <div style="padding:8px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;font-size:0.78125rem;display:flex;flex-direction:column;gap:4px;">
+      <div><strong>年度最賺作物</strong>：${topRevCrop ? `${topRevCrop.name}（成交 NT$ ${topRevCrop.rev.toLocaleString()}・${topRevCrop.kg} kg）` : '尚無採收紀錄'}</div>
+      <div><strong>最常採收作物</strong>：${topCntCrop ? `${topCntCrop.name}（${topCntCrop.count} 次・${topCntCrop.kg} kg）` : '尚無採收紀錄'}</div>
+      <div><strong>最常遇病蟲害地塊</strong>：${worstBedIdx >= 0 ? `第 ${worstBedIdx + 1} 格（共發生 ${worstBedCnt} 次）` : '本年度零病蟲害紀錄'}</div>
+      <div><strong>天災與救助</strong>：臺北本地天災 <strong>${snap.disasters || 0}</strong> 天・領取現金救助 <strong>${snap.reliefCount || 0}</strong> 次（合計 NT$ ${(snap.reliefReceived || 0).toLocaleString()}）・枯死清園 <strong>${snap.deadCrops || 0}</strong> 次</div>
+      <div><strong>運銷與水電費用</strong>：北農市場管理費 <strong>NT$ ${(snap.marketFee || 0).toLocaleString()}</strong>・農用水電費（抽水＋預冷） <strong>NT$ ${(snap.utilityFee || 0).toLocaleString()}</strong></div>
+    </div>
+    <div style="font-weight:700;font-size:0.8125rem;">2025 台灣真實產銷大事對照</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">${milestoneRows}</div>
+    ${onContinue ? `<div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-primary btn-sm" id="btnYearReviewNext">繼續看今日晨報</button></div>` : ''}
+  `;
+  openModal(`你的第 ${snap.year} 年農園年度回顧${snap.isLive ? '（進行中）' : ''}`, html, {
+    replace: !onContinue,
+    restoreFn: () => openYearReviewModal(snap, null)
+  });
+  const btnNext = document.getElementById('btnYearReviewNext');
+  if (btnNext && onContinue) {
+    btnNext.addEventListener('click', () => { closeModal(); onContinue(); });
+  }
+  document.querySelectorAll('[data-yr-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.yrView;
+      if (v === 'live') openYearReviewModal(buildYearReviewSnapshot(true), null);
+      else openYearReviewModal(history[Number(v)], null);
+    });
+  });
 }
 
 function openLogsModal() {

@@ -5,6 +5,7 @@ events_2025.js     2025 年重大氣象與天災時間線（EVENTS_2025）
 pests.js           病蟲害資料與出處（PEST_PROFILES）
 photos.js          實拍照片清單（PHOTOS）與每張照片的出處、作者、授權（PHOTO_META）
 trivia.js          過夜時出現的農業小知識（AGRI_TRIVIA）
+solar_terms.js     二十四節氣傳統台灣農諺與現代農改場科學對照（SOLAR_TERMS_2025）
 
 index.html 會依序讀進這些檔案。新增或修改資料直接改這裡。
 改完記得把 index.html 裡 data/*.js?v= 後面的版本號跟著遊戲版本一起改，不然瀏覽器會拿到舊資料。
