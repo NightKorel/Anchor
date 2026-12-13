@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.16</title>
+<title>台灣農作科普小農園 v0.3.17</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -961,6 +961,9 @@
     line-height: 1.45;
     vertical-align: middle;
   }
+  .news-dot.award-dot {
+    background: #b45309;
+  }
   .news-masthead {
     border: 1px solid #d4cbb5;
     border-top: 3px solid var(--accent);
@@ -1265,6 +1268,43 @@
     font-weight: 700;
     color: var(--accent);
     user-select: none;
+  }
+  .contest-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .contest-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-soft);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ach-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-soft);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0.72;
+  }
+  .ach-card.unlocked {
+    background: var(--accent-soft);
+    border-color: #9ec9ae;
+    opacity: 1;
+  }
+  @media (max-width: 640px) {
+    .ach-grid { grid-template-columns: 1fr; }
   }
   .inv-grid {
     display: grid;
@@ -1601,7 +1641,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.16</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.17</button>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
@@ -1609,7 +1649,7 @@
       <button class="btn btn-sm" id="btnPurchase" title="採購：零買資材（快捷鍵 S）或批發大宗採購（快捷鍵 M）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9v2a2.5 2.5 0 0 1-2.5 2.5c-.9 0-1.7-.5-2.1-1.2a2.5 2.5 0 0 1-4.3 0 2.5 2.5 0 0 1-4.3 0A2.5 2.5 0 0 1 4 11V9zm2 6h12v5H6v-5z"/></svg>採購<span class="kbd-hint">S</span></button>
       <button class="btn btn-sm" id="btnInv" title="我的倉庫：純檢視現有種子與資材庫存（快捷鍵 I）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.3L18.5 7.5 12 10.7 5.5 7.5 12 4.3zm-7 5.1l6 3v6.8l-6-3V9.4zm14 0v6.8l-6 3v-6.8l6-3z"/></svg>倉庫<span class="kbd-hint">I</span></button>
       <button class="btn btn-sm" id="btnEquip" title="農機與設備中心：管線、自動化、代耕土質與後期建設（快捷鍵 U）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4 2.1 1.6a7.8 7.8 0 0 0-.1 1c0 .3 0 .7.1 1l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.4L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>農機設備<span class="kbd-hint">U</span></button>
-      <button class="btn btn-sm" id="btnBank" title="農會信用部存貸與天災現金救助（快捷鍵 B）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7v2h20V7L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>農會金融<span class="news-dot" id="reliefDot" style="display:none;">助</span><span class="kbd-hint">B</span></button>
+      <button class="btn btn-sm" id="btnBank" title="農會信用部存貸、天災現金救助與蔬果評鑑（快捷鍵 B）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7v2h20V7L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>農會金融<span class="news-dot" id="reliefDot" style="display:none;">助</span><span class="kbd-hint">B</span></button>
       <button class="btn btn-sm" id="btnNews" title="閱讀《台灣農情報》（快捷鍵 N）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h14v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4zm15 4h2v11a2 2 0 0 1-2 2v-13zM7 8v3h8V8H7zm0 5v2h8v-2H7zm0 4v2h5v-2H7z"/></svg>農情報<span class="news-dot" id="newsUnreadDot" style="display:none;">新</span><span class="kbd-hint">N</span></button>
       <button class="btn btn-sm" id="btnReport" title="開啟經營報表">報表</button>
       <button class="btn btn-sm" id="btnGuide" title="開啟科普圖鑑與實拍授權">圖鑑</button>
@@ -1713,12 +1753,13 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.16"></script>
-<script src="data/events_2025.js?v=0.3.16"></script>
-<script src="data/pests.js?v=0.3.16"></script>
-<script src="data/photos.js?v=0.3.16"></script>
-<script src="data/trivia.js?v=0.3.16"></script>
-<script src="data/solar_terms.js?v=0.3.16"></script>
+<script src="data/weather_prices.js?v=0.3.17"></script>
+<script src="data/events_2025.js?v=0.3.17"></script>
+<script src="data/pests.js?v=0.3.17"></script>
+<script src="data/photos.js?v=0.3.17"></script>
+<script src="data/trivia.js?v=0.3.17"></script>
+<script src="data/solar_terms.js?v=0.3.17"></script>
+<script src="data/contests.js?v=0.3.17"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -2154,9 +2195,19 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.17',
+    date: '台灣農會蔬果評鑑比賽（6 項實測作物＋保底機制）與 18 項娛樂成就徽章',
+    latest: true,
+    notes: [
+      '「農會金融」（快捷鍵 B）新增第 3 分頁「蔬果評鑑」，嚴選 6 種具台灣農改場／農會公開實測上下限之作物參賽：糖度組（玉女小番茄 °Brix、甜玉米 °Brix）與競重／規格組（初秋高麗菜球重、白蘿蔔單根重、絲瓜鮮果重、青蔥蔥白長度）；其餘 13 種作物因尚缺公開競賽數值範圍，不硬湊假數據。',
+      '正常熟成採收（非搶收）且作物健康度 ≥ 85% 時自動挑出特選樣品並量測數值；專屬真實農藝（溫網室避雨、疏鬆壤土、稻草培土、絲瓜不罩密閉網、有機肥、pH 6.0～6.8）會顯著拉高名次，並內建透明保底機制（連續 4 次高健康＋關鍵農藝未奪冠，第 5 次保底必出冠軍級）。',
+      '每種作物每年最多領取 1 次各獎等最高獎金（同年刷新紀錄可補領差額，跨年開啟新賽季、永久保留歷史最佳 PB）；有獎金可領時，「農會金融」按鈕會亮起金色「獎」字提示。',
+      '新增 18 項純娛樂「農園成就徽章」（開園與農藝、規模與建設、天災與韌性、評鑑與榮譽四大類），紀錄解鎖年份與日期、不發放假現金；可由「報表 → 成就徽章」或「蔬果評鑑」隨時檢視進度。',
+    ],
+  },
+  {
     ver: 'v0.3.16',
     date: '二十四節氣傳統農諺對照、歷史菜價走勢圖（不劇透未來）與年底農園年度回顧',
-    latest: true,
     notes: [
       '頂部日期欄顯示目前二十四節氣（依中央氣象署 2025 節氣日），點擊日期旁「?」可閱讀當季台灣傳統農諺、白話釋義與現代農改場／氣象署科學對照，並附可折疊的全年 24 節氣總覽；交節日當天晨報也會貼心提醒。',
       '點擊任一作物的詳細「?」說明，新增純原生折線圖顯示「今年開年至今日為止」的台北一果菜批發市場實測價走勢與最低／均價／最高價統計，嚴格只畫到今天、絕不預知未來菜價。',
@@ -2891,9 +2942,11 @@ function createInitialState() {
       seed_LF2: 2, seed_LB2: 2, seed_LH1: 2, seed_LA1: 0, seed_SA3: 0, seed_FF1: 0, seed_74: 0, seed_FD1: 0, seed_FN1: 2, seed_SE6: 0, seed_LO1: 0, seed_LI5: 0, seed_FI2: 0, seed_FG1: 0, seed_FY6: 0, seed_SB2: 0, seed_FK5: 0, seed_LP1: 0, seed_FA1: 0
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
-    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0, utilityFeeTotal: 0 },
+    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0, utilityFeeTotal: 0, rotationsCleared: 0, coopPartnerUsed: false, stormHarvested: false },
     yearStats: makeEmptyYearStats(1, null),
     yearHistory: [],
+    contests: makeInitialContests(),
+    achievements: {},
     logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；台北盆地土壤偏酸黏重，建議先到「農機設備 → 農務代耕與土質」做免費土壤健檢。']
   };
 }
@@ -2999,6 +3052,15 @@ function normalizeState(parsed) {
     if (!Array.isArray(parsed.yearStats.plantedCrops)) parsed.yearStats.plantedCrops = [];
     if (!parsed.yearStats.harvests || typeof parsed.yearStats.harvests !== 'object') parsed.yearStats.harvests = {};
   }
+  if (typeof parsed.ledger.rotationsCleared !== 'number') parsed.ledger.rotationsCleared = 0;
+  if (typeof parsed.ledger.coopPartnerUsed !== 'boolean') parsed.ledger.coopPartnerUsed = false;
+  if (typeof parsed.ledger.stormHarvested !== 'boolean') parsed.ledger.stormHarvested = false;
+  parsed.contests = Object.assign(makeInitialContests(), parsed.contests || {});
+  if (!parsed.contests.records || typeof parsed.contests.records !== 'object') parsed.contests.records = {};
+  if (!parsed.contests.yearBest || typeof parsed.contests.yearBest !== 'object') parsed.contests.yearBest = {};
+  if (!parsed.contests.pity || typeof parsed.contests.pity !== 'object') parsed.contests.pity = {};
+  if (!Array.isArray(parsed.contests.history)) parsed.contests.history = [];
+  if (!parsed.achievements || typeof parsed.achievements !== 'object') parsed.achievements = {};
   return parsed;
 }
 
@@ -3740,6 +3802,259 @@ function finalizeCurrentYearStats() {
   return snap;
 }
 
+/* v0.3.17: Taiwan Agricultural Association Crop Contests (Real-Data Bounds + Pity Guarantee) & 18 Entertainment Achievements */
+function makeInitialContests() {
+  return {
+    records: {},
+    yearBest: {},
+    pity: {},
+    totalPrize: 0,
+    totalClaimed: 0,
+    history: []
+  };
+}
+
+function getContestTierForVal(spec, val) {
+  if (!spec || !Array.isArray(spec.tiers) || !Number.isFinite(Number(val))) return null;
+  let best = null;
+  for (const t of spec.tiers) {
+    if (Number(val) >= t.minScore) best = t;
+  }
+  return best;
+}
+
+function getClaimableContestList() {
+  if (typeof CONTEST_SPECS === 'undefined' || !state || !state.contests || !state.contests.yearBest) return [];
+  const res = [];
+  const order = typeof CONTEST_CROP_ORDER !== 'undefined' ? CONTEST_CROP_ORDER : Object.keys(CONTEST_SPECS);
+  for (const code of order) {
+    const spec = CONTEST_SPECS[code];
+    const yb = state.contests.yearBest[code];
+    if (!spec || !yb) continue;
+    const tier = getContestTierForVal(spec, yb.val);
+    if (!tier) continue;
+    const diff = Math.max(0, tier.prize - (yb.claimedPrize || 0));
+    if (diff > 0) res.push({ code, spec, yb, tier, diff });
+  }
+  return res;
+}
+
+function evaluateHarvestContestSample(bed, c, early) {
+  if (early || typeof CONTEST_SPECS === 'undefined' || !c || !CONTEST_SPECS[c.code]) return null;
+  const spec = CONTEST_SPECS[c.code];
+  const health = Number(bed.health || 0);
+  if (health < spec.healthReq) return null;
+  if (!state.contests) state.contests = makeInitialContests();
+  const ct = state.contests;
+  if (!ct.records) ct.records = {};
+  if (!ct.yearBest) ct.yearBest = {};
+  if (!ct.pity) ct.pity = {};
+
+  const w = getWeather(state.dayIdx);
+  const dateStr = w ? w[0].slice(5) : '01-01';
+  const month = Number((w ? w[0] : '2025-01-01').slice(5, 7));
+  const ph = bed.soilPh ?? 5.4;
+  const phGood = ph >= 6.0 && ph <= 6.8;
+  const orgOk = !!bed.fertOrgUsed;
+  const inSeason = Array.isArray(c.seasonMonths) && c.seasonMonths.includes(month);
+  const isLoam = bed.soilTilth === 'loam';
+  const isGh = isBedUnderGreenhouse(bed);
+  const isStraw = getBedMulchType(bed) === 'straw';
+  const noNet = (bed.netDurability || 0) === 0;
+
+  let agroBonus = 0;
+  if (c.code === '74') agroBonus = (isGh ? 0.14 : 0) + (orgOk ? 0.07 : 0) + (phGood ? 0.07 : 0);
+  else if (c.code === 'FY6') agroBonus = (inSeason ? 0.10 : 0) + (orgOk ? 0.09 : 0) + (phGood ? 0.09 : 0);
+  else if (c.code === 'LA1') agroBonus = (inSeason ? 0.10 : 0) + (orgOk ? 0.09 : 0) + (phGood ? 0.09 : 0);
+  else if (c.code === 'SA3') agroBonus = (isLoam ? 0.14 : 0) + (orgOk ? 0.07 : 0) + (phGood ? 0.07 : 0);
+  else if (c.code === 'FF1') agroBonus = (noNet ? 0.12 : 0) + (orgOk ? 0.08 : 0) + (phGood ? 0.08 : 0);
+  else if (c.code === 'SE6') agroBonus = (isStraw ? 0.14 : 0) + (isLoam ? 0.07 : 0) + (orgOk ? 0.07 : 0);
+
+  const healthFactor = Math.max(0, Math.min(1, (health - spec.healthReq) / (100 - spec.healthReq)));
+  const pityCnt = ct.pity[c.code] || 0;
+
+  // Deterministic pseudo-random wave (zero pure Math.random, transparent pity guarantee)
+  const seedNum = (state.totalDays + 1) * 131 + bed.id * 37 + pityCnt * 17 + Math.round((state.ledger && state.ledger.totalKg ? state.ledger.totalKg : 0) * 10);
+  const wave = Math.abs(Math.sin(seedNum * 12.9898) * 43758.5453) % 1;
+
+  let ratio = 0.18 + healthFactor * 0.42 + agroBonus + pityCnt * 0.05 + (wave - 0.5) * 0.14;
+  if (health >= 95 && agroBonus >= 0.14 && pityCnt >= 4) {
+    ratio = Math.max(ratio, 0.94); // 連續 4 次高健康＋關鍵農藝未奪冠，第 5 次保底冠軍級
+  }
+  ratio = Math.max(0, Math.min(1, ratio));
+
+  const rawVal = spec.minVal + ratio * (spec.maxVal - spec.minVal);
+  const multPow = Math.pow(10, spec.decimals);
+  const val = Math.round(rawVal * multPow) / multPow;
+  const valTxt = `${val.toFixed(spec.decimals)} ${spec.unit}`;
+  const tier = getContestTierForVal(spec, val);
+
+  ct.pity[c.code] = (tier && tier.id === 'gold') ? 0 : (pityCnt + 1);
+
+  const prevRec = ct.records[c.code] || { bestVal: 0, bestTier: '', bestYear: state.year || 1, bestDate: dateStr, totalEntries: 0, championCount: 0 };
+  prevRec.totalEntries += 1;
+  if (val > prevRec.bestVal) {
+    prevRec.bestVal = val;
+    prevRec.bestTier = tier ? tier.label : '未入圍';
+    prevRec.bestYear = state.year || 1;
+    prevRec.bestDate = dateStr;
+  }
+  ct.records[c.code] = prevRec;
+
+  const prevYb = ct.yearBest[c.code];
+  if (!prevYb || val > prevYb.val) {
+    ct.yearBest[c.code] = {
+      val,
+      tierId: tier ? tier.id : '',
+      tierLabel: tier ? tier.label : '',
+      claimedPrize: prevYb ? (prevYb.claimedPrize || 0) : 0,
+      dateStr
+    };
+  }
+  return { val, valTxt, tier, spec };
+}
+
+function claimContestPrize(cropCode) {
+  if (typeof CONTEST_SPECS === 'undefined' || !state.contests || !state.contests.yearBest) return false;
+  const spec = CONTEST_SPECS[cropCode];
+  const yb = state.contests.yearBest[cropCode];
+  if (!spec || !yb) return false;
+  const tier = getContestTierForVal(spec, yb.val);
+  if (!tier) return toast('此項目前尚未達到佳作門檻');
+  const prevClaimed = yb.claimedPrize || 0;
+  const diff = Math.max(0, tier.prize - prevClaimed);
+  if (diff <= 0) return toast('本年度此獎等獎金已領取');
+
+  yb.claimedPrize = tier.prize;
+  state.cash += diff;
+  state.totalRevenue += diff;
+  state.contests.totalPrize = (state.contests.totalPrize || 0) + diff;
+  state.contests.totalClaimed = (state.contests.totalClaimed || 0) + 1;
+  if (tier.id === 'gold') {
+    const rec = state.contests.records[cropCode];
+    if (rec) rec.championCount = (rec.championCount || 0) + 1;
+  }
+  const valTxt = `${Number(yb.val).toFixed(spec.decimals)} ${spec.unit}`;
+  if (!Array.isArray(state.contests.history)) state.contests.history = [];
+  state.contests.history.unshift({
+    year: state.year || 1,
+    dateStr: yb.dateStr || getWeather(state.dayIdx)[0].slice(5),
+    cropCode,
+    val: yb.val,
+    valTxt,
+    tierId: tier.id,
+    tierLabel: tier.label,
+    prize: diff
+  });
+  if (state.contests.history.length > 30) state.contests.history.length = 30;
+  const actionTxt = prevClaimed > 0 ? `刷新「${tier.label}」紀錄補領獎金差額` : `勇奪「${tier.label}」並領取獎金`;
+  addLog(`🏆 農會蔬果評鑑：${spec.title}以 ${valTxt} ${actionTxt} NT$ ${diff.toLocaleString()}！`);
+  toast(`🏆 ${spec.title}獲得${tier.label}！獎金 +NT$ ${diff.toLocaleString()}`);
+  renderAll();
+  return true;
+}
+
+function claimAllContestPrizes() {
+  const list = getClaimableContestList();
+  if (!list.length) return false;
+  let totalDiff = 0;
+  let cnt = 0;
+  list.forEach(item => {
+    const spec = item.spec;
+    const yb = item.yb;
+    const tier = item.tier;
+    const diff = Math.max(0, tier.prize - (yb.claimedPrize || 0));
+    if (diff <= 0) return;
+    yb.claimedPrize = tier.prize;
+    state.cash += diff;
+    state.totalRevenue += diff;
+    state.contests.totalPrize = (state.contests.totalPrize || 0) + diff;
+    state.contests.totalClaimed = (state.contests.totalClaimed || 0) + 1;
+    if (tier.id === 'gold' && state.contests.records && state.contests.records[item.code]) {
+      state.contests.records[item.code].championCount = (state.contests.records[item.code].championCount || 0) + 1;
+    }
+    const valTxt = `${Number(yb.val).toFixed(spec.decimals)} ${spec.unit}`;
+    if (!Array.isArray(state.contests.history)) state.contests.history = [];
+    state.contests.history.unshift({
+      year: state.year || 1,
+      dateStr: yb.dateStr || getWeather(state.dayIdx)[0].slice(5),
+      cropCode: item.code,
+      val: yb.val,
+      valTxt,
+      tierId: tier.id,
+      tierLabel: tier.label,
+      prize: diff
+    });
+    totalDiff += diff;
+    cnt += 1;
+  });
+  if (state.contests.history.length > 30) state.contests.history.length = 30;
+  if (cnt > 0) {
+    addLog(`🏆 農會蔬果評鑑：一鍵送件領取 ${cnt} 項評鑑獎金，合計入帳 NT$ ${totalDiff.toLocaleString()}！`);
+    toast(`🏆 已領取 ${cnt} 項蔬果評鑑獎金，合計 +NT$ ${totalDiff.toLocaleString()}`);
+    renderAll();
+    return true;
+  }
+  return false;
+}
+
+function getAchievementStats() {
+  const total = typeof ACHIEVEMENTS !== 'undefined' ? ACHIEVEMENTS.length : 0;
+  const map = (state && state.achievements) ? state.achievements : {};
+  const unlocked = Object.keys(map).length;
+  return { unlocked, total };
+}
+
+function checkAchievements(silent = false) {
+  if (typeof ACHIEVEMENTS === 'undefined' || !state) return [];
+  if (!state.achievements || typeof state.achievements !== 'object') state.achievements = {};
+  const L = state.ledger || {};
+  const harvests = L.harvests || {};
+  const harvestedCodes = Object.keys(harvests).filter(k => harvests[k] && harvests[k].count > 0);
+  const ct = state.contests || makeInitialContests();
+  const hasChampion = code => {
+    const rec = ct.records && ct.records[code];
+    return !!(rec && (rec.championCount > 0 || rec.bestTier === '冠軍'));
+  };
+  const order = typeof CONTEST_CROP_ORDER !== 'undefined' ? CONTEST_CROP_ORDER : [];
+
+  const conds = {
+    first_harvest: harvestedCodes.length >= 1,
+    soil_doctor: !!state.soilTested && state.beds.some(b => b.unlocked && b.soilTilth === 'loam' && (b.soilPh ?? 5.4) >= 6.0),
+    rotation_keeper: (L.rotationsCleared || 0) >= 1,
+    crop_variety_10: harvestedCodes.length >= 10,
+    crop_variety_all: harvestedCodes.length >= Object.keys(CROPS).length,
+    tier_1fen: (state.farmTier || 0) >= 1,
+    tier_8fen: (state.farmTier || 0) >= 4,
+    tier_16fen: (state.farmTier || 0) >= 5,
+    modern_farm: !!state.inv && (state.inv.farm_truck || 0) >= 1 && (state.inv.cold_storage || 0) >= 1 && (state.inv.greenhouse_frame || 0) >= 1,
+    storm_survivor: !!L.stormHarvested,
+    relief_claimed: (L.reliefReceived || 0) > 0,
+    coop_partner: !!L.coopPartnerUsed || (state.bank && Array.isArray(state.bank.fixedDeposits) && state.bank.fixedDeposits.length > 0),
+    first_year_done: Array.isArray(state.yearHistory) && state.yearHistory.length >= 1,
+    contest_first: (ct.totalClaimed || 0) >= 1,
+    sugar_king: hasChampion('74') || hasChampion('FY6'),
+    giant_king: hasChampion('LA1') || hasChampion('SA3') || hasChampion('FF1'),
+    scallion_master: hasChampion('SE6'),
+    contest_grand_slam: order.length > 0 && order.every(code => hasChampion(code))
+  };
+
+  const w = getWeather(state.dayIdx || 0);
+  const dateStr = w ? w[0].slice(5) : '01-01';
+  const newly = [];
+  for (const a of ACHIEVEMENTS) {
+    if (!state.achievements[a.id] && conds[a.id]) {
+      state.achievements[a.id] = { year: state.year || 1, dateStr };
+      newly.push(a);
+    }
+  }
+  if (!silent && newly.length > 0) {
+    newly.forEach(a => addLog(`🏅 解鎖農園成就「${a.title}」：${a.desc}`));
+    toast(newly.length === 1 ? `🏅 解鎖成就：${newly[0].title}` : `🏅 解鎖 ${newly.length} 項新成就！`);
+  }
+  return newly;
+}
+
 /* Equipment Prerequisite & Superseded Lower-Tier Lock Helpers */
 const ONE_TIME_EQUIP_IDS = ['auto_irrig_ctrl', 'tool_bulk_fert', 'auto_fert_ctrl'];
 
@@ -4335,7 +4650,19 @@ function updateReliefBadge() {
   const dot = document.getElementById('reliefDot');
   if (!dot) return;
   const hasEligible = getEligibleReliefBeds().length > 0;
-  dot.style.display = hasEligible ? '' : 'none';
+  const hasContest = getClaimableContestList().length > 0;
+  if (hasEligible) {
+    dot.textContent = '助';
+    dot.classList.remove('award-dot');
+    dot.style.display = '';
+  } else if (hasContest) {
+    dot.textContent = '獎';
+    dot.classList.add('award-dot');
+    dot.style.display = '';
+  } else {
+    dot.classList.remove('award-dot');
+    dot.style.display = 'none';
+  }
   syncMenuDot();
 }
 
@@ -4380,6 +4707,7 @@ function bankOpenFixedDeposit(amount) {
     id, principal: amt, startTotalDay: state.totalDays,
     termDays: BANK_CONFIG.fixedTermDays, rate: BANK_CONFIG.fixedRate
   });
+  if (state.ledger) state.ledger.coopPartnerUsed = true;
   addLog(`農會信用部：承作 30 天期定期儲蓄 NT$ ${amt.toLocaleString()}（年息 ${(BANK_CONFIG.fixedRate * 100).toFixed(2)}%）。`);
   toast(`已開立 30 天定存 NT$ ${amt.toLocaleString()}`);
   renderAll();
@@ -4436,6 +4764,7 @@ function bankRepayLoan(type, amount) {
   if (state.cash < amt) return toast(ERRORS.E01);
   state.cash -= amt;
   state.bank[key] -= amt;
+  if (state.bank[key] <= 0 && state.ledger) state.ledger.coopPartnerUsed = true;
   const label = type === 'youth' ? '青壯年從農貸款' : '農民紓困貸款';
   addLog(`農會信用部：償還${label}本金 NT$ ${amt.toLocaleString()}（剩餘本金 NT$ ${state.bank[key].toLocaleString()}）。`);
   toast(`已償還${label} NT$ ${amt.toLocaleString()}`);
@@ -4858,6 +5187,7 @@ function renderMobileNav() {
 }
 
 function renderAll() {
+  checkAchievements(false);
   renderHud();
   renderBeds();
   renderInspector();
@@ -6367,7 +6697,14 @@ function harvestBed(idx) {
     if (!Array.isArray(state.yearStats.plantedCrops)) state.yearStats.plantedCrops = [];
     if (!state.yearStats.plantedCrops.includes(c.code)) state.yearStats.plantedCrops.push(c.code);
   }
+  const contestSample = evaluateHarvestContestSample(bed, c, early);
+  if (state.ledger && (state.ledger.disasters || 0) > 0) {
+    state.ledger.stormHarvested = true;
+  }
   if (c.family === '豆科') {
+    if (state.ledger && (bed.lastFamily || bed.sameFamilyStreak > 0)) {
+      state.ledger.rotationsCleared = (state.ledger.rotationsCleared || 0) + 1;
+    }
     bed.lastFamily = null;
     bed.sameFamilyStreak = 0;
   }
@@ -6401,8 +6738,12 @@ function harvestBed(idx) {
   }
   const bonusNote = capNotes.length ? `，${capNotes.join('、')}` : '';
   const elecNote = fin.precoolElecFee > 0 ? `、預冷電費 −NT$ ${fin.precoolElecFee.toLocaleString()}` : '';
-  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${fin.grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${fin.marketFee.toLocaleString()}${elecNote}，實收 NT$ ${fin.netRev.toLocaleString()}${netNote}${strawNote}。`);
-  toast(`${early ? '搶收' : '採收'} ${kg} kg，實收 NT$ ${fin.netRev.toLocaleString()}（管理費 −NT$ ${fin.marketFee.toLocaleString()}${elecNote}）`);
+  const sampleLogNote = contestSample
+    ? `；測得評鑑特選品 ${contestSample.valTxt}${contestSample.tier ? `（${contestSample.tier.label}級！可至農會蔬果評鑑送件領獎）` : '（未達佳作門檻）'}`
+    : '';
+  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${fin.grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${fin.marketFee.toLocaleString()}${elecNote}，實收 NT$ ${fin.netRev.toLocaleString()}${netNote}${strawNote}${sampleLogNote}。`);
+  const sampleToast = contestSample && contestSample.tier ? `｜評鑑特選 ${contestSample.valTxt}（${contestSample.tier.label}級！）` : '';
+  toast(`${early ? '搶收' : '採收'} ${kg} kg，實收 NT$ ${fin.netRev.toLocaleString()}${sampleToast}`);
   bed.crop = null;
   bed.dead = false;
   bed.deadReason = '';
@@ -6443,6 +6784,9 @@ function simulateOneDay() {
   state.shipToday = { truckKg: 0, coldKg: 0 };
   if (rolledYear && state.subsidies) {
     state.subsidies.irrigSubsidyUsedThisYear = 0;
+  }
+  if (rolledYear && state.contests) {
+    state.contests.yearBest = {};
   }
 
   const w = getWeather(state.dayIdx);
@@ -6622,6 +6966,7 @@ function simulateOneDay() {
           bed.lastFamily = null;
           bed.sameFamilyStreak = 0;
           bed.soilTilth = 'loam';
+          if (state.ledger) state.ledger.rotationsCleared = (state.ledger.rotationsCleared || 0) + 1;
           addLog(`${getSlotLabel(bed)}綠肥作物（太陽麻／油菜）滿 10 天自動翻耕入土！土壤肥力 +25%、連作風險消除並改良為疏鬆壤土。`);
           dayNotes.push({ cls: 'ok', bedIdx: bIdx, text: `${getSlotLabel(bed)}綠肥翻耕完成！肥力 +25%、消連作並改良黏土，隨時可播種！` });
         }
@@ -7699,6 +8044,17 @@ function openTopicHelp(topic, arg) {
       </div>
     `, { restoreFn: restore });
   }
+  if (topic === 'contest') {
+    return openModal('農會蔬果評鑑規則與保底算法', `
+      <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
+        <div><strong>嚴選 6 種具真實實測上下限之作物</strong>：僅收錄台灣農改場與各地農會具公開糖度／單果重／蔥白長度紀錄的 6 種作物（玉女小番茄、甜玉米、初秋高麗菜、白蘿蔔、絲瓜、青蔥）；其餘 13 種作物因尚缺公開競賽數值範圍，依原則不硬湊假數據。</div>
+        <div><strong>留樣條件</strong>：必須為<strong>正常熟成採收（不可搶收）</strong>且採收時作物<strong>健康度 ≥ 85%</strong>，系統才會自動挑出特選樣品量測並登錄至當年最佳紀錄。</div>
+        <div><strong>真實農藝決定高品質</strong>：健康度越高（85% → 100%）基礎分越高，搭配專屬農藝可大幅拉高名次（例如：小番茄溫網室避雨、白蘿蔔疏鬆壤土、青蔥稻草培土、絲瓜不密閉罩網讓蜜蜂授粉、施用有機肥與維持土壤 pH 6.0～6.8）。</div>
+        <div><strong>偽隨機＋保底（絕非純靠賽）</strong>：同一作物每次未達冠軍時，隱藏保底會累加校正（+5%／次）；當你以<strong>健康度 ≥ 95% 且滿足該作物關鍵農藝</strong>連續採收 4 次未奪冠，第 5 次<strong>保底必出冠軍級紀錄</strong>（奪冠後保底歸零）。</div>
+        <div><strong>獎金上限（娛樂性質）</strong>：每種作物每個年度最多領取 1 次該獎等獎金；同年若種出更高紀錄，可於農會「蔬果評鑑」刷新並補領差額；每年 1/1 跨年開啟新年度賽季，歷史最佳（PB）永久保留。</div>
+      </div>
+    `, { restoreFn: restore });
+  }
   if (topic === 'crop' && CROPS[arg]) {
     const c = CROPS[arg];
     const selBed = state.beds[state.selectedBed];
@@ -7771,7 +8127,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.16</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.17</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
       <div><strong>主要功能分工</strong>：<strong>採購</strong>內含「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，10 組起大宗折扣）；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -7875,7 +8231,8 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
   const youthCap = getYouthLoanCap();
   const youthAvail = Math.max(0, youthCap - (bank.youthLoan || 0));
   const reliefAvail = Math.max(0, BANK_CONFIG.reliefLoanCap - (bank.reliefLoan || 0));
-  const activeTab = tab === 'relief' ? 'relief' : 'credit';
+  const activeTab = (tab === 'relief' || tab === 'contest') ? tab : 'credit';
+  const claimableContests = getClaimableContestList();
 
   let content = '';
   if (activeTab === 'credit') {
@@ -7947,7 +8304,7 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
         </div>
       </div>
     `;
-  } else {
+  } else if (activeTab === 'relief') {
     const eligHtml = eligibleBeds.length
       ? eligibleBeds.map(b => {
           const idx = state.beds.indexOf(b);
@@ -8000,16 +8357,82 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
       <div style="font-weight:700;font-size:0.8125rem;">申報與撥款進度（累計已領 NT$ ${(state.ledger.reliefReceived || 0).toLocaleString()}）</div>
       <div style="display:flex;flex-direction:column;gap:5px;">${claimsHtml}</div>
     `;
+  } else {
+    const ct = state.contests || makeInitialContests();
+    const order = typeof CONTEST_CROP_ORDER !== 'undefined' ? CONTEST_CROP_ORDER : [];
+    const totalClaimDiff = claimableContests.reduce((s, x) => s + x.diff, 0);
+    const cardsHtml = order.map(code => {
+      const spec = CONTEST_SPECS[code];
+      if (!spec) return '';
+      const rec = ct.records && ct.records[code];
+      const yb = ct.yearBest && ct.yearBest[code];
+      const ybTier = yb ? getContestTierForVal(spec, yb.val) : null;
+      const diff = (yb && ybTier) ? Math.max(0, ybTier.prize - (yb.claimedPrize || 0)) : 0;
+      const fmt = v => Number(v).toFixed(spec.decimals);
+      const tierLine = spec.tiers.map(t => `${t.label} ≥ ${fmt(t.minScore)} ${spec.unit}（NT$ ${t.prize.toLocaleString()}）`).join('・');
+      const pbTxt = rec ? `歷史最佳：<strong>${fmt(rec.bestVal)} ${spec.unit}</strong>（${rec.bestTier || '未入圍'}・第 ${rec.bestYear} 年）` : '歷史最佳：尚無特選紀錄';
+      const curTxt = yb
+        ? `本年最佳：<strong>${fmt(yb.val)} ${spec.unit}</strong>${ybTier ? `（<span style="color:var(--accent);font-weight:700;">${ybTier.label}</span>）` : '（未達佳作門檻）'}`
+        : `本年尚未採收健康度 ≥ ${spec.healthReq}% 之正常熟成樣品`;
+      let actBtn = '<button class="btn btn-sm" disabled>尚未達門檻</button>';
+      if (diff > 0) {
+        const lbl = (yb.claimedPrize || 0) > 0 ? `刷新補領 NT$ ${diff.toLocaleString()}` : `送件領獎 NT$ ${diff.toLocaleString()}`;
+        actBtn = `<button class="btn btn-primary btn-sm" data-claim-contest="${code}">${lbl}</button>`;
+      } else if (yb && ybTier && (yb.claimedPrize || 0) >= ybTier.prize) {
+        actBtn = `<button class="btn btn-sm" disabled>本年已領 ${ybTier.label}</button>`;
+      }
+      return `
+        <div class="contest-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:0.84375rem;">${spec.title}</strong>
+              <span class="tag tag-info" style="margin-left:5px;">${spec.category === 'sugar' ? '糖度組' : '競重／規格組'}</span>
+            </div>
+            ${actBtn}
+          </div>
+          <div style="font-size:0.75rem;">${curTxt}｜${pbTxt}</div>
+          <div style="font-size:0.71875rem;color:var(--muted);">標準：${tierLine}</div>
+          <div style="font-size:0.71875rem;color:var(--muted);">高分農藝：${spec.agronomyTip}</div>
+          <div style="font-size:0.6875rem;color:var(--muted);">參考依據：${spec.eventRef}（${spec.sourceNote} <a href="${spec.sourceUrl}" target="_blank" rel="noopener">官方來源 ↗</a>）</div>
+        </div>
+      `;
+    }).join('');
+
+    const histHtml = (ct.history && ct.history.length)
+      ? ct.history.slice(0, 10).map(h => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:var(--panel-soft);border:1px solid var(--border);border-radius:6px;font-size:0.75rem;">
+            <span>第 ${h.year} 年 ${h.dateStr}｜${CROPS[h.cropCode] ? CROPS[h.cropCode].name : h.cropCode}・<strong>${h.valTxt}</strong>（${h.tierLabel}）</span>
+            <span style="color:var(--accent);font-weight:700;">+NT$ ${h.prize.toLocaleString()}</span>
+          </div>
+        `).join('')
+      : '<div style="font-size:0.75rem;color:var(--muted);">尚無得獎紀錄；成熟採收健康度 ≥ 85% 的 6 種參賽作物即可自動測得特選樣品！</div>';
+
+    content = `
+      <div style="padding:9px 11px;background:var(--accent-soft);border:1px solid #b7d8c2;border-radius:8px;font-size:0.78125rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong>台灣農會年度蔬果評鑑（第 ${state.year} 年賽季）</strong> <button class="qbtn" data-q="contest" title="查看評鑑上下限來源與保底算法">?</button><br>
+          <span style="color:var(--muted);">僅收錄 6 種具台灣農改場／農會實測上下限之作物；正常熟成且健康度 ≥ 85% 自動留樣，累計已領獎金 <strong>NT$ ${(ct.totalPrize || 0).toLocaleString()}</strong>。</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${claimableContests.length > 0 ? `<button class="btn btn-primary btn-sm" id="btnClaimAllContests">一鍵領取全部（NT$ ${totalClaimDiff.toLocaleString()}）</button>` : ''}
+          <button class="btn btn-sm" id="btnContestToAch">查看成就徽章（${getAchievementStats().unlocked}／${getAchievementStats().total}）</button>
+        </div>
+      </div>
+      <div class="contest-grid">${cardsHtml}</div>
+      <div style="font-weight:700;font-size:0.8125rem;">近期獲獎紀錄</div>
+      <div style="display:flex;flex-direction:column;gap:5px;">${histHtml}</div>
+    `;
   }
 
   const html = `
     <div class="tabs">
       <button class="tab-btn ${activeTab === 'credit' ? 'active' : ''}" data-bt="credit">信用部存貸</button>
       <button class="tab-btn ${activeTab === 'relief' ? 'active' : ''}" data-bt="relief">天災現金救助${eligibleBeds.length ? `（${eligibleBeds.length}）` : ''}</button>
+      <button class="tab-btn ${activeTab === 'contest' ? 'active' : ''}" data-bt="contest">蔬果評鑑${claimableContests.length ? `（可領 ${claimableContests.length}）` : ''}</button>
     </div>
     ${content}
   `;
-  openModal('農會金融與天災現金救助', html, {
+  openModal('農會金融、天災救助與蔬果評鑑', html, {
     replace: isTabSwitch,
     restoreFn: () => openBankModal(activeTab, false)
   });
@@ -8031,12 +8454,20 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
     document.querySelectorAll('[data-break-fd]').forEach(b => {
       b.addEventListener('click', () => { if (bankBreakFixedDeposit(b.dataset.breakFd)) openBankModal('credit', true); });
     });
-  } else {
+  } else if (activeTab === 'relief') {
     const allBtn = document.getElementById('btnClaimAllRelief');
     if (allBtn) allBtn.addEventListener('click', () => { if (submitAllReliefClaims()) openBankModal('relief', true); });
     document.querySelectorAll('[data-claim-relief]').forEach(b => {
       b.addEventListener('click', () => { if (submitReliefClaim(Number(b.dataset.claimRelief))) openBankModal('relief', true); });
     });
+  } else {
+    const allCtBtn = document.getElementById('btnClaimAllContests');
+    if (allCtBtn) allCtBtn.addEventListener('click', () => { if (claimAllContestPrizes()) openBankModal('contest', true); });
+    document.querySelectorAll('[data-claim-contest]').forEach(b => {
+      b.addEventListener('click', () => { if (claimContestPrize(b.dataset.claimContest)) openBankModal('contest', true); });
+    });
+    const toAch = document.getElementById('btnContestToAch');
+    if (toAch) toAch.addEventListener('click', () => openAchievementsModal());
   }
 }
 
@@ -9029,7 +9460,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.16',
+    version: '0.3.17',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -9180,11 +9611,15 @@ function openReportModal() {
     <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:4px;">
       <div>農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・溫網室覆蓋 <strong>${getGreenhouseCoveredCount()}／10 格</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害 <strong>${L.pestEvents}</strong> 次（防治 ${L.pestTreated}／擴散 ${L.pestSpreads}）・枯死清園 <strong>${L.deadCrops || 0}</strong> 次</div>
       <div>農會金融與費用：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・北農市場管理費累計 <strong>NT$ ${(L.marketFeeTotal || 0).toLocaleString()}</strong>・農用水電費累計（抽水＋預冷） <strong>NT$ ${(L.utilityFeeTotal || 0).toLocaleString()}</strong>（皆已計入累計支出）</div>
-      <div>資格與合約：生產追溯 QR Code <strong>${state.subsidies && state.subsidies.qrTraceability ? '已登錄' : '未登錄'}</strong>・農業產銷班 <strong>${state.subsidies && state.subsidies.coopGroupJoined ? '已入班' : '未入班'}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong></div>
+      <div>資格與合約：生產追溯 QR Code <strong>${state.subsidies && state.subsidies.qrTraceability ? '已登錄' : '未登錄'}</strong>・農業產銷班 <strong>${state.subsidies && state.subsidies.coopGroupJoined ? '已入班' : '未入班'}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong>・蔬果評鑑累計獎金 <strong>NT$ ${(state.contests && state.contests.totalPrize ? state.contests.totalPrize : 0).toLocaleString()}</strong></div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
-      <button class="btn btn-sm" id="btnOpenYearReview">查看年度回顧${(state.yearHistory && state.yearHistory.length) ? `（已累積 ${state.yearHistory.length} 年）` : '（本年即時）'}</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="btnOpenYearReview">年度回顧${(state.yearHistory && state.yearHistory.length) ? `（${state.yearHistory.length} 年）` : '（本年）'}</button>
+        <button class="btn btn-sm" id="btnOpenContests">蔬果評鑑${getClaimableContestList().length ? `（可領 ${getClaimableContestList().length}）` : ''}</button>
+        <button class="btn btn-sm" id="btnOpenAchievements">成就徽章（${getAchievementStats().unlocked}／${getAchievementStats().total}）</button>
+      </div>
     </div>
     ${harvestTable}
     <div style="font-weight:700;font-size:0.8125rem;">${tier.name} 10 格土質與輪作履歷</div>
@@ -9201,6 +9636,56 @@ function openReportModal() {
       openYearReviewModal(latestSnap, null);
     });
   }
+  const btnCt = document.getElementById('btnOpenContests');
+  if (btnCt) btnCt.addEventListener('click', () => openBankModal('contest', false));
+  const btnAch = document.getElementById('btnOpenAchievements');
+  if (btnAch) btnAch.addEventListener('click', () => openAchievementsModal());
+}
+
+function openAchievementsModal() {
+  checkAchievements(true);
+  const st = getAchievementStats();
+  const list = typeof ACHIEVEMENTS !== 'undefined' ? ACHIEVEMENTS : [];
+  const cats = [
+    { id: 'farming', label: '開園與農藝' },
+    { id: 'growth', label: '規模與建設' },
+    { id: 'resilience', label: '天災與韌性' },
+    { id: 'honor', label: '評鑑與榮譽' }
+  ];
+  const sectionsHtml = cats.map(cat => {
+    const items = list.filter(a => a.cat === cat.id);
+    const doneCnt = items.filter(a => state.achievements && state.achievements[a.id]).length;
+    const cards = items.map(a => {
+      const rec = state.achievements && state.achievements[a.id];
+      return `
+        <div class="ach-card ${rec ? 'unlocked' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <strong style="font-size:0.8125rem;">${rec ? '🏅 ' : '🔒 '}${a.title}</strong>
+            <span class="tag ${rec ? 'tag-ok' : 'tag-info'}">${rec ? `第 ${rec.year} 年 ${rec.dateStr}` : '尚未達成'}</span>
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);line-height:1.45;">${a.desc}</div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font-weight:700;font-size:0.8125rem;">${cat.label}（${doneCnt}／${items.length}）</div>
+        <div class="ach-grid">${cards}</div>
+      </div>
+    `;
+  }).join('');
+
+  const pct = st.total > 0 ? Math.round((st.unlocked / st.total) * 100) : 0;
+  const html = `
+    <div style="padding:9px 11px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:0.78125rem;">
+      <div><strong>娛樂成就進度：${st.unlocked}／${st.total}（${pct}%）</strong>・純榮譽收藏紀錄，不額外發放假現金，保留真實經營平衡。</div>
+      <button class="btn btn-sm" id="btnAchToContest">前往農會蔬果評鑑</button>
+    </div>
+    ${sectionsHtml}
+  `;
+  openModal(`農園成就徽章（${st.unlocked}／${st.total}）`, html, { restoreFn: openAchievementsModal });
+  const btn = document.getElementById('btnAchToContest');
+  if (btn) btn.addEventListener('click', () => openBankModal('contest', false));
 }
 
 function openYearReviewModal(snap, onContinue = null) {
