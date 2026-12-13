@@ -157,5 +157,7 @@ const ACHIEVEMENTS = [
   { id: 'sugar_king', cat: 'honor', catLabel: '評鑑與榮譽', title: '高糖度職人', desc: '在玉女小番茄或甜玉米糖度評鑑中奪得「冠軍」。' },
   { id: 'giant_king', cat: 'honor', catLabel: '評鑑與榮譽', title: '巨無霸菜王', desc: '在高麗菜、白蘿蔔或絲瓜評鑑中奪得「冠軍」。' },
   { id: 'scallion_master', cat: 'honor', catLabel: '評鑑與榮譽', title: '蔥白美學家', desc: '在青蔥蔥白評鑑中奪得「冠軍」（蔥白 ≥ 20.6 cm）。' },
-  { id: 'contest_grand_slam', cat: 'honor', catLabel: '評鑑與榮譽', title: '評鑑大滿貫', desc: '6 項台灣農會蔬果評鑑全數拿過「冠軍」頭銜！' }
+  { id: 'contest_grand_slam', cat: 'honor', catLabel: '評鑑與榮譽', title: '評鑑大滿貫', desc: '6 項台灣農會蔬果評鑑全數拿過「冠軍」頭銜！' },
+  { id: 'contract_first', cat: 'honor', catLabel: '評鑑與榮譽', title: '信守承諾', desc: '完成第 1 張農會契作訂單並準時交滿約定公斤數。' },
+  { id: 'contract_school', cat: 'honor', catLabel: '評鑑與榮譽', title: '校園食安夥伴', desc: '以「生產追溯 QR Code」完成 1 張學校營養午餐三章一 Q 契作訂單。' }
 ];

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.17</title>
+<title>台灣農作科普小農園 v0.3.18</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -1641,7 +1641,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.17</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.18</button>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
@@ -1649,7 +1649,7 @@
       <button class="btn btn-sm" id="btnPurchase" title="採購：零買資材（快捷鍵 S）或批發大宗採購（快捷鍵 M）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1.5-5h13L20 9v2a2.5 2.5 0 0 1-2.5 2.5c-.9 0-1.7-.5-2.1-1.2a2.5 2.5 0 0 1-4.3 0 2.5 2.5 0 0 1-4.3 0A2.5 2.5 0 0 1 4 11V9zm2 6h12v5H6v-5z"/></svg>採購<span class="kbd-hint">S</span></button>
       <button class="btn btn-sm" id="btnInv" title="我的倉庫：純檢視現有種子與資材庫存（快捷鍵 I）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.3L18.5 7.5 12 10.7 5.5 7.5 12 4.3zm-7 5.1l6 3v6.8l-6-3V9.4zm14 0v6.8l-6 3v-6.8l6-3z"/></svg>倉庫<span class="kbd-hint">I</span></button>
       <button class="btn btn-sm" id="btnEquip" title="農機與設備中心：管線、自動化、代耕土質與後期建設（快捷鍵 U）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4 2.1 1.6a7.8 7.8 0 0 0-.1 1c0 .3 0 .7.1 1l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.4L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>農機設備<span class="kbd-hint">U</span></button>
-      <button class="btn btn-sm" id="btnBank" title="農會信用部存貸、天災現金救助與蔬果評鑑（快捷鍵 B）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7v2h20V7L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>農會金融<span class="news-dot" id="reliefDot" style="display:none;">助</span><span class="kbd-hint">B</span></button>
+      <button class="btn btn-sm" id="btnBank" title="農會信用部存貸、契作訂單、天災現金救助與蔬果評鑑（快捷鍵 B）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7v2h20V7L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>農會金融<span class="news-dot" id="reliefDot" style="display:none;">助</span><span class="kbd-hint">B</span></button>
       <button class="btn btn-sm" id="btnNews" title="閱讀《台灣農情報》（快捷鍵 N）"><svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h14v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4zm15 4h2v11a2 2 0 0 1-2 2v-13zM7 8v3h8V8H7zm0 5v2h8v-2H7zm0 4v2h5v-2H7z"/></svg>農情報<span class="news-dot" id="newsUnreadDot" style="display:none;">新</span><span class="kbd-hint">N</span></button>
       <button class="btn btn-sm" id="btnReport" title="開啟經營報表">報表</button>
       <button class="btn btn-sm" id="btnGuide" title="開啟科普圖鑑與實拍授權">圖鑑</button>
@@ -1753,13 +1753,14 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.17"></script>
-<script src="data/events_2025.js?v=0.3.17"></script>
-<script src="data/pests.js?v=0.3.17"></script>
-<script src="data/photos.js?v=0.3.17"></script>
-<script src="data/trivia.js?v=0.3.17"></script>
-<script src="data/solar_terms.js?v=0.3.17"></script>
-<script src="data/contests.js?v=0.3.17"></script>
+<script src="data/weather_prices.js?v=0.3.18"></script>
+<script src="data/events_2025.js?v=0.3.18"></script>
+<script src="data/pests.js?v=0.3.18"></script>
+<script src="data/photos.js?v=0.3.18"></script>
+<script src="data/trivia.js?v=0.3.18"></script>
+<script src="data/solar_terms.js?v=0.3.18"></script>
+<script src="data/contests.js?v=0.3.18"></script>
+<script src="data/contracts.js?v=0.3.18"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -2195,9 +2196,19 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.18',
+    date: '農會契作訂單系統（學校午餐三章一 Q／在地餐飲／冷鏈大宗保價）與 2 項契作新成就',
+    latest: true,
+    notes: [
+      '「農會金融」（快捷鍵 B）新增「契作訂單」分頁，依台灣農業部／北農契作保價制度與學校午餐「三章一 Q」實務，推出三類買方：在地餐飲／健康餐盒（免門檻）、學校營養午餐（需免費登錄「生產追溯 QR Code」）、北農／量販冷鏈大宗（需 2 分地入產銷班＋預冷冷藏庫）。',
+      '每 15 天依台灣農曆月份適種常備菜（12 種主力蔬菜）更新 4 張媒合單，絕不劇透未來菜價；同時最多簽訂 2 張合約，保價校準於 2025 台北一中位數～均價區間（盛產崩盤能保本、颱風天價賺不到溢價）。',
+      '採收時自動優先撥交給進行中的同作物契作合約（亦可手動「暫停撥交」改售市價），契作交貨免扣北農 1.5% 拍賣管理費，準時交滿再發 +5% 履約獎金；多出來的餘量自動照當日台北一市價結算。',
+      '逾期未交齊或提前解約將依缺口貨款扣 20% 違約金，但若合約期內臺北本地遭遇 Lv.2 以上氣象天災，會自動啟動台灣契作「不可抗力免責條款」免扣違約金！新增「契作守信人」「校園安心餐桌」2 項娛樂成就（總計 20 項）。',
+    ],
+  },
+  {
     ver: 'v0.3.17',
     date: '台灣農會蔬果評鑑比賽（6 項實測作物＋保底機制）與 18 項娛樂成就徽章',
-    latest: true,
     notes: [
       '「農會金融」（快捷鍵 B）新增第 3 分頁「蔬果評鑑」，嚴選 6 種具台灣農改場／農會公開實測上下限之作物參賽：糖度組（玉女小番茄 °Brix、甜玉米 °Brix）與競重／規格組（初秋高麗菜球重、白蘿蔔單根重、絲瓜鮮果重、青蔥蔥白長度）；其餘 13 種作物因尚缺公開競賽數值範圍，不硬湊假數據。',
       '正常熟成採收（非搶收）且作物健康度 ≥ 85% 時自動挑出特選樣品並量測數值；專屬真實農藝（溫網室避雨、疏鬆壤土、稻草培土、絲瓜不罩密閉網、有機肥、pH 6.0～6.8）會顯著拉高名次，並內建透明保底機制（連續 4 次高健康＋關鍵農藝未奪冠，第 5 次保底必出冠軍級）。',
@@ -2946,6 +2957,7 @@ function createInitialState() {
     yearStats: makeEmptyYearStats(1, null),
     yearHistory: [],
     contests: makeInitialContests(),
+    contracts: makeInitialContracts(),
     achievements: {},
     logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；台北盆地土壤偏酸黏重，建議先到「農機設備 → 農務代耕與土質」做免費土壤健檢。']
   };
@@ -3060,6 +3072,11 @@ function normalizeState(parsed) {
   if (!parsed.contests.yearBest || typeof parsed.contests.yearBest !== 'object') parsed.contests.yearBest = {};
   if (!parsed.contests.pity || typeof parsed.contests.pity !== 'object') parsed.contests.pity = {};
   if (!Array.isArray(parsed.contests.history)) parsed.contests.history = [];
+  parsed.contracts = Object.assign(makeInitialContracts(), parsed.contracts || {});
+  if (!Array.isArray(parsed.contracts.active)) parsed.contracts.active = [];
+  if (!Array.isArray(parsed.contracts.boardOffers)) parsed.contracts.boardOffers = [];
+  if (!Array.isArray(parsed.contracts.history)) parsed.contracts.history = [];
+  if (typeof parsed.contracts.nextId !== 'number' || parsed.contracts.nextId < 1) parsed.contracts.nextId = 1;
   if (!parsed.achievements || typeof parsed.achievements !== 'object') parsed.achievements = {};
   return parsed;
 }
@@ -4036,7 +4053,9 @@ function checkAchievements(silent = false) {
     sugar_king: hasChampion('74') || hasChampion('FY6'),
     giant_king: hasChampion('LA1') || hasChampion('SA3') || hasChampion('FF1'),
     scallion_master: hasChampion('SE6'),
-    contest_grand_slam: order.length > 0 && order.every(code => hasChampion(code))
+    contest_grand_slam: order.length > 0 && order.every(code => hasChampion(code)),
+    contract_first: !!(state.contracts && (state.contracts.completed || 0) >= 1),
+    contract_school: !!(state.contracts && (state.contracts.schoolCompleted || 0) >= 1)
   };
 
   const w = getWeather(state.dayIdx || 0);
@@ -4053,6 +4072,338 @@ function checkAchievements(silent = false) {
     toast(newly.length === 1 ? `🏅 解鎖成就：${newly[0].title}` : `🏅 解鎖 ${newly.length} 項新成就！`);
   }
   return newly;
+}
+
+/* v0.3.18: Contract Farming Engine (School Lunch 3Q1Q / Local Bistro / TAPMC Cold-Chain) */
+function makeInitialContracts() {
+  return {
+    active: [],
+    boardPeriod: -1,
+    boardOffers: [],
+    completed: 0,
+    schoolCompleted: 0,
+    waived: 0,
+    failed: 0,
+    totalContractKg: 0,
+    totalContractRev: 0,
+    nextId: 1,
+    history: []
+  };
+}
+
+function contractHashInt(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function checkContractBuyerEligible(buyerId) {
+  if (buyerId === 'local_bistro') return { ok: true, reason: '' };
+  if (buyerId === 'school_lunch') {
+    const hasQr = !!(state && state.subsidies && state.subsidies.qrTraceability);
+    return hasQr
+      ? { ok: true, reason: '' }
+      : { ok: false, reason: '需先於「農機設備 → 政府補助」免費登錄「生產追溯 QR Code」' };
+  }
+  if (buyerId === 'coldchain_mart') {
+    const hasCoop = !!(state && state.subsidies && state.subsidies.coopGroupJoined);
+    const hasCold = !!((state && state.inv && state.inv.cold_storage) || 0);
+    if (hasCoop && hasCold) return { ok: true, reason: '' };
+    if (!hasCoop && !hasCold) return { ok: false, reason: '需達 2 分地加入「農業產銷班」並購置「預冷冷藏庫」' };
+    return !hasCoop
+      ? { ok: false, reason: '需達 2 分地並於「農機設備 → 政府補助」加入「農業產銷班」' }
+      : { ok: false, reason: '需先於「農機設備 → 後期建設」購置「預冷冷藏庫」' };
+  }
+  return { ok: false, reason: '未知買方資格' };
+}
+
+function ensureContractBoardFresh() {
+  if (typeof CONTRACT_CONFIG === 'undefined' || typeof CONTRACT_BUYERS === 'undefined' || typeof CONTRACT_CROPS === 'undefined' || !state) return;
+  if (!state.contracts || typeof state.contracts !== 'object') state.contracts = makeInitialContracts();
+  const cs = state.contracts;
+  const periodLen = CONTRACT_CONFIG.refreshPeriodDays || 15;
+  const period = Math.floor((state.totalDays || 0) / periodLen);
+  if (cs.boardPeriod === period && Array.isArray(cs.boardOffers) && cs.boardOffers.length === 4) return;
+
+  const allCodes = Object.keys(CONTRACT_CROPS).filter(code => CROPS[code]);
+  const buckets = [[], [], []];
+  allCodes.forEach(code => {
+    const sea = evaluateCropSeasonality(CROPS[code], state.dayIdx || 0);
+    const idx = Math.max(0, Math.min(2, sea.rank));
+    buckets[idx].push(code);
+  });
+  buckets.forEach((arr, bi) => {
+    arr.sort((a, b) => contractHashInt(`pool:${period}:${bi}:${a}`) - contractHashInt(`pool:${period}:${bi}:${b}`));
+  });
+  const ordered = [...buckets[0], ...buckets[1], ...buckets[2]];
+  const chosen = ordered.slice(0, 4);
+  const slotBuyers = ['local_bistro', 'local_bistro', 'school_lunch', 'coldchain_mart'];
+  const mult = getFarmMult();
+
+  const offers = slotBuyers.map((buyerId, i) => {
+    const code = chosen[i % chosen.length];
+    const buyer = CONTRACT_BUYERS[buyerId];
+    const crop = CROPS[code];
+    const cc = CONTRACT_CROPS[code];
+    const h = contractHashInt(`offer:${period}:${i}:${buyerId}:${code}`);
+    const slotFactor = buyer.slotMin + ((h % 101) / 100) * (buyer.slotMax - buyer.slotMin);
+    const rawKg = crop.baseYield * mult * slotFactor;
+    const step = rawKg >= 200 ? 10 : 5;
+    const targetKg = Math.max(20, Math.round(rawKg / step) * step);
+    const jitter = 0.97 + (((h >>> 8) % 61) / 1000);
+    const pricePerKg = Math.round(cc.basePrice * buyer.priceMult * jitter * 10) / 10;
+    const termDays = crop.days + buyer.extraDays;
+    return {
+      id: `of_${period}_${i}_${code}`,
+      buyerId,
+      cropCode: code,
+      targetKg,
+      pricePerKg,
+      termDays
+    };
+  });
+
+  cs.boardPeriod = period;
+  cs.boardOffers = offers;
+}
+
+function settleContractPenalty(amount) {
+  const due = Math.max(0, Math.round(amount || 0));
+  if (due <= 0) return { paid: 0, toLoan: 0 };
+  state.totalExpense = (state.totalExpense || 0) + due;
+  let remain = due;
+  if (state.cash >= remain) {
+    state.cash -= remain;
+    remain = 0;
+  } else {
+    remain -= state.cash;
+    state.cash = 0;
+    if (state.bank && (state.bank.savings || 0) > 0) {
+      const fromSav = Math.min(state.bank.savings, remain);
+      state.bank.savings -= fromSav;
+      remain -= fromSav;
+    }
+    if (remain > 0 && state.bank) {
+      state.bank.reliefLoan = (state.bank.reliefLoan || 0) + remain;
+    }
+  }
+  return { paid: due, toLoan: remain };
+}
+
+function pushContractHistory(entry) {
+  if (!state.contracts) state.contracts = makeInitialContracts();
+  if (!Array.isArray(state.contracts.history)) state.contracts.history = [];
+  state.contracts.history.unshift(entry);
+  if (state.contracts.history.length > 30) state.contracts.history.length = 30;
+}
+
+function acceptContractOffer(offerId) {
+  ensureContractBoardFresh();
+  const cs = state.contracts;
+  const maxAct = typeof CONTRACT_CONFIG !== 'undefined' ? CONTRACT_CONFIG.maxActive : 2;
+  if (cs.active.length >= maxAct) {
+    toast(`同時進行中的契作合約上限為 ${maxAct} 張`);
+    return false;
+  }
+  const offer = (cs.boardOffers || []).find(o => o.id === offerId);
+  if (!offer) {
+    toast('找不到此筆契作媒合訂單');
+    return false;
+  }
+  if (cs.active.some(ct => ct.offerId === offer.id)) {
+    toast('已簽訂此筆契作合約');
+    return false;
+  }
+  const elig = checkContractBuyerEligible(offer.buyerId);
+  if (!elig.ok) {
+    toast(`資格未達：${elig.reason}`);
+    return false;
+  }
+  const buyer = CONTRACT_BUYERS[offer.buyerId];
+  const crop = CROPS[offer.cropCode];
+  const id = `ct_${cs.nextId || 1}`;
+  cs.nextId = (cs.nextId || 1) + 1;
+  cs.active.push({
+    id,
+    offerId: offer.id,
+    buyerId: offer.buyerId,
+    cropCode: offer.cropCode,
+    targetKg: offer.targetKg,
+    deliveredKg: 0,
+    pricePerKg: offer.pricePerKg,
+    startTotalDay: state.totalDays || 0,
+    deadlineTotalDay: (state.totalDays || 0) + offer.termDays,
+    termDays: offer.termDays,
+    paused: false,
+    forceMajeure: false
+  });
+  addLog(`🤝 簽訂契作：${buyer.shortName}｜${crop.name} ${offer.targetKg.toLocaleString()} kg（保價 ${offer.pricePerKg.toFixed(1)} 元／kg・期限 ${offer.termDays} 天・免 1.5% 拍賣費）。`);
+  toast(`🤝 已簽約：${buyer.shortName}（${crop.name} ${offer.targetKg} kg）`);
+  renderAll();
+  return true;
+}
+
+function toggleContractPause(contractId) {
+  if (!state.contracts || !Array.isArray(state.contracts.active)) return false;
+  const ct = state.contracts.active.find(x => x.id === contractId);
+  if (!ct) return false;
+  ct.paused = !ct.paused;
+  const buyer = CONTRACT_BUYERS[ct.buyerId] || { shortName: '契作' };
+  const crop = CROPS[ct.cropCode];
+  addLog(`契作設定變更：${buyer.shortName}（${crop ? crop.name : ct.cropCode}）已${ct.paused ? '暫停自動撥交（採收將改售台北一市場）' : '恢復採收自動優先撥交'}。`);
+  toast(ct.paused ? '已暫停該契作自動撥交' : '已恢復該契作自動撥交');
+  renderAll();
+  return true;
+}
+
+function cancelContractEarly(contractId) {
+  if (!state.contracts || !Array.isArray(state.contracts.active)) return false;
+  const idx = state.contracts.active.findIndex(x => x.id === contractId);
+  if (idx < 0) return false;
+  const ct = state.contracts.active[idx];
+  const buyer = CONTRACT_BUYERS[ct.buyerId] || { shortName: '契作' };
+  const crop = CROPS[ct.cropCode];
+  const remKg = Math.max(0, Math.round((ct.targetKg - ct.deliveredKg) * 10) / 10);
+  const w = getWeather(state.dayIdx || 0);
+  const dateStr = w ? w[0].slice(5) : '01-01';
+  state.contracts.active.splice(idx, 1);
+
+  if (ct.forceMajeure) {
+    state.contracts.waived = (state.contracts.waived || 0) + 1;
+    pushContractHistory({
+      year: state.year || 1, dateStr, buyerName: buyer.shortName, cropCode: ct.cropCode,
+      deliveredKg: ct.deliveredKg, targetKg: ct.targetKg, status: 'waived', summary: '天災免責解約'
+    });
+    addLog(`契作免責解約：${buyer.shortName}（${crop ? crop.name : ct.cropCode}）適用天災不可抗力免責，免扣違約金。`);
+    toast('已依天災免責條款無償解約');
+  } else {
+    const penalty = Math.round(remKg * ct.pricePerKg * CONTRACT_CONFIG.breachPenaltyRate);
+    const payRes = settleContractPenalty(penalty);
+    state.contracts.failed = (state.contracts.failed || 0) + 1;
+    pushContractHistory({
+      year: state.year || 1, dateStr, buyerName: buyer.shortName, cropCode: ct.cropCode,
+      deliveredKg: ct.deliveredKg, targetKg: ct.targetKg, status: 'failed', summary: `提前解約 −NT$ ${penalty.toLocaleString()}`
+    });
+    addLog(`契作提前解約：${buyer.shortName}（${crop ? crop.name : ct.cropCode}）未交缺口 ${remKg} kg，依約扣除 20% 違約金 NT$ ${penalty.toLocaleString()}${payRes.toLoan > 0 ? `（餘額不足，其中 NT$ ${payRes.toLoan.toLocaleString()} 轉列紓困貸款）` : ''}。`);
+    toast(`已提前解約，扣違約金 NT$ ${penalty.toLocaleString()}`);
+  }
+  renderAll();
+  return true;
+}
+
+function deliverHarvestToContracts(cropCode, totalKg) {
+  const empty = { contractKg: 0, contractGross: 0, contractBonus: 0, marketKg: totalKg, notes: [] };
+  if (!state.contracts || !Array.isArray(state.contracts.active) || !state.contracts.active.length || totalKg <= 0) {
+    return empty;
+  }
+  const matching = state.contracts.active
+    .filter(ct => ct.cropCode === cropCode && !ct.paused && ct.deliveredKg < ct.targetKg)
+    .sort((a, b) => a.deadlineTotalDay - b.deadlineTotalDay);
+  if (!matching.length) return empty;
+
+  let remainKg = totalKg;
+  let contractKg = 0;
+  let contractGross = 0;
+  let contractBonus = 0;
+  const notes = [];
+  const completedIds = new Set();
+  const w = getWeather(state.dayIdx || 0);
+  const dateStr = w ? w[0].slice(5) : '01-01';
+
+  for (const ct of matching) {
+    if (remainKg <= 0) break;
+    const need = Math.max(0, Math.round((ct.targetKg - ct.deliveredKg) * 10) / 10);
+    if (need <= 0) continue;
+    const give = Math.round(Math.min(remainKg, need) * 10) / 10;
+    if (give <= 0) continue;
+    const gross = Math.round(give * ct.pricePerKg);
+    ct.deliveredKg = Math.round((ct.deliveredKg + give) * 10) / 10;
+    remainKg = Math.max(0, Math.round((remainKg - give) * 10) / 10);
+    contractKg = Math.round((contractKg + give) * 10) / 10;
+    contractGross += gross;
+    state.contracts.totalContractKg = Math.round(((state.contracts.totalContractKg || 0) + give) * 10) / 10;
+    state.contracts.totalContractRev = (state.contracts.totalContractRev || 0) + gross;
+
+    const buyer = CONTRACT_BUYERS[ct.buyerId] || { shortName: '契作' };
+    if (ct.deliveredKg >= ct.targetKg - 0.05) {
+      ct.deliveredKg = ct.targetKg;
+      const fullVal = Math.round(ct.targetKg * ct.pricePerKg);
+      const bonus = Math.round(fullVal * CONTRACT_CONFIG.completionBonusRate);
+      contractBonus += bonus;
+      state.contracts.totalContractRev += bonus;
+      state.contracts.completed = (state.contracts.completed || 0) + 1;
+      if (ct.buyerId === 'school_lunch') {
+        state.contracts.schoolCompleted = (state.contracts.schoolCompleted || 0) + 1;
+      }
+      completedIds.add(ct.id);
+      pushContractHistory({
+        year: state.year || 1, dateStr, buyerName: buyer.shortName, cropCode: ct.cropCode,
+        deliveredKg: ct.targetKg, targetKg: ct.targetKg, status: 'completed',
+        summary: `準時履約 ＋NT$ ${bonus.toLocaleString()} 獎金`
+      });
+      notes.push(`${buyer.shortName}交滿結案（加發 5% 獎金 NT$ ${bonus.toLocaleString()}）`);
+    } else {
+      notes.push(`${buyer.shortName}累計 ${ct.deliveredKg}／${ct.targetKg} kg`);
+    }
+  }
+
+  if (completedIds.size > 0) {
+    state.contracts.active = state.contracts.active.filter(ct => !completedIds.has(ct.id));
+  }
+  return { contractKg, contractGross, contractBonus, marketKg: remainKg, notes };
+}
+
+function processDailyContracts(dayNotes) {
+  if (!state.contracts || typeof state.contracts !== 'object') state.contracts = makeInitialContracts();
+  const cs = state.contracts;
+  if (Array.isArray(cs.active) && cs.active.length) {
+    const keep = [];
+    const w = getWeather(state.dayIdx || 0);
+    const dateStr = w ? w[0].slice(5) : '01-01';
+    cs.active.forEach(ct => {
+      const buyer = CONTRACT_BUYERS[ct.buyerId] || { shortName: '契作' };
+      const crop = CROPS[ct.cropCode];
+      const cropName = crop ? crop.name : ct.cropCode;
+      if (state.totalDays > ct.deadlineTotalDay) {
+        const remKg = Math.max(0, Math.round((ct.targetKg - ct.deliveredKg) * 10) / 10);
+        if (ct.forceMajeure) {
+          cs.waived = (cs.waived || 0) + 1;
+          pushContractHistory({
+            year: state.year || 1, dateStr, buyerName: buyer.shortName, cropCode: ct.cropCode,
+            deliveredKg: ct.deliveredKg, targetKg: ct.targetKg, status: 'waived', summary: '天災不可抗力免責'
+          });
+          addLog(`契作到期免責結案：${buyer.shortName}（${cropName}，已交 ${ct.deliveredKg}／${ct.targetKg} kg）適用臺北天災不可抗力條款，免扣違約金。`);
+          if (Array.isArray(dayNotes)) {
+            dayNotes.push({ cls: 'ok', bedIdx: -1, text: `契作免責結案：${buyer.shortName}（${cropName}）因期內遭遇臺北天災，免扣違約金。` });
+          }
+        } else {
+          const penalty = Math.round(remKg * ct.pricePerKg * CONTRACT_CONFIG.breachPenaltyRate);
+          const payRes = settleContractPenalty(penalty);
+          cs.failed = (cs.failed || 0) + 1;
+          pushContractHistory({
+            year: state.year || 1, dateStr, buyerName: buyer.shortName, cropCode: ct.cropCode,
+            deliveredKg: ct.deliveredKg, targetKg: ct.targetKg, status: 'failed', summary: `逾期違約 −NT$ ${penalty.toLocaleString()}`
+          });
+          addLog(`契作逾期違約：${buyer.shortName}（${cropName}）尚缺 ${remKg} kg，依約扣除 20% 違約金 NT$ ${penalty.toLocaleString()}${payRes.toLoan > 0 ? `（其中 NT$ ${payRes.toLoan.toLocaleString()} 轉列紓困貸款）` : ''}。`);
+          if (Array.isArray(dayNotes)) {
+            dayNotes.push({ cls: 'warn', bedIdx: -1, text: `契作逾期違約：${buyer.shortName}（${cropName}）缺口 ${remKg} kg，扣違約金 NT$ ${penalty.toLocaleString()}。` });
+          }
+        }
+      } else {
+        keep.push(ct);
+        const remDays = ct.deadlineTotalDay - state.totalDays;
+        if (remDays === 3 && Array.isArray(dayNotes)) {
+          const remKg = Math.max(0, Math.round((ct.targetKg - ct.deliveredKg) * 10) / 10);
+          dayNotes.push({ cls: 'warn', bedIdx: -1, text: `契作期限提醒：${buyer.shortName}（${cropName}）剩 3 天到期，尚缺 ${remKg} kg。` });
+        }
+      }
+    });
+    cs.active = keep;
+  }
+  ensureContractBoardFresh();
 }
 
 /* Equipment Prerequisite & Superseded Lower-Tier Lock Helpers */
@@ -5699,6 +6050,22 @@ function renderInspector() {
       </div>`;
   }
 
+  let contractBannerHtml = '';
+  if (bed.unlocked && c && !bed.dead && state.contracts && Array.isArray(state.contracts.active)) {
+    const matchCt = state.contracts.active.find(x => x.cropCode === c.code);
+    if (matchCt) {
+      const buyer = (typeof CONTRACT_BUYERS !== 'undefined' && CONTRACT_BUYERS[matchCt.buyerId]) || { shortName: '契作訂單' };
+      const remKg = Math.max(0, Math.round((matchCt.targetKg - matchCt.deliveredKg) * 10) / 10);
+      const remDays = Math.max(0, matchCt.deadlineTotalDay - state.totalDays);
+      const statusTag = matchCt.paused ? '（已暫停撥交）' : matchCt.forceMajeure ? '（天災免責）' : '（採收優先撥交）';
+      contractBannerHtml = `
+        <div class="issue-banner calm">
+          <span>🤝 ${buyer.shortName}進行中${statusTag}：已交 ${matchCt.deliveredKg}／${matchCt.targetKg} kg・尚缺 ${remKg} kg・剩 ${remDays} 天・保價 ${matchCt.pricePerKg.toFixed(1)} 元／kg</span>
+          <button class="btn btn-sm" id="btnGoContract">查看契作</button>
+        </div>`;
+    }
+  }
+
   // Build soil improvement inline helper card (usable on both empty & growing beds where appropriate)
   const buildSoilCareCardHtml = () => {
     const needU = getFarmMult();
@@ -6151,6 +6518,7 @@ function renderInspector() {
         </div>
         ${bannerHtml}
         ${reliefBannerHtml}
+        ${contractBannerHtml}
       </div>
     </div>
     <div class="actions-section">${actionsHtml}</div>
@@ -6204,6 +6572,7 @@ function renderInspector() {
   }
   const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
   bind('btnGoRelief', () => openBankModal('relief', false));
+  bind('btnGoContract', () => openBankModal('contract', false));
   bind('btnInspUnlock', () => unlockBed(state.selectedBed));
   bind('btnInspUnlockCard', () => unlockBed(state.selectedBed));
   bind('btnClearDeadTop', () => clearDeadCrop(state.selectedBed));
@@ -6668,12 +7037,23 @@ function harvestBed(idx) {
   const activeMult = getBedActiveMult(bed);
   const pInfo = getPrice(c.code, state.dayIdx);
   const kg = calcEstimatedYield(bed, early);
-  const fin = calcHarvestFinancials(kg, pInfo.price, state.dayIdx);
+  const ctRes = deliverHarvestToContracts(c.code, kg);
+  const marketKg = ctRes.marketKg;
+  const fin = marketKg > 0
+    ? calcHarvestFinancials(marketKg, pInfo.price, state.dayIdx)
+    : {
+        kg: 0, unitPrice: pInfo.price,
+        truckLv: (state.inv && state.inv.farm_truck) || 0, truckCap: 0, truckRem: 0, truckUsedKg: 0,
+        coldLv: (state.inv && state.inv.cold_storage) || 0, coldCap: 0, coldRem: 0, coldUsedKg: 0,
+        grossRev: 0, marketFee: 0, precoolElecFee: 0, elecRate: getAgriElecRate(state.dayIdx), netRev: 0
+      };
   if (!state.shipToday) state.shipToday = { truckKg: 0, coldKg: 0 };
   state.shipToday.truckKg += fin.truckUsedKg;
   state.shipToday.coldKg += fin.coldUsedKg;
-  state.cash += fin.netRev;
-  state.totalRevenue += fin.grossRev;
+  const totalGrossRev = fin.grossRev + ctRes.contractGross + ctRes.contractBonus;
+  const totalNetRev = fin.netRev + ctRes.contractGross + ctRes.contractBonus;
+  state.cash += totalNetRev;
+  state.totalRevenue += totalGrossRev;
   state.totalExpense += fin.marketFee + fin.precoolElecFee;
   if (state.ledger) {
     state.ledger.totalKg = Math.round((state.ledger.totalKg + kg) * 10) / 10;
@@ -6683,7 +7063,7 @@ function harvestBed(idx) {
     h.count += 1;
     if (early) h.early += 1;
     h.kg = Math.round((h.kg + kg) * 10) / 10;
-    h.rev += fin.grossRev;
+    h.rev += totalGrossRev;
     state.ledger.harvests[c.code] = h;
   }
   if (state.yearStats) {
@@ -6692,7 +7072,7 @@ function harvestBed(idx) {
     const yh = state.yearStats.harvests[c.code] || { name: c.name, count: 0, kg: 0, rev: 0 };
     yh.count += 1;
     yh.kg = Math.round((yh.kg + kg) * 10) / 10;
-    yh.rev += fin.grossRev;
+    yh.rev += totalGrossRev;
     state.yearStats.harvests[c.code] = yh;
     if (!Array.isArray(state.yearStats.plantedCrops)) state.yearStats.plantedCrops = [];
     if (!state.yearStats.plantedCrops.includes(c.code)) state.yearStats.plantedCrops.push(c.code);
@@ -6730,10 +7110,10 @@ function harvestBed(idx) {
   bed.soilPh = Math.max(4.8, Math.round(((bed.soilPh ?? 5.4) - phDrop) * 100) / 100);
 
   const capNotes = [];
-  if (fin.truckLv > 0) {
+  if (marketKg > 0 && fin.truckLv > 0) {
     capNotes.push(fin.truckUsedKg > 0 ? `發財車 +4% 算 ${fin.truckUsedKg} kg${state.shipToday.truckKg >= fin.truckCap ? '（今日已滿）' : ''}` : '發財車今日已滿');
   }
-  if (fin.coldLv > 0) {
+  if (marketKg > 0 && fin.coldLv > 0) {
     capNotes.push(fin.coldUsedKg > 0 ? `冷藏庫 +6% 算 ${fin.coldUsedKg} kg${state.shipToday.coldKg >= fin.coldCap ? '（今日已滿）' : ''}` : '冷藏庫今日已滿');
   }
   const bonusNote = capNotes.length ? `，${capNotes.join('、')}` : '';
@@ -6741,9 +7121,20 @@ function harvestBed(idx) {
   const sampleLogNote = contestSample
     ? `；測得評鑑特選品 ${contestSample.valTxt}${contestSample.tier ? `（${contestSample.tier.label}級！可至農會蔬果評鑑送件領獎）` : '（未達佳作門檻）'}`
     : '';
-  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${fin.grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${fin.marketFee.toLocaleString()}${elecNote}，實收 NT$ ${fin.netRev.toLocaleString()}${netNote}${strawNote}${sampleLogNote}。`);
+  let financeLogTxt = '';
+  if (ctRes.contractKg > 0) {
+    const ctPart = `契作撥交 ${ctRes.contractKg} kg（免拍賣費，貨款 NT$ ${ctRes.contractGross.toLocaleString()}${ctRes.contractBonus > 0 ? `＋準時獎金 NT$ ${ctRes.contractBonus.toLocaleString()}` : ''}；${ctRes.notes.join('、')}）`;
+    const mktPart = marketKg > 0
+      ? `；餘量 ${marketKg} kg 進台北一市場（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${fin.grossRev.toLocaleString()}，管理費 1.5% −NT$ ${fin.marketFee.toLocaleString()}${elecNote}`
+      : '';
+    financeLogTxt = `${ctPart}${mktPart}，合計實收 NT$ ${totalNetRev.toLocaleString()}`;
+  } else {
+    financeLogTxt = `${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${fin.grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${fin.marketFee.toLocaleString()}${elecNote}，實收 NT$ ${fin.netRev.toLocaleString()}`;
+  }
+  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${financeLogTxt}${netNote}${strawNote}${sampleLogNote}。`);
+  const ctToast = ctRes.contractKg > 0 ? `（含契作 ${ctRes.contractKg} kg${ctRes.contractBonus > 0 ? '＋履約獎金' : ''}）` : '';
   const sampleToast = contestSample && contestSample.tier ? `｜評鑑特選 ${contestSample.valTxt}（${contestSample.tier.label}級！）` : '';
-  toast(`${early ? '搶收' : '採收'} ${kg} kg，實收 NT$ ${fin.netRev.toLocaleString()}${sampleToast}`);
+  toast(`${early ? '搶收' : '採收'} ${kg} kg${ctToast}，實收 NT$ ${totalNetRev.toLocaleString()}${sampleToast}`);
   bed.crop = null;
   bed.dead = false;
   bed.deadReason = '';
@@ -6838,6 +7229,23 @@ function simulateOneDay() {
     });
     state.subsidies.pending = stillPending;
   }
+
+  // v0.3.18: Contract farming force-majeure protection (Taipei Lv.2+ local disaster) & daily deadline settlement
+  if (disasterToday && disasterToday.level >= 2 && state.contracts && Array.isArray(state.contracts.active)) {
+    let fmCount = 0;
+    state.contracts.active.forEach(ct => {
+      if (!ct.forceMajeure) {
+        ct.forceMajeure = true;
+        fmCount += 1;
+      }
+    });
+    if (fmCount > 0) {
+      const evName = disasterToday.eventName || DISASTERS[disasterToday.type].name;
+      addLog(`契作天災不可抗力免責：臺北本地遇 ${evName}（Lv.${disasterToday.level}），進行中之 ${fmCount} 筆契作合約自動啟動免責條款（到期未交齊免賠違約金）。`);
+      dayNotes.push({ cls: 'ok', bedIdx: -1, text: `契作不可抗力條款啟動：${fmCount} 筆進行中合約因臺北 Lv.${disasterToday.level} 天災享有免違約金保護。` });
+    }
+  }
+  processDailyContracts(dayNotes);
 
   // Farmers' Association Credit Union daily accrual, fixed-deposit maturity & 30-day interest settlement
   const bank = state.bank;
@@ -8055,6 +8463,17 @@ function openTopicHelp(topic, arg) {
       </div>
     `, { restoreFn: restore });
   }
+  if (topic === 'contract') {
+    return openModal('台灣蔬菜契作保價、三章一 Q 與天災免責說明', `
+      <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
+        <div><strong>真實契作保價基準</strong>：依農業部與臺北農產運銷公司（北農）契作保價運銷實務，保價約對齊批發均價 9 成～微加價；盛產崩盤時（例如冬季高麗菜跌破 8 元、油麥菜破 5 元）可穩穩保本，且契作直供<strong>免扣北農 1.5% 拍賣管理費</strong>；但遇颱風菜價飆漲時，合約量也只能照約定價交貨（超出合約需求之餘量會自動照今日市價拍賣）。</div>
+        <div><strong>學校營養午餐「三章一 Q」制度</strong>：依 2025（民國 114）年農業部《學校午餐採用國產可溯源食材經費支用要點》，免費登錄「<strong>臺灣農產品生產追溯 QR Code</strong>」即可承接學校午餐契作（註：2026 年後隨財劃法轉由地方政府編列並推進新版食材指南）。</div>
+        <div><strong>冷鏈大宗契作</strong>：擴建達 2 分地加入「農業產銷班」並建設「預冷冷藏庫」後，可解鎖最高單量與保價的北農／量販冷鏈契作。</div>
+        <div><strong>自動撥交與準時獎金</strong>：採收同作物時會自動優先履約（亦可在契作介面單獨暫停撥交），於期限內交滿目標公斤數立即結案並加發 <strong>5% 履約準時獎金</strong>。</div>
+        <div><strong>違約金與天災不可抗力免責</strong>：到期未交齊須依未交貨款賠償 <strong>20% 違約金</strong>；但若合約期間臺北本地遭遇 <strong>Lv.2 以上氣象災害</strong>，系統自動啟動台灣契作慣例之「<strong>天災不可抗力免責條款</strong>」，到期未交齊免賠違約金！</div>
+      </div>
+    `, { restoreFn: restore });
+  }
   if (topic === 'crop' && CROPS[arg]) {
     const c = CROPS[arg];
     const selBed = state.beds[state.selectedBed];
@@ -8127,7 +8546,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.17</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.18</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
       <div><strong>主要功能分工</strong>：<strong>採購</strong>內含「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，10 組起大宗折扣）；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -8231,8 +8650,10 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
   const youthCap = getYouthLoanCap();
   const youthAvail = Math.max(0, youthCap - (bank.youthLoan || 0));
   const reliefAvail = Math.max(0, BANK_CONFIG.reliefLoanCap - (bank.reliefLoan || 0));
-  const activeTab = (tab === 'relief' || tab === 'contest') ? tab : 'credit';
+  const activeTab = (tab === 'relief' || tab === 'contest' || tab === 'contract') ? tab : 'credit';
   const claimableContests = getClaimableContestList();
+  ensureContractBoardFresh();
+  const activeContracts = (state.contracts && Array.isArray(state.contracts.active)) ? state.contracts.active : [];
 
   let content = '';
   if (activeTab === 'credit') {
@@ -8303,6 +8724,103 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
           </div>
         </div>
       </div>
+    `;
+  } else if (activeTab === 'contract') {
+    const cs = state.contracts || makeInitialContracts();
+    const periodLen = typeof CONTRACT_CONFIG !== 'undefined' ? CONTRACT_CONFIG.refreshPeriodDays : 15;
+    const nextRefreshIn = Math.max(1, periodLen - (state.totalDays % periodLen));
+    const maxAct = typeof CONTRACT_CONFIG !== 'undefined' ? CONTRACT_CONFIG.maxActive : 2;
+
+    const activeHtml = activeContracts.length
+      ? activeContracts.map(ct => {
+          const buyer = CONTRACT_BUYERS[ct.buyerId] || { shortName: '契作買方' };
+          const crop = CROPS[ct.cropCode];
+          const todayP = getPrice(ct.cropCode, state.dayIdx).price;
+          const remKg = Math.max(0, Math.round((ct.targetKg - ct.deliveredKg) * 10) / 10);
+          const pct = Math.min(100, Math.round((ct.deliveredKg / Math.max(1, ct.targetKg)) * 100));
+          const remDays = Math.max(0, ct.deadlineTotalDay - state.totalDays);
+          const estPenalty = ct.forceMajeure ? 0 : Math.round(remKg * ct.pricePerKg * CONTRACT_CONFIG.breachPenaltyRate);
+          const priceCmp = ct.pricePerKg >= todayP
+            ? `<span style="color:var(--accent);font-weight:700;">高於今日市價 ${todayP} 元</span>`
+            : `<span class="warn-txt">低於今日市價 ${todayP} 元</span>`;
+          return `
+            <div class="contest-card" style="background:${ct.paused ? 'var(--panel-soft)' : 'var(--accent-soft)'};border-color:${ct.paused ? 'var(--border)' : '#9ec9ae'};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <strong style="font-size:0.84375rem;">${buyer.shortName}｜${crop ? crop.name : ct.cropCode}</strong>
+                  ${ct.forceMajeure ? ' <span class="tag tag-ok">天災不可抗力免責</span>' : ''}
+                  ${ct.paused ? ' <span class="tag tag-warn">已暫停撥交</span>' : ''}
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" data-toggle-contract="${ct.id}">${ct.paused ? '恢復自動撥交' : '暫停撥交'}</button>
+                  <button class="btn btn-sm" data-cancel-contract="${ct.id}" title="${ct.forceMajeure ? '天災免責可直接解約' : `提前解約須賠未交貨款 20%（約 NT$ ${estPenalty.toLocaleString()}）`}">${ct.forceMajeure ? '免責解約' : `提前解約（賠 NT$ ${estPenalty.toLocaleString()}）`}</button>
+                </div>
+              </div>
+              <div style="font-size:0.75rem;">交貨進度：<strong>${ct.deliveredKg}／${ct.targetKg} kg（${pct}%）</strong>・尚缺 <strong>${remKg} kg</strong>・剩餘 <strong>${remDays} 天</strong></div>
+              <div style="font-size:0.75rem;">約定保價：<strong>${ct.pricePerKg.toFixed(1)} 元／kg</strong>（${priceCmp}・免 1.5% 拍賣管理費・交滿再加 5% 準時獎金）</div>
+            </div>
+          `;
+        }).join('')
+      : '<div style="padding:8px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;font-size:0.75rem;color:var(--muted);">目前尚無進行中的契作合約（最多可同時進行 2 張）；可從下方本期媒合名單挑選簽約！</div>';
+
+    const offers = Array.isArray(cs.boardOffers) ? cs.boardOffers : [];
+    const offersHtml = offers.map(of => {
+      const buyer = CONTRACT_BUYERS[of.buyerId];
+      const crop = CROPS[of.cropCode];
+      if (!buyer || !crop) return '';
+      const elig = checkContractBuyerEligible(of.buyerId);
+      const alreadySigned = activeContracts.some(ct => ct.offerId === of.id);
+      const todayP = getPrice(of.cropCode, state.dayIdx).price;
+      const estTotal = Math.round(of.targetKg * of.pricePerKg);
+      const estBonus = Math.round(estTotal * CONTRACT_CONFIG.completionBonusRate);
+      let btnHtml = '';
+      if (alreadySigned) {
+        btnHtml = '<button class="btn btn-sm" disabled>已簽約</button>';
+      } else if (!elig.ok) {
+        btnHtml = `<button class="btn btn-sm" disabled title="${elig.reason}">資格未達</button>`;
+      } else if (activeContracts.length >= maxAct) {
+        btnHtml = '<button class="btn btn-sm" disabled>合約已滿（2／2）</button>';
+      } else {
+        btnHtml = `<button class="btn btn-primary btn-sm" data-accept-offer="${of.id}">簽訂契作</button>`;
+      }
+      return `
+        <div class="contest-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:0.84375rem;">${buyer.name}</strong>
+              <span class="tag ${of.buyerId === 'school_lunch' ? 'tag-ok' : of.buyerId === 'coldchain_mart' ? 'tag-warn' : 'tag-info'}" style="margin-left:5px;">${crop.name}</span>
+            </div>
+            ${btnHtml}
+          </div>
+          <div style="font-size:0.75rem;">目標量：<strong>${of.targetKg.toLocaleString()} kg</strong>（期限 <strong>${of.termDays} 天</strong>，生長期 ${crop.days} 天）・約定保價：<strong>${of.pricePerKg.toFixed(1)} 元／kg</strong>（今日市價 ${todayP} 元）</div>
+          <div style="font-size:0.71875rem;color:var(--muted);">預估總收購額 NT$ ${estTotal.toLocaleString()}（免 1.5% 拍賣費，準時交滿加發 5% 獎金 NT$ ${estBonus.toLocaleString()}）｜資格：${elig.ok ? '<span style="color:var(--accent);font-weight:600;">已符合</span>' : `<span class="warn-txt">${elig.reason}</span>`}</div>
+          <div style="font-size:0.6875rem;color:var(--muted);">${buyer.desc}</div>
+        </div>
+      `;
+    }).join('');
+
+    const histHtml = (cs.history && cs.history.length)
+      ? cs.history.slice(0, 8).map(h => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:var(--panel-soft);border:1px solid var(--border);border-radius:6px;font-size:0.75rem;">
+            <span>第 ${h.year} 年 ${h.dateStr}｜${h.buyerName}（${CROPS[h.cropCode] ? CROPS[h.cropCode].name : h.cropCode}・交 ${h.deliveredKg}／${h.targetKg} kg）</span>
+            <span class="tag ${h.status === 'completed' ? 'tag-ok' : h.status === 'waived' ? 'tag-info' : 'tag-danger'}">${h.summary}</span>
+          </div>
+        `).join('')
+      : '<div style="font-size:0.75rem;color:var(--muted);">尚無結案紀錄。</div>';
+
+    content = `
+      <div style="padding:9px 11px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;font-size:0.78125rem;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong>農會契作保價媒合（學校午餐三章一 Q／在地餐飲／冷鏈大宗）</strong> <button class="qbtn" data-q="contract" title="查看契作保價依據與天災免責規則">?</button><br>
+          <span style="color:var(--muted);">累計履約 <strong>${cs.completed || 0}</strong> 筆（${Math.round(cs.totalContractKg || 0).toLocaleString()} kg）・天災免責 <strong>${cs.waived || 0}</strong> 筆・違約 <strong>${cs.failed || 0}</strong> 筆・距下批媒合更新還有 <strong>${nextRefreshIn} 天</strong></span>
+        </div>
+      </div>
+      <div style="font-weight:700;font-size:0.8125rem;">進行中的契作合約（${activeContracts.length}／${maxAct}）</div>
+      <div class="contest-grid">${activeHtml}</div>
+      <div style="font-weight:700;font-size:0.8125rem;">本期可簽訂契作訂單（依當季適種作物媒合・絕不劇透未來價）</div>
+      <div class="contest-grid">${offersHtml}</div>
+      <div style="font-weight:700;font-size:0.8125rem;">近期契作結案紀錄</div>
+      <div style="display:flex;flex-direction:column;gap:5px;">${histHtml}</div>
     `;
   } else if (activeTab === 'relief') {
     const eligHtml = eligibleBeds.length
@@ -8427,12 +8945,13 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
   const html = `
     <div class="tabs">
       <button class="tab-btn ${activeTab === 'credit' ? 'active' : ''}" data-bt="credit">信用部存貸</button>
+      <button class="tab-btn ${activeTab === 'contract' ? 'active' : ''}" data-bt="contract">契作訂單${activeContracts.length ? `（${activeContracts.length}）` : ''}</button>
       <button class="tab-btn ${activeTab === 'relief' ? 'active' : ''}" data-bt="relief">天災現金救助${eligibleBeds.length ? `（${eligibleBeds.length}）` : ''}</button>
       <button class="tab-btn ${activeTab === 'contest' ? 'active' : ''}" data-bt="contest">蔬果評鑑${claimableContests.length ? `（可領 ${claimableContests.length}）` : ''}</button>
     </div>
     ${content}
   `;
-  openModal('農會金融、天災救助與蔬果評鑑', html, {
+  openModal('農會金融、契作媒合、救助與評鑑', html, {
     replace: isTabSwitch,
     restoreFn: () => openBankModal(activeTab, false)
   });
@@ -8453,6 +8972,16 @@ function openBankModal(tab = 'credit', isTabSwitch = false) {
     bindB('btnReliefClear', () => bankRepayLoan('relief', state.bank.reliefLoan));
     document.querySelectorAll('[data-break-fd]').forEach(b => {
       b.addEventListener('click', () => { if (bankBreakFixedDeposit(b.dataset.breakFd)) openBankModal('credit', true); });
+    });
+  } else if (activeTab === 'contract') {
+    document.querySelectorAll('[data-accept-offer]').forEach(b => {
+      b.addEventListener('click', () => { if (acceptContractOffer(b.dataset.acceptOffer)) openBankModal('contract', true); });
+    });
+    document.querySelectorAll('[data-toggle-contract]').forEach(b => {
+      b.addEventListener('click', () => { if (toggleContractPause(b.dataset.toggleContract)) openBankModal('contract', true); });
+    });
+    document.querySelectorAll('[data-cancel-contract]').forEach(b => {
+      b.addEventListener('click', () => { if (cancelContractEarly(b.dataset.cancelContract)) openBankModal('contract', true); });
     });
   } else if (activeTab === 'relief') {
     const allBtn = document.getElementById('btnClaimAllRelief');
@@ -9460,7 +9989,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.17',
+    version: '0.3.18',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -9611,12 +10140,13 @@ function openReportModal() {
     <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:4px;">
       <div>農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・溫網室覆蓋 <strong>${getGreenhouseCoveredCount()}／10 格</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害 <strong>${L.pestEvents}</strong> 次（防治 ${L.pestTreated}／擴散 ${L.pestSpreads}）・枯死清園 <strong>${L.deadCrops || 0}</strong> 次</div>
       <div>農會金融與費用：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・北農市場管理費累計 <strong>NT$ ${(L.marketFeeTotal || 0).toLocaleString()}</strong>・農用水電費累計（抽水＋預冷） <strong>NT$ ${(L.utilityFeeTotal || 0).toLocaleString()}</strong>（皆已計入累計支出）</div>
-      <div>資格與合約：生產追溯 QR Code <strong>${state.subsidies && state.subsidies.qrTraceability ? '已登錄' : '未登錄'}</strong>・農業產銷班 <strong>${state.subsidies && state.subsidies.coopGroupJoined ? '已入班' : '未入班'}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong>・蔬果評鑑累計獎金 <strong>NT$ ${(state.contests && state.contests.totalPrize ? state.contests.totalPrize : 0).toLocaleString()}</strong></div>
+      <div>資格與合約：生產追溯 QR Code <strong>${state.subsidies && state.subsidies.qrTraceability ? '已登錄' : '未登錄'}</strong>・農業產銷班 <strong>${state.subsidies && state.subsidies.coopGroupJoined ? '已入班' : '未入班'}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong>・蔬果評鑑獎金 <strong>NT$ ${(state.contests && state.contests.totalPrize ? state.contests.totalPrize : 0).toLocaleString()}</strong>・契作履約 <strong>${state.contracts ? state.contracts.completed : 0}</strong> 筆（進行中 ${state.contracts && state.contracts.active ? state.contracts.active.length : 0}）</div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="btn btn-sm" id="btnOpenYearReview">年度回顧${(state.yearHistory && state.yearHistory.length) ? `（${state.yearHistory.length} 年）` : '（本年）'}</button>
+        <button class="btn btn-sm" id="btnOpenContracts">契作訂單${(state.contracts && state.contracts.active && state.contracts.active.length) ? `（${state.contracts.active.length}）` : ''}</button>
         <button class="btn btn-sm" id="btnOpenContests">蔬果評鑑${getClaimableContestList().length ? `（可領 ${getClaimableContestList().length}）` : ''}</button>
         <button class="btn btn-sm" id="btnOpenAchievements">成就徽章（${getAchievementStats().unlocked}／${getAchievementStats().total}）</button>
       </div>
@@ -9636,6 +10166,8 @@ function openReportModal() {
       openYearReviewModal(latestSnap, null);
     });
   }
+  const btnCtc = document.getElementById('btnOpenContracts');
+  if (btnCtc) btnCtc.addEventListener('click', () => openBankModal('contract', false));
   const btnCt = document.getElementById('btnOpenContests');
   if (btnCt) btnCt.addEventListener('click', () => openBankModal('contest', false));
   const btnAch = document.getElementById('btnOpenAchievements');
