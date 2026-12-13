@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>台灣農作科普小農園 v0.3.14</title>
+<title>台灣農作科普小農園 v0.3.15</title>
 <link rel="icon" type="image/jpeg" href="images/crop_LB2.jpg">
 <style>
   :root {
@@ -1147,6 +1147,69 @@
     gap: 6px;
     min-width: 0;
   }
+  .ship-cap-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .ship-cap-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 126px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--panel-soft);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .ship-cap-pill.full {
+    background: var(--warn-soft);
+    border-color: #f5d08a;
+    color: var(--warn);
+  }
+  .infra-act-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 0 0 104px;
+    width: 104px;
+  }
+  .infra-btn {
+    width: 104px;
+    min-width: 104px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .gh-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .gh-slot-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-soft);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .gh-slot-item.covered {
+    background: var(--accent-soft);
+    border-color: #79b892;
+  }
+  .gh-slot-item:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .inv-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1242,9 +1305,11 @@
 
   @media (max-width: 960px) {
     .kbd-hint { display: none; }
-    .bank-grid, .equip-bed-grid, .inv-grid { grid-template-columns: 1fr; }
+    .bank-grid, .equip-bed-grid, .inv-grid, .gh-slot-grid { grid-template-columns: 1fr; }
     .shop-row { flex-wrap: wrap; }
     .shop-buy { min-width: 0; width: 100%; justify-content: space-between; }
+    .infra-act-col { flex-direction: row; flex: 1 1 100%; width: 100%; flex-wrap: wrap; }
+    .infra-act-col .infra-btn { flex: 1 1 0; min-width: 90px; width: auto; }
     body { font-size: 0.84375rem; }
     .app { height: 100dvh; max-height: 100dvh; overflow: hidden; padding: 6px; gap: 6px; }
     .topbar { padding: 6px 8px; gap: 6px; align-items: flex-start; }
@@ -1480,7 +1545,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>台灣農作科普小農園</h1>
-      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.14</button>
+      <button class="ver ver-btn" id="btnChangelog" title="點此查看玩家版簡易更新日誌">v0.3.15</button>
       <button class="btn btn-sm menu-toggle" id="btnMenuToggle" type="button" aria-expanded="false" aria-controls="topNavBtns">選單<span class="menu-dot" id="menuNewsDot" style="display:none;"></span></button>
     </div>
     <div class="hud-strip" id="hudStrip"></div>
@@ -1592,11 +1657,11 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="data/weather_prices.js?v=0.3.14"></script>
-<script src="data/events_2025.js?v=0.3.14"></script>
-<script src="data/pests.js?v=0.3.14"></script>
-<script src="data/photos.js?v=0.3.14"></script>
-<script src="data/trivia.js?v=0.3.14"></script>
+<script src="data/weather_prices.js?v=0.3.15"></script>
+<script src="data/events_2025.js?v=0.3.15"></script>
+<script src="data/pests.js?v=0.3.15"></script>
+<script src="data/photos.js?v=0.3.15"></script>
+<script src="data/trivia.js?v=0.3.15"></script>
 <script>
 
 const SAVE_KEY = 'tw_farm_edu_v0100_save';
@@ -1627,10 +1692,10 @@ const ERRORS = {
   E06: '存檔格式不正確或版本不符，無法匯入。',
   E07: '這格防蟲網耐久尚良好（＞ 60%），暫無須更換。',
   E08: '需先開墾滿 10 畦（半分地），才能進行全園翻倍擴建。',
-  E09: '目前已達最大農園規模（8 分地），無法再擴建。'
+  E09: '目前已達最大農園規模（16 分地），無法再擴建。'
 };
 
-// 全園規模階級（維持 10 格操作，依序翻倍：半分地 1 畦/格 → 1 分地 2 畦/格 → 2 分地 4 畦/格 → 4 分地 8 畦/格 → 8 分地 16 畦/格）
+// 全園規模階級（維持 10 格操作，依序翻倍：半分地 → 1 分地 → 2 分地 → 4 分地 → 8 分地 → 16 分地）
 const FARM_TIERS = [
   {
     tier: 0, mult: 1, name: '半分地', totalFen: 0.5, totalPing: 146.7,
@@ -1645,7 +1710,7 @@ const FARM_TIERS = [
   {
     tier: 2, mult: 4, name: '2 分地', totalFen: 2.0, totalPing: 586.8,
     bedsPerSlot: 4, totalBeds: 40, slotFen: 0.20, slotPing: 58.7, upgradeCost: 70000,
-    desc: '再度整園翻倍：畫面維持 10 格，每格升級為 4 畦（0.20 分地），播種、水肥、資材消耗與採收產量均等比例 ×4。'
+    desc: '再度整園翻倍：畫面維持 10 格，每格升級為 4 畦（0.20 分地），達農業產銷班門檻，消耗與產量等比例 ×4。'
   },
   {
     tier: 3, mult: 8, name: '4 分地', totalFen: 4.0, totalPing: 1173.6,
@@ -1655,7 +1720,12 @@ const FARM_TIERS = [
   {
     tier: 4, mult: 16, name: '8 分地', totalFen: 8.0, totalPing: 2347.2,
     bedsPerSlot: 16, totalBeds: 160, slotFen: 0.80, slotPing: 234.7, upgradeCost: 280000,
-    desc: '滿級露天農園：畫面維持 10 格，每格升級為 16 畦（0.80 分地），播種、水肥、資材消耗與採收產量均等比例 ×16。'
+    desc: '專業規模農園：畫面維持 10 格，每格升級為 16 畦（0.80 分地），播種、水肥、資材消耗與採收產量均等比例 ×16。'
+  },
+  {
+    tier: 5, mult: 32, name: '16 分地', totalFen: 16.0, totalPing: 4694.4,
+    bedsPerSlot: 32, totalBeds: 320, slotFen: 1.60, slotPing: 469.4, upgradeCost: 560000,
+    desc: '滿級規模農園（約 1.55 公頃）：畫面維持 10 格，每格升級為 32 畦（1.60 分地），消耗與產量均等比例 ×32。'
   }
 ];
 
@@ -1958,18 +2028,18 @@ const SHOP_ITEMS = {
   },
   farm_truck: {
     id: 'farm_truck', cat: 'infra', name: '農用搬運小貨卡（發財車）',
-    packLabel: '1 輛（全園共用）', price: 18000, packUnits: 1, unitLabel: '輛',
-    desc: '後期擴張必備：於「採購 → 批發」採購免除 NT$ 120 運費，且直運批發市場降低折損，全園採收實售價 +4%。'
+    packLabel: 'Lv.1 中華 J SPACE（985 kg）', price: 517000, packUnits: 1, unitLabel: '輛',
+    desc: '可升級 3 級（985／2,275／5,000 kg）：每日載重內實售 +4%、批發採購免運 NT$ 120（公路領牌貨卡無農機補助）。'
   },
   cold_storage: {
-    id: 'cold_storage', cat: 'infra', name: '田間小型預冷冷藏庫',
-    packLabel: '1 座（全園共用）', price: 28000, packUnits: 1, unitLabel: '座',
-    desc: '高值化保鮮投資：採收即預冷分級，全園採收實售價 +6%（與小貨卡疊加最高 +10%），且所有作物成熟後耐放緩衝期 +1 天。'
+    id: 'cold_storage', cat: 'infra', name: '預冷與組合式冷藏庫',
+    packLabel: 'Lv.1 2 坪（1,200 kg／日）', price: 144000, packUnits: 1, unitLabel: '座',
+    desc: '可升級 3 級（2／5／10 坪）：每日容量內實售 +6%（預冷計真實電費）且全園耐放 +1 天；達 2 分地加入產銷班可享 1/3 政府補助。'
   },
   greenhouse_frame: {
-    id: 'greenhouse_frame', cat: 'infra', name: '簡易防雨溫網室骨架（全園強化）',
-    packLabel: '1 套（全園 10 格覆蓋）', price: 45000, packUnits: 1, unitLabel: '套',
-    desc: '前置條件：須開墾滿 10 格。全園豪雨／強風災損與防蟲網折損 -35%、病蟲害壓力 -25%，並讓避雨栽培的玉女小番茄產量 +35% 且免露天豪雨裂果！'
+    id: 'greenhouse_frame', cat: 'infra', name: '簡易防雨溫網室',
+    packLabel: 'Lv.1 半分地（0.5 分地）', price: 363750, packUnits: 1, unitLabel: '套',
+    desc: '可依面積升級 6 級（0.5～16 分地），未蓋滿可自選覆蓋格：風雨災損與網損 -35%、病蟲害 -25%、小番茄 +35% 免裂果；登錄生產追溯享 50% 補助（上限 5 分地）。'
   },
   seed_LF2: { id: 'seed_LF2', cat: 'seed', wholesaleOk: true, name: '空心菜（小葉）種子包', packLabel: '1 包（播 2 畦）', price: 25, packUnits: 2, unitLabel: '畦份', desc: '農友種苗參考價，生長期 20 天，適溫 22~34°C。' },
   seed_LB2: { id: 'seed_LB2', cat: 'seed', wholesaleOk: true, name: '小白菜（蚵仔白）種子包', packLabel: '1 包（播 2 畦）', price: 25, packUnits: 2, unitLabel: '畦份', desc: '農友種苗參考價，生長期 25 天，適溫 16~28°C。' },
@@ -2027,9 +2097,19 @@ const EFFICACY_META = {
 // 玩家版簡易更新日誌（非技術語言，便於玩家快速了解每次改版重點）
 const CHANGELOG_ITEMS = [
   {
+    ver: 'v0.3.15',
+    date: '設施升級改採 2024 真實定價與政府補助、擴建上限開至 16 分地、導入農用水電費',
+    latest: true,
+    notes: [
+      '農園擴建上限新增第 5 階「16 分地」（每格 32 畦、共 320 畦，NT$ 560,000）；配合真實設施價，青農貸款上限依規模提高為 20 萬～300 萬。',
+      '發財車（3 級：985／2,275／5,000 kg）、預冷冷藏庫（3 級：2／5／10 坪，單日暫存 1,200／3,000／6,000 kg）與防雨溫網室（6 級：0.5～16 分地）全面改為 2024 真實定價與可升級制度，升級只拉高處理量與面積、趴數不膨脹；舊存檔已購設施免費保留（溫網室自動對應原規模等級）。',
+      '導入政府補助制度：免費登錄「生產追溯 QR Code」享溫網室西部 50% 補助（每人上限 5 分地，當年遇颱風成災重建提高至 60%）；擴建達 2 分地可加入「農業產銷班」享冷藏庫 1/3 補助；管路灌溉享農田水利署最高 49% 補助（每年上限 50 萬元）。補助採免費送件、審核 7／14 天必過，亦可選擇不等補助全額自建。',
+      '防雨溫網室未蓋滿全園時，可於農機設備自由指定要蓋哪幾格空地；採收卡即時顯示今日發財車與冷藏庫剩餘公斤額度，並依台灣農業用電（夏月 2.58／非夏月 2.45 元）計收抽水與預冷電費，經營報表新增「農用水電費累計」。',
+    ],
+  },
+  {
     ver: 'v0.3.14',
     date: '補齊直播作物芽苗期實拍圖與溫網室科普小知識',
-    latest: true,
     notes: [
       '補齊 5 種直播作物（香菜、黃秋葵、甜玉米、胡蘿蔔、油麥菜）的剛發芽與幼苗期實拍照片（共 10 張，全遊戲實拍圖增至 126 張），並區分顯示「示意圖，同種植物」與「示意圖，非實際菜種」標註。',
       '圖鑑內的「各生長階段實拍對照」會自動排除重複照片，且黃秋葵在快速成長期不再誤跳回剛發芽子葉照。',
@@ -2215,7 +2295,7 @@ const BANK_CONFIG = {
   fixedRate: 0.0145,         // 30 天期定存年利率 1.45%
   fixedEarlyPenalty: 0.8,    // 提前解約利息打 8 折
   youthLoanRate: 0.01415,    // 青壯年農民從農貸款（週轉金）年利率 1.415%
-  youthLoanCapByTier: [30000, 60000, 120000, 240000, 480000],
+  youthLoanCapByTier: [200000, 400000, 800000, 1500000, 2000000, 3000000],
   reliefLoanRate: 0.01915,   // 農民紓困／農家綜合週轉貸款年利率 1.915%
   reliefLoanCap: 50000
 };
@@ -2325,9 +2405,46 @@ const DISASTERS = {
 
 const BED_UNLOCK_COSTS = [0, 0, 0, 0, 2500, 3000, 3500, 4000, 4500, 5000];
 const IRRIG_MODES = {
-  manual: { id: 'manual', name: '人工提水／水管澆水', cost: 15, waterGain: 35, wetRisk: 2, desc: '初始方式：每畦每次 NT$ 15，耗費人力且高濕期灑水易提高軟腐病與蝸牛風險。' },
-  sprinkler: { id: 'sprinkler', name: '噴灌管線', cost: 6, waterGain: 38, wetRisk: 1, desc: '效率高、每畦每次 NT$ 6，適合多畦快速補水，高濕期仍須留意葉面殘水。' },
-  drip: { id: 'drip', name: '精準滴灌', cost: 4, waterGain: 40, wetRisk: -2, desc: '每畦每次僅 NT$ 4，直接潤濕根系不沾葉片，顯著降低潮濕病害風險。' }
+  manual: { id: 'manual', name: '人工提水／水管澆水', cost: 15, waterGain: 35, wetRisk: 2, desc: '初始方式：每畦每次 NT$ 15（人力與零星雜支），高濕期灑水易提高軟腐病與蝸牛風險。' },
+  sprinkler: { id: 'sprinkler', name: '噴灌管線', cost: 2, waterGain: 38, wetRisk: 1, desc: '灌區免水費，僅計抽水馬達電費（每畦 NT$ 2～3，依夏月電價計），較人工省水 40%~60%。' },
+  drip: { id: 'drip', name: '精準滴灌', cost: 1, waterGain: 40, wetRisk: -2, desc: '灌區免水費，僅計低耗電費（每畦 NT$ 1～2，用水僅溝灌 43%），直達根系顯著降低潮濕病害。' }
+};
+
+// 2024 台灣農業用電凍漲電價與真空預冷用電基準（小奈第四、五批查證）
+const UTILITY_CONFIG = {
+  summerKwhPrice: 2.58,      // 夏月（6~9 月）每度 NT$ 2.58
+  nonSummerKwhPrice: 2.45,   // 非夏月每度 NT$ 2.45
+  precoolKwhPerTon: 21.25    // 真空預冷每公噸約 21.25 度
+};
+
+// 2024 農田水利署管路灌溉設施補助標準（1 分地 = 0.0970 公頃）
+const IRRIG_SUBSIDY_CONFIG = {
+  annualCap: 500000,         // 每人每年最高補助 NT$ 500,000（可分年申請）
+  maxRate: 0.49,             // 最高補助工程費 49%
+  sprinklerPerFen: 11640,    // 噴頭補助上限 NT$ 11,640／分地
+  dripPerFen: 19400          // 滴灌補助上限 NT$ 19,400／分地
+};
+
+// 2024 真實定價與政府補助標準：發財車（3 級）、預冷冷藏庫（3 級）、防雨溫網室（6 級）
+const INFRA_LEVELS = {
+  farm_truck: [
+    { lv: 1, name: '中華 J SPACE 小貨卡（2WD）', capKg: 985, cost: 517000 },
+    { lv: 2, name: '5 噸級貨車（堅達／一路發）', capKg: 2275, cost: 533000 },
+    { lv: 3, name: '大型運銷車隊（雙 5 噸級）', capKg: 5000, cost: 1050000 }
+  ],
+  cold_storage: [
+    { lv: 1, name: '2 坪組合式冷藏庫＋簡易預冷', ping: 2, capKg: 1200, cost: 144000, subsidyAmt: 48000 },
+    { lv: 2, name: '5 坪組合式冷藏庫＋壓差預冷', ping: 5, capKg: 3000, cost: 466000, subsidyAmt: 72000 },
+    { lv: 3, name: '10 坪大型組合式冷藏庫', ping: 10, capKg: 6000, cost: 360000, subsidyAmt: 120000 }
+  ],
+  greenhouse_frame: [
+    { lv: 1, name: '半分地防雨溫網室', fen: 0.5, addFen: 0.5, cost: 363750 },
+    { lv: 2, name: '1 分地防雨溫網室', fen: 1.0, addFen: 0.5, cost: 363750 },
+    { lv: 3, name: '2 分地防雨溫網室', fen: 2.0, addFen: 1.0, cost: 727500 },
+    { lv: 4, name: '4 分地防雨溫網室', fen: 4.0, addFen: 2.0, cost: 1455000 },
+    { lv: 5, name: '8 分地防雨溫網室', fen: 8.0, addFen: 4.0, cost: 2910000 },
+    { lv: 6, name: '16 分地防雨溫網室', fen: 16.0, addFen: 8.0, cost: 5820000 }
+  ]
 };
 const STAGE_NAMES = ['種子', '芽', '苗', '嫩菜', '成菜'];
 const STAGE_CONSUMPTION = [
@@ -2408,6 +2525,7 @@ function makeEmptyBed(id) {
     deadReason: '',
     fertBonus: 0, fertOrgUsed: false, netDurability: 0,
     irrigLevel: 'manual', // 分格灌溉設施：'manual' | 'sprinkler' | 'drip'
+    underGreenhouse: false, // 是否覆蓋於防雨溫網室下（由玩家依溫網室面積指定）
     mulchType: 'none',    // 覆蓋栽培：'none' | 'straw' | 'silver'
     mulch: false,         // 相容舊存檔布林欄位
     treatments: [],       // 多日持續防治藥效：[{ itemId, daysLeft }]
@@ -2670,6 +2788,18 @@ function makeInitialAutomation() {
   };
 }
 
+function makeInitialSubsidies() {
+  return {
+    qrTraceability: false,
+    coopGroupJoined: false,
+    ghSubsidizedFen: 0,
+    irrigSubsidyUsedThisYear: 0,
+    typhoonRebuildYear: 0,
+    approved: {},
+    pending: []
+  };
+}
+
 function createInitialState() {
   return {
     dayIdx: 0, year: 1, totalDays: 0, cash: 5000, totalRevenue: 0, totalExpense: 0,
@@ -2679,10 +2809,12 @@ function createInitialState() {
     lastReadNewsIdx: -1,
     soilTested: false, // 農改場免費土壤健檢（檢出精準 pH 與黏土處方）
     contractorDaysLeft: 0, // 農業師傅定期巡田合約剩餘天數
-    farmTier: 0, // 0 = 半分地 (1 畦/格), 1 = 1 分地 (2 畦/格), 2 = 2 分地 (4 畦/格), 3 = 4 分地 (8 畦/格), 4 = 8 分地 (16 畦/格)
+    farmTier: 0, // 0 = 半分地 (1 畦/格) ... 5 = 16 分地 (32 畦/格)
     world: { currentLocation: 'farm', unlockedLocations: ['farm', 'coop_retail', 'wholesale_market'] },
     bank: makeInitialBank(),
     automation: makeInitialAutomation(),
+    shipToday: { truckKg: 0, coldKg: 0 },
+    subsidies: makeInitialSubsidies(),
     reliefClaims: [],
     inv: {
       fert_43: 4, fert_org: 3, oil_neem: 3, bt_bio: 2, oil_sun: 3, meal_camellia: 2,
@@ -2693,7 +2825,7 @@ function createInitialState() {
       seed_LF2: 2, seed_LB2: 2, seed_LH1: 2, seed_LA1: 0, seed_SA3: 0, seed_FF1: 0, seed_74: 0, seed_FD1: 0, seed_FN1: 2, seed_SE6: 0, seed_LO1: 0, seed_LI5: 0, seed_FI2: 0, seed_FG1: 0, seed_FY6: 0, seed_SB2: 0, seed_FK5: 0, seed_LP1: 0, seed_FA1: 0
     },
     beds: Array.from({ length: 10 }, (_, i) => makeEmptyBed(i + 1)),
-    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0 },
+    ledger: { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0, utilityFeeTotal: 0 },
     logs: ['第 1 年 01-01 開園：為了不背債把頭 4 畦地整好並買齊基本農具與初期資材，手邊剩 NT$ 5,000 週轉金；台北盆地土壤偏酸黏重，建議先到「農機設備 → 農務代耕與土質」做免費土壤健檢。']
   };
 }
@@ -2711,6 +2843,7 @@ function normalizeState(parsed) {
   }
   const tierMult = (FARM_TIERS[parsed.farmTier] || FARM_TIERS[0]).mult;
   const legacyIrrig = (parsed.irrigationMode === 'drip' || parsed.irrigationMode === 'sprinkler') ? parsed.irrigationMode : 'manual';
+  const hadGhSlotFlags = parsed.beds.some(b => typeof b.underGreenhouse === 'boolean');
   parsed.beds.forEach((b, i) => {
     if (!b.zone) b.zone = 'open_field';
     if (typeof b.slowTick !== 'number') b.slowTick = 0;
@@ -2734,6 +2867,7 @@ function normalizeState(parsed) {
       b.mulchType = b.mulch ? 'silver' : 'none';
     }
     b.mulch = b.mulchType === 'silver';
+    if (typeof b.underGreenhouse !== 'boolean') b.underGreenhouse = false;
     if (!Array.isArray(b.treatments)) b.treatments = [];
     if (typeof b.reliefEligible === 'undefined') b.reliefEligible = null;
     if (typeof b.reliefClaimedThisCrop !== 'boolean') b.reliefClaimedThisCrop = false;
@@ -2752,6 +2886,12 @@ function normalizeState(parsed) {
   parsed.automation.autoIrrigThreshold = Math.max(30, Math.min(75, Number(parsed.automation.autoIrrigThreshold) || 45));
   parsed.automation.autoFertThreshold = Math.max(30, Math.min(75, Number(parsed.automation.autoFertThreshold) || 45));
   if (parsed.automation.autoFertItem !== 'fert_43' && parsed.automation.autoFertItem !== 'fert_org') parsed.automation.autoFertItem = 'fert_43';
+  if (!parsed.shipToday || typeof parsed.shipToday !== 'object') parsed.shipToday = { truckKg: 0, coldKg: 0 };
+  if (typeof parsed.shipToday.truckKg !== 'number' || parsed.shipToday.truckKg < 0) parsed.shipToday.truckKg = 0;
+  if (typeof parsed.shipToday.coldKg !== 'number' || parsed.shipToday.coldKg < 0) parsed.shipToday.coldKg = 0;
+  parsed.subsidies = Object.assign(makeInitialSubsidies(), parsed.subsidies || {});
+  if (!parsed.subsidies.approved || typeof parsed.subsidies.approved !== 'object') parsed.subsidies.approved = {};
+  if (!Array.isArray(parsed.subsidies.pending)) parsed.subsidies.pending = [];
   if (!Array.isArray(parsed.reliefClaims)) parsed.reliefClaims = [];
   if (parsed.inv) {
     ['irrig_sprinkler', 'irrig_drip', 'auto_irrig_ctrl', 'tool_bulk_fert', 'auto_fert_ctrl', 'mulch_straw', 'mulch_silver', 'farm_truck', 'cold_storage', 'greenhouse_frame', 'soil_lime', 'soil_husk', 'seed_green_manure'].forEach(k => {
@@ -2760,10 +2900,17 @@ function normalizeState(parsed) {
     if (typeof parsed.inv.bt_bio !== 'number') parsed.inv.bt_bio = 2;
     if (typeof parsed.inv.meal_camellia !== 'number') parsed.inv.meal_camellia = 2;
     ['seed_LA1', 'seed_FD1', 'seed_FN1'].forEach(k => { if (typeof parsed.inv[k] !== 'number') parsed.inv[k] = k === 'seed_FN1' ? 2 : 0; });
+    // Legacy save migration: preserve previously bought whole-farm greenhouse at matching tier level without extra cost
+    if (!hadGhSlotFlags && parsed.inv.greenhouse_frame === 1) {
+      parsed.inv.greenhouse_frame = Math.min(INFRA_LEVELS.greenhouse_frame.length, Math.max(1, parsed.farmTier + 1));
+      parsed.beds.forEach(b => { b.underGreenhouse = true; });
+    }
   }
-  if (!parsed.ledger) parsed.ledger = { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0 };
+  if (!parsed.ledger) parsed.ledger = { totalKg: 0, harvests: {}, disasters: 0, pestEvents: 0, pestTreated: 0, pestSpreads: 0, reliefReceived: 0, deadCrops: 0, marketFeeTotal: 0, utilityFeeTotal: 0 };
   if (typeof parsed.ledger.reliefReceived !== 'number') parsed.ledger.reliefReceived = 0;
   if (typeof parsed.ledger.deadCrops !== 'number') parsed.ledger.deadCrops = 0;
+  if (typeof parsed.ledger.marketFeeTotal !== 'number') parsed.ledger.marketFeeTotal = 0;
+  if (typeof parsed.ledger.utilityFeeTotal !== 'number') parsed.ledger.utilityFeeTotal = 0;
   return parsed;
 }
 
@@ -2996,13 +3143,15 @@ function installBedIrrigation(idx, targetLevel, opts = {}) {
   return true;
 }
 
-function getWholeFarmIrrigBatchSpec(targetLevel) {
+function getWholeFarmIrrigBatchSpec(targetLevel, applyApprovedSubsidy = false) {
   const mult = getFarmMult();
+  const tier = getFarmTier();
   const itemId = targetLevel === 'drip' ? 'irrig_drip' : 'irrig_sprinkler';
   let availStock = state.inv[itemId] || 0;
-  let totalCash = 0;
+  let rawCash = 0;
   let totalStockUse = 0;
   let diffCount = 0;
+  let subsidyFenLimit = 0;
   const targets = [];
   state.beds.forEach((b, idx) => {
     if (!b.unlocked) return;
@@ -3011,23 +3160,36 @@ function getWholeFarmIrrigBatchSpec(targetLevel) {
     const stockUse = Math.min(availStock, mult);
     availStock -= stockUse;
     const buyUnits = mult - stockUse;
-    const unitCash = (targetLevel === 'drip' && b.irrigLevel === 'sprinkler') ? 300 : SHOP_ITEMS[itemId].price;
-    if (targetLevel === 'drip' && b.irrigLevel === 'sprinkler') diffCount += 1;
-    totalCash += buyUnits * unitCash;
+    const isDiff = (targetLevel === 'drip' && b.irrigLevel === 'sprinkler');
+    const unitCash = isDiff ? 300 : SHOP_ITEMS[itemId].price;
+    if (isDiff) diffCount += 1;
+    rawCash += buyUnits * unitCash;
     totalStockUse += stockUse;
+    const perFenCap = targetLevel === 'drip'
+      ? (isDiff ? (IRRIG_SUBSIDY_CONFIG.dripPerFen - IRRIG_SUBSIDY_CONFIG.sprinklerPerFen) : IRRIG_SUBSIDY_CONFIG.dripPerFen)
+      : IRRIG_SUBSIDY_CONFIG.sprinklerPerFen;
+    subsidyFenLimit += Math.round(tier.slotFen * perFenCap);
     targets.push(idx);
   });
-  return { targetLevel, itemId, targets, count: targets.length, totalCash, totalStockUse, diffCount };
+  let subsidyAmt = 0;
+  const subKey = targetLevel === 'drip' ? 'irrig_drip' : 'irrig_sprinkler';
+  if (applyApprovedSubsidy && rawCash > 0 && state.subsidies && state.subsidies.approved && state.subsidies.approved[subKey]) {
+    const annualRem = Math.max(0, IRRIG_SUBSIDY_CONFIG.annualCap - (state.subsidies.irrigSubsidyUsedThisYear || 0));
+    const maxByRate = Math.round(rawCash * IRRIG_SUBSIDY_CONFIG.maxRate);
+    subsidyAmt = Math.max(0, Math.min(maxByRate, subsidyFenLimit, annualRem));
+  }
+  const totalCash = Math.max(0, rawCash - subsidyAmt);
+  return { targetLevel, itemId, targets, count: targets.length, rawCash, subsidyAmt, totalCash, totalStockUse, diffCount };
 }
 
 function installAllBedsIrrigation(targetLevel) {
-  const batch = getWholeFarmIrrigBatchSpec(targetLevel);
+  const batch = getWholeFarmIrrigBatchSpec(targetLevel, true);
   if (batch.count === 0) {
     toast(targetLevel === 'drip' ? '所有已開墾地塊皆已安裝精準滴灌' : '所有已開墾地塊皆已安裝噴灌或更高級滴灌');
     return false;
   }
   if (state.cash < batch.totalCash) {
-    toast(`現金不足（全園 ${batch.count} 格合計需 NT$ ${batch.totalCash.toLocaleString()}）`);
+    toast(`現金不足（全園 ${batch.count} 格合計需自付 NT$ ${batch.totalCash.toLocaleString()}）`);
     return false;
   }
   if (batch.totalStockUse > 0) state.inv[batch.itemId] -= batch.totalStockUse;
@@ -3035,16 +3197,296 @@ function installAllBedsIrrigation(targetLevel) {
     state.cash -= batch.totalCash;
     state.totalExpense += batch.totalCash;
   }
+  const subKey = targetLevel === 'drip' ? 'irrig_drip' : 'irrig_sprinkler';
+  if (batch.subsidyAmt > 0 && state.subsidies) {
+    state.subsidies.irrigSubsidyUsedThisYear = (state.subsidies.irrigSubsidyUsedThisYear || 0) + batch.subsidyAmt;
+    if (state.subsidies.approved) delete state.subsidies.approved[subKey];
+  }
   batch.targets.forEach(idx => { state.beds[idx].irrigLevel = targetLevel; });
   const label = targetLevel === 'drip' ? '精準滴灌管線' : '田間噴灌管線';
-  addLog(`全園一鍵鋪設${label}：完成 ${batch.count} 格（共花費 NT$ ${batch.totalCash.toLocaleString()}${batch.diffCount ? `，含 ${batch.diffCount} 格既有噴灌差額升級` : ''}）。`);
-  toast(`全園 ${batch.count} 格已完成鋪設${label}！`);
+  const subNote = batch.subsidyAmt > 0 ? `，農田水利署補助 NT$ ${batch.subsidyAmt.toLocaleString()}、自付 NT$ ${batch.totalCash.toLocaleString()}` : `（共花費 NT$ ${batch.totalCash.toLocaleString()}）`;
+  addLog(`全園一鍵鋪設${label}：完成 ${batch.count} 格${subNote}${batch.diffCount ? `，含 ${batch.diffCount} 格既有噴灌差額升級` : ''}。`);
+  toast(`全園 ${batch.count} 格已完成鋪設${label}${batch.subsidyAmt > 0 ? `（獲補助 NT$ ${batch.subsidyAmt.toLocaleString()}）` : ''}！`);
+  renderAll();
+  return true;
+}
+
+/* v0.3.15: Real-Price Facilities, Government Subsidies, Shipping Capacity & Agricultural Utilities */
+function isSummerElec(dayIdx) {
+  const w = getWeather(dayIdx);
+  const m = Number(w[0].slice(5, 7));
+  return m >= 6 && m <= 9;
+}
+
+function getAgriElecRate(dayIdx) {
+  return isSummerElec(dayIdx) ? UTILITY_CONFIG.summerKwhPrice : UTILITY_CONFIG.nonSummerKwhPrice;
+}
+
+function getBedIrrigUnitCost(irrigLevel, dayIdx) {
+  if (irrigLevel === 'drip') return isSummerElec(dayIdx) ? 2 : 1;
+  if (irrigLevel === 'sprinkler') return isSummerElec(dayIdx) ? 3 : 2;
+  return 15;
+}
+
+function calcHarvestFinancials(kg, unitPrice, dayIdx) {
+  const truckLv = (state.inv && state.inv.farm_truck) || 0;
+  const coldLv = (state.inv && state.inv.cold_storage) || 0;
+  const ship = state.shipToday || { truckKg: 0, coldKg: 0 };
+  const truckSpec = truckLv > 0 ? INFRA_LEVELS.farm_truck[Math.min(truckLv, INFRA_LEVELS.farm_truck.length) - 1] : null;
+  const coldSpec = coldLv > 0 ? INFRA_LEVELS.cold_storage[Math.min(coldLv, INFRA_LEVELS.cold_storage.length) - 1] : null;
+  const truckCap = truckSpec ? truckSpec.capKg : 0;
+  const coldCap = coldSpec ? coldSpec.capKg : 0;
+  const truckRem = Math.max(0, truckCap - (ship.truckKg || 0));
+  const coldRem = Math.max(0, coldCap - (ship.coldKg || 0));
+  const truckUsedKg = truckLv > 0 ? Math.min(kg, truckRem) : 0;
+  const coldUsedKg = coldLv > 0 ? Math.min(kg, coldRem) : 0;
+  const baseRev = kg * unitPrice;
+  const truckBonus = truckUsedKg * unitPrice * 0.04;
+  const coldBonus = coldUsedKg * unitPrice * 0.06;
+  const grossRev = Math.round(baseRev + truckBonus + coldBonus);
+  const marketFee = Math.round(grossRev * MARKET_FEE_RATE);
+  const elecRate = getAgriElecRate(dayIdx);
+  const precoolElecFee = coldUsedKg > 0 ? Math.max(1, Math.round((coldUsedKg / 1000) * UTILITY_CONFIG.precoolKwhPerTon * elecRate)) : 0;
+  const netRev = grossRev - marketFee - precoolElecFee;
+  return {
+    kg, unitPrice,
+    truckLv, truckCap, truckRem, truckUsedKg,
+    coldLv, coldCap, coldRem, coldUsedKg,
+    grossRev, marketFee, precoolElecFee, elecRate, netRev
+  };
+}
+
+function getGreenhouseMaxSlots(ghLv, tierIdx) {
+  if (!ghLv || ghLv <= 0) return 0;
+  const spec = INFRA_LEVELS.greenhouse_frame[Math.min(ghLv, INFRA_LEVELS.greenhouse_frame.length) - 1];
+  const tier = FARM_TIERS[tierIdx] || FARM_TIERS[0];
+  if (!spec || !tier || tier.slotFen <= 0) return 0;
+  return Math.min(10, Math.floor((spec.fen + 1e-9) / tier.slotFen));
+}
+
+function isBedUnderGreenhouse(bed) {
+  return !!(bed && bed.underGreenhouse && state && state.inv && (state.inv.greenhouse_frame || 0) > 0);
+}
+
+function getGreenhouseCoveredCount() {
+  if (!state || !state.beds || (state.inv.greenhouse_frame || 0) <= 0) return 0;
+  return state.beds.filter(b => b.underGreenhouse).length;
+}
+
+function syncGreenhouseBeds(autoFillNew = false) {
+  if (!state || !state.beds) return;
+  const ghLv = state.inv.greenhouse_frame || 0;
+  const maxSlots = getGreenhouseMaxSlots(ghLv, state.farmTier || 0);
+  if (maxSlots <= 0) {
+    state.beds.forEach(b => { b.underGreenhouse = false; });
+    return;
+  }
+  const coveredIdxs = [];
+  state.beds.forEach((b, i) => { if (b.underGreenhouse) coveredIdxs.push(i); });
+  if (coveredIdxs.length > maxSlots) {
+    let excess = coveredIdxs.length - maxSlots;
+    // Prefer trimming empty beds from the end first so growing crops stay protected
+    for (let i = state.beds.length - 1; i >= 0 && excess > 0; i--) {
+      if (state.beds[i].underGreenhouse && (!state.beds[i].crop || state.beds[i].dead)) {
+        state.beds[i].underGreenhouse = false;
+        excess -= 1;
+      }
+    }
+    for (let i = state.beds.length - 1; i >= 0 && excess > 0; i--) {
+      if (state.beds[i].underGreenhouse) {
+        state.beds[i].underGreenhouse = false;
+        excess -= 1;
+      }
+    }
+  } else if (autoFillNew && coveredIdxs.length < maxSlots) {
+    let need = maxSlots - coveredIdxs.length;
+    for (let i = 0; i < state.beds.length && need > 0; i++) {
+      if (state.beds[i].unlocked && !state.beds[i].underGreenhouse) {
+        state.beds[i].underGreenhouse = true;
+        need -= 1;
+      }
+    }
+  }
+}
+
+function getGreenhouseSubsidySpec(targetLv) {
+  const spec = INFRA_LEVELS.greenhouse_frame[targetLv - 1];
+  if (!spec) return { eligibleFen: 0, rate: 0, subsidyAmt: 0, selfPay: 0, isTyphoonRebuild: false };
+  const usedFen = (state.subsidies && state.subsidies.ghSubsidizedFen) || 0;
+  const eligibleFen = Math.max(0, Math.min(spec.addFen, Math.round((5.0 - usedFen) * 100) / 100));
+  const isTyphoonRebuild = !!(state.subsidies && state.subsidies.typhoonRebuildYear === (state.year || 1));
+  const rate = isTyphoonRebuild ? 0.60 : 0.50;
+  const subsidyAmt = Math.round(eligibleFen * 727500 * rate);
+  return { eligibleFen, rate, subsidyAmt, selfPay: Math.max(0, spec.cost - subsidyAmt), isTyphoonRebuild };
+}
+
+function registerQrTraceability() {
+  if (!state.subsidies) state.subsidies = makeInitialSubsidies();
+  if (state.subsidies.qrTraceability) return false;
+  state.subsidies.qrTraceability = true;
+  addLog('完成「臺灣農產品生產追溯（QR Code）」系統免費登錄，已取得防雨溫網室政府補助申請資格。');
+  toast('已免費登錄生產追溯 QR Code！解鎖溫網室補助申請');
+  renderAll();
+  return true;
+}
+
+function joinCoopGroup() {
+  if (!state.subsidies) state.subsidies = makeInitialSubsidies();
+  if (state.subsidies.coopGroupJoined) return false;
+  if ((state.farmTier || 0) < 2) {
+    toast('加入農業產銷班須達 0.1 公頃門檻（請先擴建至 2 分地）');
+    return false;
+  }
+  state.subsidies.coopGroupJoined = true;
+  addLog('完成加入在地「農業產銷班」（已達 2 分地門檻），已取得組合式冷藏庫 1/3 政府補助申請資格。');
+  toast('已加入農業產銷班！解鎖組合式冷藏庫 1/3 補助申請');
+  renderAll();
+  return true;
+}
+
+function applySubsidy(kind) {
+  if (!state.subsidies) state.subsidies = makeInitialSubsidies();
+  if (!Array.isArray(state.subsidies.pending)) state.subsidies.pending = [];
+  if (!state.subsidies.approved) state.subsidies.approved = {};
+  if (state.subsidies.pending.some(p => p.kind === kind)) {
+    toast('此項目已在政府補助審核中，請待核准通知');
+    return false;
+  }
+  if (kind === 'greenhouse_frame') {
+    if (getUnlockedSlotCount() < 10 && (state.inv.greenhouse_frame || 0) === 0) {
+      toast('請先開墾滿 10 格土地');
+      return false;
+    }
+    if (!state.subsidies.qrTraceability) {
+      toast('請先免費登錄「臺灣農產品生產追溯 QR Code」');
+      return false;
+    }
+    const nextLv = (state.inv.greenhouse_frame || 0) + 1;
+    const spec = INFRA_LEVELS.greenhouse_frame[nextLv - 1];
+    if (!spec) return false;
+    const subSpec = getGreenhouseSubsidySpec(nextLv);
+    if (subSpec.subsidyAmt <= 0) {
+      toast('每人累計 5 分地溫網室補助額度已用完');
+      return false;
+    }
+    state.subsidies.pending.push({
+      id: `sub_${state.totalDays}_${kind}_${nextLv}`,
+      kind, targetLv: nextLv,
+      title: `防雨溫網室 Lv.${nextLv}（${spec.fen} 分地）`,
+      applyTotalDay: state.totalDays,
+      approveTotalDay: state.totalDays + 14,
+      subsidyAmt: subSpec.subsidyAmt
+    });
+    addLog(`已免費送件申請「防雨溫網室 Lv.${nextLv}」政府補助（預計 14 天核准，核准後可省 NT$ ${subSpec.subsidyAmt.toLocaleString()}）。`);
+    toast(`已送件申請溫網室 Lv.${nextLv} 補助（14 天後核准）`);
+    renderAll();
+    return true;
+  }
+  if (kind === 'cold_storage') {
+    if (!state.subsidies.coopGroupJoined) {
+      toast('請先擴建至 2 分地並加入農業產銷班');
+      return false;
+    }
+    const nextLv = (state.inv.cold_storage || 0) + 1;
+    const spec = INFRA_LEVELS.cold_storage[nextLv - 1];
+    if (!spec) return false;
+    state.subsidies.pending.push({
+      id: `sub_${state.totalDays}_${kind}_${nextLv}`,
+      kind, targetLv: nextLv,
+      title: `預冷冷藏庫 Lv.${nextLv}（${spec.ping} 坪）`,
+      applyTotalDay: state.totalDays,
+      approveTotalDay: state.totalDays + 14,
+      subsidyAmt: spec.subsidyAmt
+    });
+    addLog(`已透過產銷班免費送件申請「預冷冷藏庫 Lv.${nextLv}」1/3 政府補助（預計 14 天核准，可省 NT$ ${spec.subsidyAmt.toLocaleString()}）。`);
+    toast(`已送件申請冷藏庫 Lv.${nextLv} 補助（14 天後核准）`);
+    renderAll();
+    return true;
+  }
+  if (kind === 'irrig_sprinkler' || kind === 'irrig_drip') {
+    const rem = Math.max(0, IRRIG_SUBSIDY_CONFIG.annualCap - (state.subsidies.irrigSubsidyUsedThisYear || 0));
+    if (rem <= 0) {
+      toast('本年度水利署管路灌溉 50 萬元補助額度已用完，明年將自動重置');
+      return false;
+    }
+    const label = kind === 'irrig_drip' ? '精準滴灌管線補助' : '田間噴灌管線補助';
+    state.subsidies.pending.push({
+      id: `sub_${state.totalDays}_${kind}`,
+      kind, targetLv: null,
+      title: `農田水利署${label}`,
+      applyTotalDay: state.totalDays,
+      approveTotalDay: state.totalDays + 7,
+      subsidyAmt: 0
+    });
+    addLog(`已向農田水利署免費送件申請「${label}」（預計 7 天核准，核准後全園鋪設最高扣抵 49%）。`);
+    toast(`已送件申請${label}（7 天後核准）`);
+    renderAll();
+    return true;
+  }
+  return false;
+}
+
+function buildInfraUpgrade(kind, useSubsidy = false) {
+  const levels = INFRA_LEVELS[kind];
+  if (!levels) return false;
+  const curLv = state.inv[kind] || 0;
+  const spec = levels[curLv];
+  if (!spec) {
+    toast('此設施已達最高等級');
+    return false;
+  }
+  if (kind === 'greenhouse_frame' && curLv === 0 && getUnlockedSlotCount() < 10) {
+    toast(`需先開墾滿 10 格土地（目前已開墾 ${getUnlockedSlotCount()}／10 格）`);
+    return false;
+  }
+  let payCost = spec.cost;
+  let subsidyUsed = 0;
+  if (useSubsidy) {
+    if (!state.subsidies || !state.subsidies.approved || state.subsidies.approved[kind] !== spec.lv) {
+      toast('此等級的政府補助尚未核准，請先申請補助或改選全額自建');
+      return false;
+    }
+    if (kind === 'greenhouse_frame') {
+      const ghSub = getGreenhouseSubsidySpec(spec.lv);
+      subsidyUsed = ghSub.subsidyAmt;
+      payCost = ghSub.selfPay;
+    } else if (kind === 'cold_storage') {
+      subsidyUsed = spec.subsidyAmt;
+      payCost = Math.max(0, spec.cost - subsidyUsed);
+    }
+  }
+  if (state.cash < payCost) {
+    toast(`現金不足（需 NT$ ${payCost.toLocaleString()}，可至「農會金融」申請青農貸款）`);
+    return false;
+  }
+  state.cash -= payCost;
+  state.totalExpense += payCost;
+  state.inv[kind] = spec.lv;
+  if (state.subsidies) {
+    if (useSubsidy && kind === 'greenhouse_frame') {
+      const ghSub = getGreenhouseSubsidySpec(spec.lv);
+      state.subsidies.ghSubsidizedFen = Math.round(((state.subsidies.ghSubsidizedFen || 0) + ghSub.eligibleFen) * 100) / 100;
+    }
+    if (state.subsidies.approved && state.subsidies.approved[kind] === spec.lv) {
+      delete state.subsidies.approved[kind];
+    }
+    if (Array.isArray(state.subsidies.pending)) {
+      state.subsidies.pending = state.subsidies.pending.filter(p => !(p.kind === kind && p.targetLv === spec.lv));
+    }
+  }
+  if (kind === 'greenhouse_frame') {
+    syncGreenhouseBeds(true);
+  }
+  const kindName = kind === 'farm_truck' ? '農用搬運小貨卡' : kind === 'cold_storage' ? '預冷與組合式冷藏庫' : '簡易防雨溫網室';
+  const subNote = subsidyUsed > 0 ? `（原價 NT$ ${spec.cost.toLocaleString()}，獲政府補助 NT$ ${subsidyUsed.toLocaleString()}，自付 NT$ ${payCost.toLocaleString()}）` : `（全額自費 NT$ ${payCost.toLocaleString()}）`;
+  addLog(`完成建設「${kindName} Lv.${spec.lv}・${spec.name}」${subNote}。`);
+  toast(`已升級 ${kindName} Lv.${spec.lv}！`);
   renderAll();
   return true;
 }
 
 /* Equipment Prerequisite & Superseded Lower-Tier Lock Helpers */
-const ONE_TIME_EQUIP_IDS = ['auto_irrig_ctrl', 'tool_bulk_fert', 'auto_fert_ctrl', 'farm_truck', 'cold_storage', 'greenhouse_frame'];
+const ONE_TIME_EQUIP_IDS = ['auto_irrig_ctrl', 'tool_bulk_fert', 'auto_fert_ctrl'];
 
 function getEquipmentStatus(itemId) {
   const owned = (state.inv[itemId] || 0) > 0;
@@ -3064,11 +3506,6 @@ function getEquipmentStatus(itemId) {
   if (itemId === 'auto_fert_ctrl') {
     if ((state.inv.tool_bulk_fert || 0) <= 0) {
       return { purchasable: false, state: 'locked', label: '需先買前置', reason: '需先購置「電動背負式施肥機」才可升級自動施肥' };
-    }
-  }
-  if (itemId === 'greenhouse_frame') {
-    if (getUnlockedSlotCount() < 10) {
-      return { purchasable: false, state: 'locked', label: '需滿 10 格', reason: `需先開墾滿 10 格土地（目前已開墾 ${getUnlockedSlotCount()}／10 格）` };
     }
   }
   return { purchasable: true, state: 'available', label: '可購置', reason: '' };
@@ -3200,22 +3637,24 @@ function getCropNetYieldFactor(bed, crop) {
   return 1.0;
 }
 
-function getCropGreenhouseYieldFactor(crop) {
-  if (!crop) return 1.0;
-  if (crop.greenhouseYieldMult && state.inv && (state.inv.greenhouse_frame || 0) > 0) {
-    return crop.greenhouseYieldMult;
+function getCropGreenhouseYieldFactor(crop, bed = null) {
+  if (!crop || !crop.greenhouseYieldMult) return 1.0;
+  if (bed) {
+    return isBedUnderGreenhouse(bed) ? crop.greenhouseYieldMult : 1.0;
   }
+  const selBed = (typeof state !== 'undefined' && state && state.beds) ? state.beds[state.selectedBed] : null;
+  if (selBed && isBedUnderGreenhouse(selBed)) return crop.greenhouseYieldMult;
   return 1.0;
 }
 
-function getExpectedBedYieldKg(crop, mult = 1) {
-  return Math.round(crop.baseYield * getCropGreenhouseYieldFactor(crop) * mult);
+function getExpectedBedYieldKg(crop, mult = 1, bed = null) {
+  return Math.round(crop.baseYield * getCropGreenhouseYieldFactor(crop, bed) * mult);
 }
 
-function formatPerBedPriceTag(cropCode, price, mult = 1) {
+function formatPerBedPriceTag(cropCode, price, mult = 1, bed = null) {
   const c = CROPS[cropCode];
   if (!c || !price) return '';
-  const perOneKg = Math.round(c.baseYield * getCropGreenhouseYieldFactor(c));
+  const perOneKg = Math.round(c.baseYield * getCropGreenhouseYieldFactor(c, bed));
   const perOneRev = Math.round(perOneKg * price);
   if (mult > 1) {
     const slotRev = Math.round(perOneKg * mult * price);
@@ -4033,7 +4472,7 @@ function calcEstimatedYield(bed, isEarly) {
   const pestCap = bed.pest ? getPestLevelInfo(bed.pest).yield_cap : 1;
   const soilMult = getCropSoilYieldFactor(bed, c);
   const netMult = getCropNetYieldFactor(bed, c);
-  const ghMult = getCropGreenhouseYieldFactor(c);
+  const ghMult = getCropGreenhouseYieldFactor(c, bed);
   const kg = Math.round(c.baseYield * activeMult * ghMult * soilMult * netMult * earlyFactor * overPenalty * healthFactor * fertFactor * pestCap);
   return Math.max(3 * activeMult, kg);
 }
@@ -4184,7 +4623,8 @@ function renderHud() {
   const hudDateLabel = yr === 1
     ? `${w[0]}（第 1 年・${state.dayIdx + 1}／365）`
     : `第 ${yr} 年 ${w[0].slice(5)}（${state.dayIdx + 1}／365）`;
-  const ghBadge = (state.inv && (state.inv.greenhouse_frame || 0) > 0) ? '・溫網室' : '';
+  const ghLv = (state.inv && state.inv.greenhouse_frame) || 0;
+  const ghBadge = ghLv > 0 ? `・溫網室 ${getGreenhouseCoveredCount()}／10 格` : '';
   const ctrBadge = (state.contractorDaysLeft || 0) > 0 ? `・代管 ${state.contractorDaysLeft} 天` : '';
   const alertCls = alert ? alert.level : 'calm-slot';
   const alertTxt = alert ? alert.text : '氣象平穩・無警特報';
@@ -4228,6 +4668,19 @@ function openExpandConfirmModal() {
   const nextTier = FARM_TIERS[curTier.tier + 1];
   if (!nextTier) return toast(ERRORS.E09);
   const growingCnt = state.beds.filter(b => b.crop).length;
+  const ghLv = state.inv.greenhouse_frame || 0;
+  const nextGhMax = getGreenhouseMaxSlots(ghLv, nextTier.tier);
+  const truckLv = state.inv.farm_truck || 0;
+  const coldLv = state.inv.cold_storage || 0;
+  const ghNote = ghLv > 0
+    ? `<div><strong>溫網室覆蓋變化</strong>：現有溫網室 Lv.${ghLv}（${INFRA_LEVELS.greenhouse_frame[ghLv - 1].fen} 分地）在 ${nextTier.name} 規模最多可蓋 <strong>${nextGhMax}／10 格</strong>（可於農機設備自選覆蓋格子或升級面積）。</div>`
+    : '';
+  const capNote = (truckLv > 0 || coldLv > 0)
+    ? `<div><strong>運銷與預冷上限</strong>：發財車與冷藏庫每日處理上限維持不變，可於農機設備升級擴大處理量。</div>`
+    : '';
+  const coopNote = nextTier.tier === 2
+    ? `<div style="color:var(--accent);"><strong>產銷班資格解鎖</strong>：達 2 分地即符合農業產銷班面積門檻（≥ 0.1 公頃），可於農機設備免費加入並申請冷藏庫 1/3 政府補助。</div>`
+    : '';
   const html = `
     <div style="display:flex;flex-direction:column;gap:8px;">
       <div>將全園 10 格一併翻倍擴建，從 <strong>${curTier.name}（每格 ${curTier.bedsPerSlot} 畦，共 ${curTier.totalBeds} 畦）</strong> 升級為 <strong>${nextTier.name}（每格 ${nextTier.bedsPerSlot} 畦，共 ${nextTier.totalBeds} 畦）</strong>。</div>
@@ -4235,6 +4688,10 @@ function openExpandConfirmModal() {
         <div><strong>擴建費用</strong>：NT$ ${nextTier.upgradeCost.toLocaleString()}（目前現金 NT$ ${state.cash.toLocaleString()}）</div>
         <div><strong>畫面操作</strong>：維持 10 格介面不變，免多格子來回切換。</div>
         <div><strong>等比例放大</strong>：每格面積放大為 ${nextTier.slotFen.toFixed(2)} 分地（約 ${nextTier.slotPing} 坪），播種種子、澆水費用、肥料與病蟲害資材消耗、防蟲網組數及採收產量，均等比例放大為 <strong>×${nextTier.mult}</strong>。</div>
+        <div><strong>青農貸款上限</strong>：同步提升至 <strong>NT$ ${(BANK_CONFIG.youthLoanCapByTier[nextTier.tier] || 0).toLocaleString()}</strong>。</div>
+        ${coopNote}
+        ${ghNote}
+        ${capNote}
         ${growingCnt > 0 ? `<div style="color:var(--warn);"><strong>既有作物說明</strong>：目前有 ${growingCnt} 格正種植中，該批作物將依播種時規模完成採收，採收後重新播種即自動套用每格 ${nextTier.bedsPerSlot} 畦；空地則立刻以每格 ${nextTier.bedsPerSlot} 畦播種。</div>` : ''}
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
@@ -4263,7 +4720,11 @@ function expandFarm() {
   state.beds.forEach(b => {
     if (!b.crop) b.plantedMult = nextTier.mult;
   });
-  addLog(`花費 NT$ ${nextTier.upgradeCost.toLocaleString()} 完成全園翻倍擴建！農園升級為「${nextTier.name}」（10 格 × ${nextTier.bedsPerSlot} 畦＝共 ${nextTier.totalBeds} 畦）。`);
+  syncGreenhouseBeds();
+  const ghNote = (state.inv.greenhouse_frame || 0) > 0
+    ? `；現有溫網室可覆蓋 ${getGreenhouseCoveredCount()}／10 格（可至農機設備調整覆蓋格子）`
+    : '';
+  addLog(`花費 NT$ ${nextTier.upgradeCost.toLocaleString()} 完成全園翻倍擴建！農園升級為「${nextTier.name}」（10 格 × ${nextTier.bedsPerSlot} 畦＝共 ${nextTier.totalBeds} 畦）${ghNote}。`);
   toast(`全園已升級為 ${nextTier.name}（每格 ${nextTier.bedsPerSlot} 畦）！`);
   renderAll();
 }
@@ -4397,6 +4858,7 @@ function renderBeds() {
     const wLow = bed.water <= 30 ? 'low' : '';
     const fLow = bed.fertLevel <= 25 ? 'low' : '';
     const slotTitle = getSlotLabel(bed);
+    const ghTxt = isBedUnderGreenhouse(bed) ? '・溫網室' : '';
     const netText = bed.netDurability > 0 ? `・網 ${bed.netDurability}%` : '';
     const irrigTxt = bed.irrigLevel === 'drip' ? '・滴灌' : bed.irrigLevel === 'sprinkler' ? '・噴灌' : '';
     const mType = getBedMulchType(bed);
@@ -4404,19 +4866,19 @@ function renderBeds() {
     const batchTxt = (tier.mult > 1 && c && activeMult < tier.mult) ? `・${activeMult}畦` : '';
 
     let bedNameTxt = '空地待耕';
-    let bedSubTxt = `${bed.fallowActive ? `曬田休耕 ${bed.fallowDays}／3 天` : '點擊播種或整地'}${netText}${irrigTxt}`;
+    let bedSubTxt = `${bed.fallowActive ? `曬田休耕 ${bed.fallowDays}／3 天` : '點擊播種或整地'}${ghTxt}${netText}${irrigTxt}`;
     if (bed.dead) {
       bedNameTxt = `${bed.crop && CROPS[bed.crop] ? CROPS[bed.crop].name : '作物'}（已枯死）`;
       bedSubTxt = `點擊清除枯株重整・${bed.deadReason || '受損報廢'}`;
     } else if (c) {
       bedNameTxt = c.name;
-      bedSubTxt = `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${batchTxt}${netText}${irrigTxt}${mulchTxt}`;
+      bedSubTxt = `${bed.daysGrown}／${c.days} 天・健康 ${bed.health}%${batchTxt}${ghTxt}${netText}${irrigTxt}${mulchTxt}`;
     } else if ((bed.greenManureDays || 0) > 0) {
       bedNameTxt = '綠肥養地中';
-      bedSubTxt = `太陽麻／油菜 ${bed.greenManureDays}／10 天・滿期翻耕 +25% 肥${irrigTxt}`;
+      bedSubTxt = `太陽麻／油菜 ${bed.greenManureDays}／10 天・滿期翻耕 +25% 肥${ghTxt}${irrigTxt}`;
     } else if ((bed.weeds || 0) > 0) {
       bedNameTxt = `空地生草（Lv.${bed.weeds}）`;
-      bedSubTxt = `需人工割草清園（不用除草劑）${irrigTxt}`;
+      bedSubTxt = `需人工割草清園（不用除草劑）${ghTxt}${irrigTxt}`;
     }
 
     return `
@@ -4582,7 +5044,8 @@ function renderInspector() {
         </div>
       `;
     }
-    badgeArea.innerHTML = `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">${soilPhBadge}${tilthBadge}${irrigTagHtml}${mulchTagHtml}${netHtml}</div>`;
+    const ghTagHtml = isBedUnderGreenhouse(bed) ? `<span class="tag tag-ok">溫網室</span>` : '';
+    badgeArea.innerHTML = `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;">${ghTagHtml}${soilPhBadge}${tilthBadge}${irrigTagHtml}${mulchTagHtml}${netHtml}</div>`;
   }
 
   const photoInfo = getBedPhotoInfo(bed);
@@ -4590,9 +5053,10 @@ function renderInspector() {
   const ready = !!(c && bed.daysGrown >= c.days);
   const early = !!(c && !ready && (bed.daysGrown / c.days >= c.earlyRatio));
   const estKg = c ? calcEstimatedYield(bed, early && !ready) : 0;
-  const estGrossRev = c ? Math.round(estKg * priceInfo.price * sellMult) : 0;
-  const estMarketFee = c ? Math.round(estGrossRev * MARKET_FEE_RATE) : 0;
-  const estRev = estGrossRev - estMarketFee;
+  const estFin = c ? calcHarvestFinancials(estKg, priceInfo.price, state.dayIdx) : null;
+  const estGrossRev = estFin ? estFin.grossRev : 0;
+  const estMarketFee = estFin ? estFin.marketFee : 0;
+  const estRev = estFin ? estFin.netRev : 0;
   const graceTotal = c ? (c.grace || 0) + extraGrace : 0;
 
   let bannerHtml = '';
@@ -4869,16 +5333,32 @@ function renderInspector() {
     const hasLocalHazard = !!(bed.disaster || (upcomingAlert && (upcomingAlert.isLocalDisaster || upcomingAlert.isAdvisory)));
     const harvestTitle = ready ? '正式採收' : early ? (hasLocalHazard ? '預警前搶收' : '提早搶收') : '尚未成熟';
     const harvestLabel = ready ? '採收' : '搶收';
-    const feeLine = `<br>市場管理費 1.5%　−NT$ ${estMarketFee.toLocaleString()}・實收約 NT$ ${estRev.toLocaleString()}`;
+    const shipToday = state.shipToday || { truckKg: 0, coldKg: 0 };
+    const shipPills = [];
+    if (estFin && estFin.truckLv > 0) {
+      const full = shipToday.truckKg >= estFin.truckCap;
+      shipPills.push(`<span class="ship-cap-pill ${full ? 'full' : ''}">發財車 ${shipToday.truckKg.toLocaleString()}／${estFin.truckCap.toLocaleString()} kg${full ? ' 滿' : ''}</span>`);
+    }
+    if (estFin && estFin.coldLv > 0) {
+      const full = shipToday.coldKg >= estFin.coldCap;
+      shipPills.push(`<span class="ship-cap-pill ${full ? 'full' : ''}">冷藏庫 ${shipToday.coldKg.toLocaleString()}／${estFin.coldCap.toLocaleString()} kg${full ? ' 滿' : ''}</span>`);
+    }
+    const shipCapHtml = shipPills.length ? `<div class="ship-cap-row">${shipPills.join('')}</div>` : '';
+    const bonusParts = [];
+    if (estFin && estFin.truckLv > 0) bonusParts.push(estFin.truckUsedKg > 0 ? `+4% 算 ${estFin.truckUsedKg} kg` : '貨卡已滿');
+    if (estFin && estFin.coldLv > 0) bonusParts.push(estFin.coldUsedKg > 0 ? `+6% 算 ${estFin.coldUsedKg} kg` : '冷藏已滿');
+    const bonusDetail = bonusParts.length ? `（${bonusParts.join('、')}）` : '';
+    const elecLine = (estFin && estFin.precoolElecFee > 0) ? `・預冷電費 −NT$ ${estFin.precoolElecFee.toLocaleString()}` : '';
+    const feeLine = `<br>管理費 1.5% −NT$ ${estMarketFee.toLocaleString()}${elecLine}・<strong>實收約 NT$ ${estRev.toLocaleString()}</strong>`;
     const harvestSub = ready
       ? (timing.overDays > 0
-          ? `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}（逾耐放期 ${timing.overDays} 天）${feeLine}`
-          : `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}（可留田 ${timing.graceRemain} 天不減產）${feeLine}`)
+          ? `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}${bonusDetail}（逾耐放期 ${timing.overDays} 天）${feeLine}`
+          : `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}${bonusDetail}（可留田 ${timing.graceRemain} 天）${feeLine}`)
       : early
-        ? `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}（距成熟約 ${timing.daysToReady} 天）${feeLine}`
+        ? `約 ${estKg} kg・成交約 NT$ ${estGrossRev.toLocaleString()}${bonusDetail}（距成熟約 ${timing.daysToReady} 天）${feeLine}`
         : `滿 ${Math.ceil(c.days * c.earlyRatio)} 天可搶收・熟後耐放 ${timing.graceTotal} 天`;
     const mode = bedIrrig;
-    const waterCost = mode.cost * activeMult;
+    const waterCost = getBedIrrigUnitCost(bed.irrigLevel, state.dayIdx) * activeMult;
     const irrigBtnsHtml = buildIrrigUpgradeBtnsHtml(bed);
     const netPollWarn = c.netSuitability === 'caution_pollination'
       ? `<br><span class="warn-txt">注意：絲瓜需蜜蜂授粉，密閉罩網會使著果率 -30%！</span>`
@@ -4993,7 +5473,7 @@ function renderInspector() {
       <div class="action-grid">
         ${hasActivePestCard ? treatCardInner : ''}
         <div class="action-card">
-          <div class="action-meta"><strong>${mode.name}</strong><br>水分 +${mode.waterGain}%（NT$ ${waterCost}／${activeMult} 畦）</div>
+          <div class="action-meta"><strong>${mode.name}</strong><br>水分 +${mode.waterGain}%（${bed.irrigLevel === 'manual' ? `NT$ ${waterCost}` : `抽水電費 NT$ ${waterCost}`}／${activeMult} 畦）</div>
           <div class="action-foot">
             <button class="btn action-btn" id="btnWater" ${state.cash < waterCost ? 'disabled' : ''} title="為此格澆水">澆水</button>
             ${irrigBtnsHtml}
@@ -5012,7 +5492,7 @@ function renderInspector() {
           <div class="action-foot">${netSpec.btnsHtml}</div>
         </div>
         <div class="action-card">
-          <div class="action-meta"><strong>${uiIcon('harvest')}${harvestTitle}</strong><br>${harvestSub}</div>
+          <div class="action-meta"><strong>${uiIcon('harvest')}${harvestTitle}</strong>${shipCapHtml ? ' <button class="qbtn" data-q="shipping" title="今日出貨容量與預冷電費算法">?</button>' : ''}${shipCapHtml}<br>${harvestSub}</div>
           <div class="action-foot">
             <button class="btn ${canHarvest ? 'btn-primary' : ''} action-btn" id="btnHarvest" ${!canHarvest ? 'disabled' : ''} title="採收或搶收（快捷鍵 H）">${harvestLabel}<span class="kbd-hint">H</span></button>
           </div>
@@ -5057,10 +5537,9 @@ function renderInspector() {
   const fertSub = bed.fertOrgUsed
     ? '有機肥生效中（隔日自癒額外 +1%）'
     : '維持 ≥ 50% 可保產量與隔日自癒';
-  const bonusPct = Math.round((sellMult - 1) * 100);
   const priceMain = c ? `${priceInfo.price} 元／kg${priceInfo.offSeason ? '（估）' : ''}` : '—';
   const priceSub = c
-    ? `${formatPerBedPriceTag(c.code, priceInfo.price, activeMult)}${bonusPct > 0 ? `・保鮮+${bonusPct}%` : ''}`
+    ? formatPerBedPriceTag(c.code, priceInfo.price, activeMult, bed)
     : '播種後顯示單價與每畦產值';
 
   const body = document.getElementById('inspectorBody');
@@ -5266,13 +5745,18 @@ function waterBed(idx) {
   const bed = state.beds[idx];
   const mode = getBedIrrigMode(bed);
   const activeMult = getBedActiveMult(bed);
-  const cost = mode.cost * activeMult;
+  const unitCost = getBedIrrigUnitCost(bed.irrigLevel, state.dayIdx);
+  const cost = unitCost * activeMult;
   if (state.cash < cost) return toast(ERRORS.E01);
   state.cash -= cost;
   state.totalExpense += cost;
+  if (bed.irrigLevel !== 'manual' && state.ledger) {
+    state.ledger.utilityFeeTotal = (state.ledger.utilityFeeTotal || 0) + cost;
+  }
   bed.water = Math.min(100, bed.water + mode.waterGain);
   const healthNote = bed.health < 100 ? '・健康將於明日過夜逐步恢復' : '';
-  toast(`${getSlotLabel(bed)}${mode.name}（NT$ ${cost}，水分 ${bed.water}%${healthNote}）`);
+  const feeTag = bed.irrigLevel === 'manual' ? `NT$ ${cost}` : `抽水電費 NT$ ${cost}`;
+  toast(`${getSlotLabel(bed)}${mode.name}（${feeTag}，水分 ${bed.water}%${healthNote}）`);
   renderAll();
 }
 
@@ -5280,15 +5764,24 @@ function waterAllBeds() {
   const targets = state.beds.filter(b => b.unlocked && b.crop && !b.dead && b.water < 85);
   if (!targets.length) return toast('目前沒有需要澆水的地塊');
   const totalBedsCount = targets.reduce((s, b) => s + getBedActiveMult(b), 0);
-  const totalCost = targets.reduce((s, b) => s + getBedIrrigMode(b).cost * getBedActiveMult(b), 0);
+  let totalCost = 0;
+  let elecCost = 0;
+  targets.forEach(b => {
+    const c = getBedIrrigUnitCost(b.irrigLevel, state.dayIdx) * getBedActiveMult(b);
+    totalCost += c;
+    if (b.irrigLevel !== 'manual') elecCost += c;
+  });
   if (state.cash < totalCost) return toast(`現金不足（全園共 ${totalBedsCount} 畦需 NT$ ${totalCost.toLocaleString()}）`);
   state.cash -= totalCost;
   state.totalExpense += totalCost;
+  if (elecCost > 0 && state.ledger) {
+    state.ledger.utilityFeeTotal = (state.ledger.utilityFeeTotal || 0) + elecCost;
+  }
   targets.forEach(b => {
     const m = getBedIrrigMode(b);
     b.water = Math.min(100, b.water + m.waterGain);
   });
-  addLog(`全園 ${targets.length} 格（共 ${totalBedsCount} 畦）依各格管線完成澆水（合計 NT$ ${totalCost.toLocaleString()}）。`);
+  addLog(`全園 ${targets.length} 格（共 ${totalBedsCount} 畦）依各格管線完成澆水（合計 NT$ ${totalCost.toLocaleString()}${elecCost > 0 ? `，含抽水電費 NT$ ${elecCost.toLocaleString()}` : ''}）。`);
   toast(`已為 ${targets.length} 格（${totalBedsCount} 畦）澆水（NT$ ${totalCost.toLocaleString()}）`);
   renderAll();
 }
@@ -5582,22 +6075,23 @@ function harvestBed(idx) {
   if (!ready && !early) return toast(ERRORS.E05);
   const activeMult = getBedActiveMult(bed);
   const pInfo = getPrice(c.code, state.dayIdx);
-  const sellMult = getHarvestSellMultiplier();
   const kg = calcEstimatedYield(bed, early);
-  const grossRev = Math.round(kg * pInfo.price * sellMult);
-  const marketFee = Math.round(grossRev * MARKET_FEE_RATE);
-  const netRev = grossRev - marketFee;
-  state.cash += netRev;
-  state.totalRevenue += grossRev;
-  state.totalExpense += marketFee;
+  const fin = calcHarvestFinancials(kg, pInfo.price, state.dayIdx);
+  if (!state.shipToday) state.shipToday = { truckKg: 0, coldKg: 0 };
+  state.shipToday.truckKg += fin.truckUsedKg;
+  state.shipToday.coldKg += fin.coldUsedKg;
+  state.cash += fin.netRev;
+  state.totalRevenue += fin.grossRev;
+  state.totalExpense += fin.marketFee + fin.precoolElecFee;
   if (state.ledger) {
     state.ledger.totalKg = Math.round((state.ledger.totalKg + kg) * 10) / 10;
-    state.ledger.marketFeeTotal = (state.ledger.marketFeeTotal || 0) + marketFee;
+    state.ledger.marketFeeTotal = (state.ledger.marketFeeTotal || 0) + fin.marketFee;
+    state.ledger.utilityFeeTotal = (state.ledger.utilityFeeTotal || 0) + fin.precoolElecFee;
     const h = state.ledger.harvests[c.code] || { name: c.name, count: 0, early: 0, kg: 0, rev: 0 };
     h.count += 1;
     if (early) h.early += 1;
     h.kg = Math.round((h.kg + kg) * 10) / 10;
-    h.rev += grossRev;
+    h.rev += fin.grossRev;
     state.ledger.harvests[c.code] = h;
   }
   if (c.family === '豆科') {
@@ -5625,10 +6119,17 @@ function harvestBed(idx) {
   const phDrop = (bed.fertOrgUsed || hasContractor) ? 0.04 : 0.08;
   bed.soilPh = Math.max(4.8, Math.round(((bed.soilPh ?? 5.4) - phDrop) * 100) / 100);
 
-  const bonusPct = Math.round((sellMult - 1) * 100);
-  const bonusNote = bonusPct > 0 ? `（含設備保鮮／運銷 +${bonusPct}%）` : '';
-  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${marketFee.toLocaleString()}，實收 NT$ ${netRev.toLocaleString()}${netNote}${strawNote}。`);
-  toast(`${early ? '搶收' : '採收'} ${kg} kg，實收 NT$ ${netRev.toLocaleString()}（市場管理費 −NT$ ${marketFee.toLocaleString()}）`);
+  const capNotes = [];
+  if (fin.truckLv > 0) {
+    capNotes.push(fin.truckUsedKg > 0 ? `發財車 +4% 算 ${fin.truckUsedKg} kg${state.shipToday.truckKg >= fin.truckCap ? '（今日已滿）' : ''}` : '發財車今日已滿');
+  }
+  if (fin.coldLv > 0) {
+    capNotes.push(fin.coldUsedKg > 0 ? `冷藏庫 +6% 算 ${fin.coldUsedKg} kg${state.shipToday.coldKg >= fin.coldCap ? '（今日已滿）' : ''}` : '冷藏庫今日已滿');
+  }
+  const bonusNote = capNotes.length ? `，${capNotes.join('、')}` : '';
+  const elecNote = fin.precoolElecFee > 0 ? `、預冷電費 −NT$ ${fin.precoolElecFee.toLocaleString()}` : '';
+  addLog(`${getSlotLabel(bed)}${early ? '提早搶收' : '採收'}${c.name}（${activeMult} 畦）${kg} kg（${pInfo.price} 元／kg${bonusNote}），成交 NT$ ${fin.grossRev.toLocaleString()}，市場管理費 1.5%　−NT$ ${fin.marketFee.toLocaleString()}${elecNote}，實收 NT$ ${fin.netRev.toLocaleString()}${netNote}${strawNote}。`);
+  toast(`${early ? '搶收' : '採收'} ${kg} kg，實收 NT$ ${fin.netRev.toLocaleString()}（管理費 −NT$ ${fin.marketFee.toLocaleString()}${elecNote}）`);
   bed.crop = null;
   bed.dead = false;
   bed.deadReason = '';
@@ -5663,6 +6164,11 @@ function simulateOneDay() {
   }
   state.totalDays = (state.totalDays || 0) + 1;
 
+  state.shipToday = { truckKg: 0, coldKg: 0 };
+  if (rolledYear && state.subsidies) {
+    state.subsidies.irrigSubsidyUsedThisYear = 0;
+  }
+
   const w = getWeather(state.dayIdx);
   const [dateStr, tavg, tmax, tmin, rh, rain] = w;
   const displayDate = formatGameDate(state.dayIdx, state.year || 1);
@@ -5673,12 +6179,16 @@ function simulateOneDay() {
   if (disasterToday) {
     stopReasons.push(`臺北${disasterToday.eventName || DISASTERS[disasterToday.type].name}`);
     if (state.ledger) state.ledger.disasters += 1;
+    if (disasterToday.type === 'typhoon' && state.subsidies && state.subsidies.typhoonRebuildYear !== (state.year || 1)) {
+      state.subsidies.typhoonRebuildYear = state.year || 1;
+      addLog('農業部風災設施重建輔導措施啟動：本年度防雨溫網室補助比率由西部常態 50% 提高至 60%。');
+    }
   }
 
   const spreadQueue = [];
   const dayNotes = [];
   if (rolledYear) {
-    addLog(`邁入第 ${state.year} 年！氣候與批發菜價沿用 2025 實測週期循環，農園持續經營。`);
+    addLog(`邁入第 ${state.year} 年！氣候與批發菜價沿用 2025 實測週期循環，農園持續經營（水利署年度管路補助額度已重置為 50 萬元）。`);
     dayNotes.push({ cls: 'ok', bedIdx: -1, text: `完成第 ${state.year - 1} 年 365 天，邁入第 ${state.year} 年！農園進度完整保留並循環新年度。` });
   }
   checkBirthdayReward(dayNotes);
@@ -5691,6 +6201,22 @@ function simulateOneDay() {
       addLog('在地農業師傅定期巡田合約今日到期，可至「農機設備 → 農務代耕與土質」續約。');
       dayNotes.push({ cls: 'warn', bedIdx: -1, text: '農業師傅定期巡田合約已到期（可於農機設備續約）。' });
     }
+  }
+
+  // Government facility / irrigation subsidy approvals (deterministic guaranteed approval)
+  if (state.subsidies && Array.isArray(state.subsidies.pending) && state.subsidies.pending.length) {
+    const stillPending = [];
+    state.subsidies.pending.forEach(app => {
+      if (state.totalDays >= app.approveTotalDay) {
+        if (!state.subsidies.approved) state.subsidies.approved = {};
+        state.subsidies.approved[app.kind] = app.targetLv || true;
+        addLog(`政府補助核准通知：「${app.title}」已審核通過，請至「農機設備」以自付額完成建設。`);
+        dayNotes.push({ cls: 'ok', bedIdx: -1, text: `補助核准：「${app.title}」審核通過，可前往「農機設備」以補助後自付額施工。` });
+      } else {
+        stillPending.push(app);
+      }
+    });
+    state.subsidies.pending = stillPending;
   }
 
   // Farmers' Association Credit Union daily accrual, fixed-deposit maturity & 30-day interest settlement
@@ -5783,7 +6309,6 @@ function simulateOneDay() {
     dayNotes.push({ cls: 'ok', bedIdx: -1, text: `虛驚一場！${externalEvent.name}最終主要影響外縣市，臺北站今日降雨 ${rain} mm，本園平安無災損（但可留意批發菜價走揚）。` });
   }
 
-  const hasGreenhouse = (state.inv.greenhouse_frame || 0) > 0;
   const extraGrace = getExtraGraceDays();
   const isColdSnap = tmin <= 11;
   const isHeatWave = tmax >= 36 && rain < 3;
@@ -5852,6 +6377,7 @@ function simulateOneDay() {
     const c = CROPS[bed.crop];
     const activeMult = getBedActiveMult(bed);
     const bedMulch = getBedMulchType(bed);
+    const bedHasGh = isBedUnderGreenhouse(bed);
     const prevStage = getCropStage(bed);
     let lastDamageCause = '';
     const applyHealthDmg = (amt, cause) => {
@@ -5899,10 +6425,11 @@ function simulateOneDay() {
     // Rain-sensing auto-irrigation controller (wired beds only, rain < 5 mm, below user threshold)
     if ((state.inv.auto_irrig_ctrl || 0) > 0 && state.automation.autoIrrigEnabled && rain < 5 && bed.irrigLevel !== 'manual' && bed.water < state.automation.autoIrrigThreshold) {
       const m = getBedIrrigMode(bed);
-      const cost = m.cost * activeMult;
+      const cost = getBedIrrigUnitCost(bed.irrigLevel, state.dayIdx) * activeMult;
       if (state.cash >= cost) {
         state.cash -= cost;
         state.totalExpense += cost;
+        if (state.ledger) state.ledger.utilityFeeTotal = (state.ledger.utilityFeeTotal || 0) + cost;
         bed.water = Math.min(100, bed.water + m.waterGain);
         autoIrrigSlots += 1;
         autoIrrigCost += cost;
@@ -5939,21 +6466,21 @@ function simulateOneDay() {
       dayNotes.push({ cls: 'warn', bedIdx: bIdx, text: `${getSlotLabel(bed)}${c.name}土壤肥力偏低（${bed.fertLevel}%），建議追肥以免減產。` });
     }
 
-    // Weather disaster impact (Taipei local hazards only; greenhouse_frame cuts rain/wind dmg & wear by 35%)
+    // Weather disaster impact (Taipei local hazards only; per-bed greenhouse cuts rain/wind dmg & wear by 35%)
     bed.disaster = null;
     if (disasterToday) {
       if (disasterToday.type === 'typhoon' || disasterToday.type === 'flood') {
         bed.disaster = { ...disasterToday };
         const rawDmg = disasterToday.level === 3 ? 18 : disasterToday.level === 2 ? 11 : 6;
-        let dmg = hasGreenhouse ? Math.max(2, Math.round(rawDmg * 0.65)) : rawDmg;
-        if (c.rainCrackRisk && !hasGreenhouse && isHeavyRain) {
+        let dmg = bedHasGh ? Math.max(2, Math.round(rawDmg * 0.65)) : rawDmg;
+        if (c.rainCrackRisk && !bedHasGh && isHeavyRain) {
           dmg += 6;
           dayNotes.push({ cls: 'warn', bedIdx: bIdx, text: `${getSlotLabel(bed)}露天玉女小番茄遇豪雨發生裂果（額外扣損 -6%，搭設防雨溫網室可避免）。` });
         }
         applyHealthDmg(dmg, `${disasterToday.eventName || '豪雨強風天災'}重創`);
         if (bed.netDurability > 0) {
           const rawWear = disasterToday.level === 3 ? 45 : disasterToday.level === 2 ? 22 : 10;
-          const wear = hasGreenhouse ? Math.max(4, Math.round(rawWear * 0.65)) : rawWear;
+          const wear = bedHasGh ? Math.max(4, Math.round(rawWear * 0.65)) : rawWear;
           bed.netDurability = Math.max(0, bed.netDurability - wear);
           if (bed.netDurability === 0) {
             addLog(`${getSlotLabel(bed)}防蟲網於風雨中受損 -${wear}%，已破損報廢。`);
@@ -6095,7 +6622,7 @@ function simulateOneDay() {
       if (bed.netDurability > 0) risk = Math.max(1, Math.round(risk * 0.35));
       if (bedMulch === 'silver') risk = Math.max(1, Math.round(risk * 0.85));
       else if (bedMulch === 'straw') risk = Math.max(1, Math.round(risk * 0.92));
-      if (hasGreenhouse) risk = Math.max(1, Math.round(risk * 0.75));
+      if (bedHasGh) risk = Math.max(1, Math.round(risk * 0.75));
       if (isColdSnap) risk = Math.max(1, Math.round(risk * 0.35));
       state.prdCounter += risk;
       if (state.prdCounter >= 100) {
@@ -6384,7 +6911,7 @@ const TUTORIAL_STEPS = [
     bullets: [
       '為了不背債，你把積蓄都投入在整好眼前的 <strong>4 畦農地</strong>、基本農具與少量初期種子、肥料、蘇力菌和 1 組防蟲網，手邊保留 <strong>NT$ 5,000</strong> 週轉金。',
       '頂部選單分工明確：<strong>「採購」</strong>內分「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，大宗 10 組 88 折、30 組 82 折、50 組 78 折）、<strong>「倉庫」</strong>（<kbd>I</kbd>）純查庫存、<strong>「農機設備」</strong>（<kbd>U</kbd>）管線與後期建設、<strong>「農會金融」</strong>（<kbd>B</kbd>）存貸與救助。',
-      '開墾滿 10 畦（半分地）後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面依序升級為 1 分地、2 分地、4 分地與 8 分地（每格最多 16 畦），並可投資小貨卡、預冷庫與防雨溫網室。'
+      '開墾滿 10 畦（半分地）後，就能解鎖<strong>全園翻倍擴建</strong>，維持 10 格畫面依序升級為 1、2、4、8 與 16 分地（每格最多 32 畦），並可搭配政府補助投資小貨卡、預冷庫與防雨溫網室。'
     ]
   },
   {
@@ -6732,9 +7259,9 @@ function openTopicHelp(topic, arg) {
   if (topic === 'land') {
     return openModal('土地單位與規模說明（分與畦）', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-        <div><strong>台灣農地常用面積</strong>：1 甲 ＝ 10 分 ＝ 2,934 坪；1 分地約 293.4 坪（約 970 平方公尺）。</div>
+        <div><strong>台灣農地常用面積</strong>：1 甲 ＝ 10 分 ＝ 2,934 坪；1 分地約 0.0970 公頃（約 293.4 坪、969.9 平方公尺）。</div>
         <div><strong>為什麼初期是半分地 10 畦</strong>：台灣蔬菜田單條標準畦寬含溝約 1.5 公尺、長約 30 公尺，1 分地大約可做 20 畦。玩家從 4 畦起步，逐步開墾滿 <strong>10 畦（半分地）</strong>，每畦約 0.05 分地（約 14.7 坪）。</div>
-        <div><strong>全園翻倍擴建</strong>：開墾滿 10 畦後，開放整園翻倍擴建，依序升級為 <strong>1 分地（每格 2 畦，共 20 畦）</strong>、<strong>2 分地（每格 4 畦，共 40 畦）</strong>、<strong>4 分地（每格 8 畦，共 80 畦）</strong> 與 <strong>8 分地（每格 16 畦，共 160 畦）</strong>，操作介面維持 10 格不變。</div>
+        <div><strong>全園翻倍擴建（上限 16 分地）</strong>：開墾滿 10 畦後，依序擴建為 <strong>1 分地（20 畦）</strong>、<strong>2 分地（40 畦，可入產銷班）</strong>、<strong>4 分地（80 畦）</strong>、<strong>8 分地（160 畦）</strong> 與 <strong>16 分地（320 畦，約 1.55 公頃）</strong>，操作介面維持 10 格不變。</div>
       </div>
     `, { restoreFn: restore });
   }
@@ -6742,12 +7269,36 @@ function openTopicHelp(topic, arg) {
     return openModal('全園規模翻倍擴建說明', `
       <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
         <div><strong>解鎖條件</strong>：先將開局 4 畦逐步開墾滿 10 畦（半分地，每格 1 畦）。</div>
-        <div><strong>四階段整園翻倍</strong>：</div>
-        <div>1. 升級為 <strong>1 分地</strong>（NT$ 35,000）：維持 10 格管理，每格升級為 <strong>2 畦</strong>（共 20 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×2</strong>。</div>
-        <div>2. 升級為 <strong>2 分地</strong>（NT$ 70,000）：維持 10 格管理，每格升級為 <strong>4 畦</strong>（共 40 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×4</strong>。</div>
-        <div>3. 升級為 <strong>4 分地</strong>（NT$ 140,000）：維持 10 格管理，每格升級為 <strong>8 畦</strong>（共 80 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×8</strong>。</div>
-        <div>4. 升級為 <strong>8 分地</strong>（NT$ 280,000）：維持 10 格管理，每格升級為 <strong>16 畦</strong>（共 160 畦），播種、水肥、防治資材、防蟲網與採收產量皆 <strong>×16</strong>。</div>
-        <div><strong>既有作物原則</strong>：擴建當下若某些格子已有生長中作物，該期會維持原播種畦數收成，採收後下一期播種即自動套用新規模。</div>
+        <div><strong>五階段整園翻倍（上限 16 分地）</strong>：</div>
+        <div>1. 升級為 <strong>1 分地</strong>（NT$ 35,000）：每格 <strong>2 畦</strong>（共 20 畦，×2）；青農貸款上限 40 萬。</div>
+        <div>2. 升級為 <strong>2 分地</strong>（NT$ 70,000）：每格 <strong>4 畦</strong>（共 40 畦，×4）；符合加入「農業產銷班」面積門檻（≥ 0.1 公頃），青農貸款上限 80 萬。</div>
+        <div>3. 升級為 <strong>4 分地</strong>（NT$ 140,000）：每格 <strong>8 畦</strong>（共 80 畦，×8）；青農貸款上限 150 萬。</div>
+        <div>4. 升級為 <strong>8 分地</strong>（NT$ 280,000）：每格 <strong>16 畦</strong>（共 160 畦，×16）；青農貸款上限 200 萬。</div>
+        <div>5. 升級為 <strong>16 分地</strong>（NT$ 560,000）：每格 <strong>32 畦</strong>（共 320 畦，×32，約 1.55 公頃）；青農貸款上限 300 萬。</div>
+        <div><strong>既有作物原則</strong>：擴建當下生長中的作物維持原播種畦數收成，採收後下一期播種自動套用新規模。</div>
+      </div>
+    `, { restoreFn: restore });
+  }
+  if (topic === 'shipping') {
+    const elecRate = getAgriElecRate(state.dayIdx);
+    return openModal('今日出貨容量、預冷電費與設施算法', `
+      <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
+        <div><strong>發財車（每日跑一趟批發市場）</strong>：當天載重上限內的採收公斤數享實售價 <strong>+4%</strong>（Lv.1 中華 J SPACE 985 kg、Lv.2 五噸貨車 2,275 kg、Lv.3 雙車隊 5,000 kg）。超過上限的部分不扣錢、照當天市價賣，過夜歸零。</div>
+        <div><strong>預冷與組合式冷藏庫</strong>：當天暫存容量內的採收公斤數享實售價 <strong>+6%</strong>（Lv.1 2 坪 1,200 kg、Lv.2 5 坪 3,000 kg、Lv.3 10 坪 6,000 kg），並讓全園作物成熟緩衝期 +1 天。超過容量的部分照當天市價賣、不扣預冷電費，過夜歸零。</div>
+        <div><strong>真實預冷電費</strong>：依實際預冷公斤數計算（真空預冷每公噸 21.25 度 × 台灣農業用電夏月 6～9 月 2.58 元／度、非夏月 2.45 元／度；目前電價 <strong>${elecRate} 元／度</strong>，每 100 kg 約 NT$ 5～6）。</div>
+        <div><strong>成交實收公式</strong>：成交金額 ＝ 採收 kg × 單價 ＋ 發財車額度內 kg × 單價 × 4% ＋ 冷藏庫額度內 kg × 單價 × 6%；實收 ＝ 成交金額 − 北農市場管理費 1.5% − 預冷電費。</div>
+      </div>
+    `, { restoreFn: restore });
+  }
+  if (topic === 'infra_detail') {
+    return openModal('2024 台灣真實設施定價、政府補助與水電費出處', `
+      <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
+        <div><strong>防雨溫網室（農糧署 2024 標準）</strong>：簡易式塑膠布溫網室基準 750 萬／公頃（1 分地 ＝ 0.0970 公頃，折合 <strong>NT$ 727,500／分地</strong>）。登錄免費「臺灣農產品生產追溯 QR Code」後，西部常態補助 <strong>50%</strong>（上限 NT$ 363,750／分地），<strong>每人累計補助上限 0.5 公頃（約 5 分地）</strong>，超過須全額自付；當年若遇臺北颱風成災，重建補助提高至 <strong>60%</strong>（比照 2024 凱米／山陀兒專案）。</div>
+        <div><strong>組合式冷藏庫（農糧署項目 0423）</strong>：須先擴建至 2 分地加入「農業產銷班」（法規門檻 ≥ 0.1 公頃 ≈ 1.03 分地），個人班員享 <strong>1/3 補助、每坪上限 NT$ 24,000</strong>。全新冷藏庫實務由冷凍廠商客製估價、無全國統一報價，遊戲採雲林縣補助核算基準每坪 7.2 萬與桃園農改場壓差預冷 25 萬計算。</div>
+        <div><strong>為什麼發財車沒有農機補助？</strong>：農業部省工農機補助（1/3）僅適用不能上公路的「農地搬運車」；監理站領牌上路的公路小貨卡／發財車不在農機補助範圍內（僅舊車滿 10 年報廢換購可減徵貨物稅 5 萬元）。</div>
+        <div><strong>管路灌溉補助（農田水利署 2024 標準）</strong>：最高補助工程費 49%（噴頭上限 NT$ 11,640／分地、滴灌上限 NT$ 19,400／分地），每人每年總上限 <strong>NT$ 500,000</strong>（可分年申請）。</div>
+        <div><strong>農用水電費</strong>：台灣灌區內農地<strong>免水費</strong>，主要支出為抽水馬達電費（農業用電凍漲：夏月 6～9 月 2.58 元／度、非夏月 2.45 元／度；噴灌省水 40%～60%、滴灌用水僅溝灌 43%）與預冷電費。</div>
+        <div><strong>申請等待期</strong>：補助免費送件（不先扣款），管路灌溉審核 <strong>7 天</strong>、溫網室與冷藏庫審核 <strong>14 天</strong>（保底必過，核准後以自付額建設；也可隨時選擇不等補助全額自建）。</div>
       </div>
     `, { restoreFn: restore });
   }
@@ -6798,7 +7349,7 @@ function openTopicHelp(topic, arg) {
         <div><strong>真實批發行情</strong>：直接採用農業部 民國 114 年（2025）台北一果菜批發市場逐日實測平均價（元／公斤）。</div>
         <div><strong>單價與單畦估價並列</strong>：考量玩家換算每公斤與整畦產量的負擔，系統在播種清單、地塊檢視與「採購」視窗均同步列出<strong>單畦／本格預估總價（kg × 元／kg）</strong>，一眼看出每期產值。</div>
         <div><strong>休市與非產季</strong>：批發市場逢週一或節日休市時，自動沿用前一個交易日價格；若像夏季菠菜進入非產季而市場完全無交易，會標示「（估）」並以該品項全年均價估算。</div>
-        <div><strong>運銷加值</strong>：購置「農用搬運小貨卡」（+4%）與「田間小型預冷冷藏庫」（+6%）可降低損耗並提升分級拍賣價（最高疊加 +10%）。</div>
+        <div><strong>運銷加值與費用</strong>：發財車（每日載重上限內 +4%）與預冷冷藏庫（每日暫存容量內 +6%，依預冷公斤數扣真實電費）皆以加法計算；所有拍賣成交額扣除北農市場管理費 1.5%。</div>
       </div>
     `, { restoreFn: restore });
   }
@@ -6826,11 +7377,13 @@ function openTopicHelp(topic, arg) {
   }
   if (topic === 'crop' && CROPS[arg]) {
     const c = CROPS[arg];
+    const selBed = state.beds[state.selectedBed];
     const mult = getFarmMult();
-    const expPerBed = getExpectedBedYieldKg(c, 1);
-    const expSlot = getExpectedBedYieldKg(c, mult);
+    const expPerBed = getExpectedBedYieldKg(c, 1, selBed);
+    const expSlot = getExpectedBedYieldKg(c, mult, selBed);
     const pInfo = getPrice(c.code, state.dayIdx);
-    const priceTag = formatPerBedPriceTag(c.code, pInfo.price, mult);
+    const priceTag = formatPerBedPriceTag(c.code, pInfo.price, mult, selBed);
+    const inGh = isBedUnderGreenhouse(selBed);
     return openModal(`作物資訊・${c.name}`, `
       <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
         <img src="${PHOTOS[c.photo]}" alt="${c.name}" class="zoomable-img" data-lightbox-key="${c.photo}" data-lightbox-title="${c.name}（實拍）" title="點擊放大檢視原圖" style="width:180px;height:135px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
@@ -6838,7 +7391,7 @@ function openTopicHelp(topic, arg) {
           <div><strong>科別</strong>：${c.family}（<span class="danger-txt">同科連作會增加病蟲害風險</span>）</div>
           <div><strong>通常適種季節</strong>：${c.seasonLabel}</div>
           <div><strong>生長天數</strong>：${c.days} 天（滿 ${Math.ceil(c.days * c.earlyRatio)} 天可提早搶收；成熟緩衝 ${c.grace + getExtraGraceDays()} 天）</div>
-          <div><strong>單畦基準產量</strong>：${expPerBed} kg（目前每格 ${mult} 畦約 ${expSlot} kg${c.greenhouseYieldMult && (state.inv.greenhouse_frame || 0) > 0 ? '，已含溫網室 +35%' : ''}）</div>
+          <div><strong>單畦基準產量</strong>：${expPerBed} kg（目前每格 ${mult} 畦約 ${expSlot} kg${c.greenhouseYieldMult && inGh ? '，本格含溫網室 +35%' : ''}）</div>
           <div><strong>今日參考行情</strong>：${pInfo.price} 元／kg${pInfo.estimated ? '（估）' : ''}・<strong>${priceTag}</strong></div>
           <div><strong>適溫區間</strong>：${c.tMin}~${c.tMax}°C</div>
           <div><strong>覆蓋與罩網建議</strong>：稻草皆適用；${c.silverMulchOk ? '適用銀黑布' : `<span class="warn-txt">${c.silverMulchReason}</span>`}${c.netSuitability === 'caution_pollination' ? `；<span class="warn-txt">${c.netReason}</span>` : '；適用 32 目防蟲網'}</div>
@@ -6893,7 +7446,7 @@ function openTopicHelp(topic, arg) {
   }
   openModal('系統說明、透明公式與單鍵快捷鍵', `
     <div style="font-size:0.8125rem;display:flex;flex-direction:column;gap:8px;">
-      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.14</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
+      <div>畫面各處都有 <strong>?</strong> 小問號按鈕可隨時查詢透明算法；頂部版本號 <strong>v0.3.15</strong> 可開啟玩家版簡易更新日誌；「設定」可調整字體縮放、快轉天數、手機排版與娛樂用「今天我生日！」；每天的田間晨報會附一則農業小知識。</div>
       <div><strong>主要功能分工</strong>：<strong>採購</strong>內含「零買」（<kbd>S</kbd>）與「批發」（<kbd>M</kbd>，10 組起大宗折扣）；<strong>倉庫</strong>（<kbd>I</kbd>）純查現有庫存；<strong>農機設備</strong>（<kbd>U</kbd>）全園一鍵鋪管、自動化、後期建設與<strong>農務代耕／免費土檢</strong>；<strong>農會金融</strong>（<kbd>B</kbd>）存貸與天災現金救助。</div>
       <div><strong>真實農藝亮點</strong>：台北偏酸黏土改良（苦土石灰＋炭化稻殼／綠肥）、作物健康歸零會整片枯死、白頭翁與天候生態互剋、一鍵換網自動避開需蜜蜂授粉的絲瓜、裸地久置滋生雜草（堅持零除草劑）。</div>
       <div><strong>實拍大圖燈箱與圖庫規範</strong>：全數 ${Object.keys(PHOTO_META).length} 張皆為公開授權實拍圖（零 AI 生成圖片），搭配單色剪影介面圖示；點擊任一照片即可放大檢視原圖與授權出處；蟲類預設完全模糊、點一下解模糊後再點可放大。</div>
@@ -7172,8 +7725,18 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
 
   let content = '';
   if (activeTab === 'piping') {
-    const batchSp = getWholeFarmIrrigBatchSpec('sprinkler');
-    const batchDp = getWholeFarmIrrigBatchSpec('drip');
+    const spUnit = getBedIrrigUnitCost('sprinkler', state.dayIdx);
+    const dpUnit = getBedIrrigUnitCost('drip', state.dayIdx);
+    const summerTag = isSummerElec(state.dayIdx) ? '夏月電價 2.58 元／度' : '非夏月電價 2.45 元／度';
+    const batchSp = getWholeFarmIrrigBatchSpec('sprinkler', true);
+    const batchDp = getWholeFarmIrrigBatchSpec('drip', true);
+    const sub = state.subsidies || makeInitialSubsidies();
+    const irrigRem = Math.max(0, IRRIG_SUBSIDY_CONFIG.annualCap - (sub.irrigSubsidyUsedThisYear || 0));
+    const pendSp = (sub.pending || []).find(p => p.kind === 'irrig_sprinkler');
+    const pendDp = (sub.pending || []).find(p => p.kind === 'irrig_drip');
+    const appSp = !!(sub.approved && sub.approved.irrig_sprinkler);
+    const appDp = !!(sub.approved && sub.approved.irrig_drip);
+
     const bedCards = state.beds.map((b, idx) => {
       if (!b.unlocked) {
         return `
@@ -7189,41 +7752,72 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
       const sp = getBedIrrigUpgradeSpec(b, 'sprinkler');
       const dp = getBedIrrigUpgradeSpec(b, 'drip');
       const curTag = b.irrigLevel === 'drip'
-        ? '<span class="tag tag-ok">精準滴灌（4 元／畦）</span>'
+        ? `<span class="tag tag-ok">精準滴灌（電費 ${dpUnit} 元／畦）</span>`
         : b.irrigLevel === 'sprinkler'
-          ? '<span class="tag tag-info">田間噴灌（6 元／畦）</span>'
+          ? `<span class="tag tag-info">田間噴灌（電費 ${spUnit} 元／畦）</span>`
           : '<span class="tag tag-muted">人工澆水（15 元／畦）</span>';
       const cropText = b.crop ? (b.dead ? `${CROPS[b.crop].name}（已枯死）` : CROPS[b.crop].name) : (b.greenManureDays > 0 ? '綠肥養地中' : b.fallowActive ? '曬田休耕中' : '空地');
-      const spBtnLabel = sp.superseded ? '已有更高級滴灌' : sp.already ? '已裝噴灌' : `鋪噴灌（NT$ ${sp.cashCost.toLocaleString()}）`;
-      const dpBtnLabel = dp.already ? '已裝滴灌' : `${dp.isDiffUpgrade ? '升滴灌補差額' : '直鋪滴灌'}（NT$ ${dp.cashCost.toLocaleString()}）`;
+      const spBtnLabel = sp.superseded ? '已有更高級' : sp.already ? '已裝噴灌' : '鋪設噴灌';
+      const dpBtnLabel = dp.already ? '已裝滴灌' : (dp.isDiffUpgrade ? '升級滴灌' : '鋪設滴灌');
+      const priceNote = !sp.already && !sp.superseded
+        ? `噴灌 NT$ ${sp.cashCost.toLocaleString()}・滴灌 NT$ ${dp.cashCost.toLocaleString()}`
+        : !dp.already
+          ? `升滴灌補差額 NT$ ${dp.cashCost.toLocaleString()}`
+          : '已達最高級精準滴灌';
       return `
         <div class="equip-bed-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <strong style="font-size:0.8125rem;">${getSlotLabel(b)}・${cropText}</strong>
             ${curTag}
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn btn-sm" data-eq-irrig="${idx}:sprinkler" ${sp.already || sp.superseded || state.cash < sp.cashCost ? 'disabled' : ''}>${spBtnLabel}</button>
-            <button class="btn btn-sm ${!dp.already ? 'btn-primary' : ''}" data-eq-irrig="${idx}:drip" ${dp.already || state.cash < dp.cashCost ? 'disabled' : ''}>${dpBtnLabel}</button>
+          <div style="font-size:0.71875rem;color:var(--muted);">${priceNote}</div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" style="flex:1;" data-eq-irrig="${idx}:sprinkler" ${sp.already || sp.superseded || state.cash < sp.cashCost ? 'disabled' : ''}>${spBtnLabel}</button>
+            <button class="btn btn-sm ${!dp.already ? 'btn-primary' : ''}" style="flex:1;" data-eq-irrig="${idx}:drip" ${dp.already || state.cash < dp.cashCost ? 'disabled' : ''}>${dpBtnLabel}</button>
           </div>
         </div>
       `;
     }).join('');
 
+    const spSubBtnHtml = batchSp.count === 0
+      ? `<button class="btn btn-sm infra-btn" disabled>免申請</button>`
+      : appSp
+        ? `<button class="btn btn-sm infra-btn" disabled>已核准</button>`
+        : pendSp
+          ? `<button class="btn btn-sm infra-btn" disabled>審核剩 ${Math.max(1, pendSp.approveTotalDay - state.totalDays)} 天</button>`
+          : `<button class="btn btn-sm infra-btn" id="btnApplyIrrigSp" ${irrigRem <= 0 ? 'disabled' : ''}>申請噴灌補助</button>`;
+    const dpSubBtnHtml = batchDp.count === 0
+      ? `<button class="btn btn-sm infra-btn" disabled>免申請</button>`
+      : appDp
+        ? `<button class="btn btn-sm infra-btn" disabled>已核准</button>`
+        : pendDp
+          ? `<button class="btn btn-sm infra-btn" disabled>審核剩 ${Math.max(1, pendDp.approveTotalDay - state.totalDays)} 天</button>`
+          : `<button class="btn btn-sm infra-btn" id="btnApplyIrrigDp" ${irrigRem <= 0 ? 'disabled' : ''}>申請滴灌補助</button>`;
+
     content = `
-      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・規模：每格 <strong>${mult} 畦</strong>・已鋪管線：<strong>${wiredCount}／${unlockedCount} 格</strong>（其中精準滴灌 ${dripCount} 格）。已安裝滴灌之地塊會鎖定低階噴灌避免誤購。</div>
+      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・規模：每格 <strong>${mult} 畦</strong>・已鋪管線：<strong>${wiredCount}／${unlockedCount} 格</strong>（滴灌 ${dripCount} 格）・灌區免水費，噴灌／滴灌僅計抽水馬達電費（${summerTag}）。</div>
       <div class="equip-batch-bar">
-        <div style="font-size:0.78125rem;display:flex;flex-direction:column;gap:2px;">
+        <div style="font-size:0.78125rem;display:flex;flex-direction:column;gap:2px;flex:1 1 240px;">
           <strong>全園一鍵鋪設灌溉管線</strong>
-          <span style="color:var(--muted);font-size:0.71875rem;">一次幫所有尚未安裝的已開墾地塊鋪設完畢；若部分格已有噴灌，全園升滴灌會自動折抵差額。</span>
+          <span style="color:var(--muted);font-size:0.71875rem;">
+            ${batchSp.count > 0 ? `噴灌 ${batchSp.count} 格：${batchSp.subsidyAmt > 0 ? `原價 NT$ ${batchSp.rawCash.toLocaleString()} − 補助 NT$ ${batchSp.subsidyAmt.toLocaleString()} ＝ 自付 NT$ ${batchSp.totalCash.toLocaleString()}` : `NT$ ${batchSp.totalCash.toLocaleString()}`}` : '噴灌皆已裝'}
+            ｜${batchDp.count > 0 ? `滴灌 ${batchDp.count} 格：${batchDp.subsidyAmt > 0 ? `原價 NT$ ${batchDp.rawCash.toLocaleString()} − 補助 NT$ ${batchDp.subsidyAmt.toLocaleString()} ＝ 自付 NT$ ${batchDp.totalCash.toLocaleString()}` : `NT$ ${batchDp.totalCash.toLocaleString()}`}` : '滴灌皆已裝'}
+          </span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-sm" id="btnBatchSprinkler" ${batchSp.count === 0 || state.cash < batchSp.totalCash ? 'disabled' : ''}>
-            ${batchSp.count === 0 ? '全園皆已裝噴灌／滴灌' : `全園一鍵噴灌（${batchSp.count} 格・NT$ ${batchSp.totalCash.toLocaleString()}）`}
-          </button>
-          <button class="btn btn-primary btn-sm" id="btnBatchDrip" ${batchDp.count === 0 || state.cash < batchDp.totalCash ? 'disabled' : ''}>
-            ${batchDp.count === 0 ? '全園皆已安裝滴灌' : `全園一鍵滴灌（${batchDp.count} 格・NT$ ${batchDp.totalCash.toLocaleString()}）`}
-          </button>
+          <button class="btn btn-sm infra-btn" id="btnBatchSprinkler" ${batchSp.count === 0 || state.cash < batchSp.totalCash ? 'disabled' : ''}>${batchSp.count === 0 ? '皆已裝' : (batchSp.subsidyAmt > 0 ? '補助鋪噴灌' : '全園噴灌')}</button>
+          <button class="btn btn-primary btn-sm infra-btn" id="btnBatchDrip" ${batchDp.count === 0 || state.cash < batchDp.totalCash ? 'disabled' : ''}>${batchDp.count === 0 ? '皆已裝' : (batchDp.subsidyAmt > 0 ? '補助鋪滴灌' : '全園滴灌')}</button>
+        </div>
+      </div>
+      <div class="setting-group" style="background:var(--panel-soft);">
+        <div class="setting-head">
+          <span class="setting-title">農田水利署・管路灌溉設施補助（2024 標準）<button class="qbtn" data-q="infra_detail" title="查看政府補助詳細規則與出處">?</button></span>
+          <span class="tag ${appSp || appDp ? 'tag-ok' : 'tag-info'}">今年剩餘額度 NT$ ${irrigRem.toLocaleString()}</span>
+        </div>
+        <div class="setting-desc">最高補助工程費 <strong>49%</strong>（噴灌上限 NT$ 11,640／分地、滴灌上限 NT$ 19,400／分地，每人每年上限 50 萬元）；免費送件審核 <strong>7 天</strong>必過，核准後按上方「補助鋪噴灌／滴灌」直接扣抵。</div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
+          ${spSubBtnHtml}
+          ${dpSubBtnHtml}
         </div>
       </div>
       <div class="equip-bed-grid">${bedCards}</div>
@@ -7253,7 +7847,7 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
         ` : `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span style="font-size:0.75rem;color:${stIrr.state === 'locked' ? 'var(--warn)' : 'var(--muted)'};">${stIrr.reason || `售價 NT$ ${SHOP_ITEMS.auto_irrig_ctrl.price.toLocaleString()}（全園共用一套）`}</span>
-            <button class="btn btn-primary btn-sm" data-equip-buy="auto_irrig_ctrl" ${!stIrr.purchasable || state.cash < SHOP_ITEMS.auto_irrig_ctrl.price ? 'disabled' : ''}>${stIrr.purchasable ? `購置（NT$ ${SHOP_ITEMS.auto_irrig_ctrl.price.toLocaleString()}）` : stIrr.label}</button>
+            <button class="btn btn-primary btn-sm infra-btn" data-equip-buy="auto_irrig_ctrl" ${!stIrr.purchasable || state.cash < SHOP_ITEMS.auto_irrig_ctrl.price ? 'disabled' : ''}>${stIrr.purchasable ? '購置' : stIrr.label}</button>
           </div>
         `}
       </div>
@@ -7269,7 +7863,7 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
         ` : `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span style="font-size:0.75rem;color:var(--muted);">${stBulk.reason || `售價 NT$ ${SHOP_ITEMS.tool_bulk_fert.price.toLocaleString()}（一次性購置）`}</span>
-            <button class="btn btn-primary btn-sm" data-equip-buy="tool_bulk_fert" ${!stBulk.purchasable || state.cash < SHOP_ITEMS.tool_bulk_fert.price ? 'disabled' : ''}>${stBulk.purchasable ? `購置（NT$ ${SHOP_ITEMS.tool_bulk_fert.price.toLocaleString()}）` : stBulk.label}</button>
+            <button class="btn btn-primary btn-sm infra-btn" data-equip-buy="tool_bulk_fert" ${!stBulk.purchasable || state.cash < SHOP_ITEMS.tool_bulk_fert.price ? 'disabled' : ''}>${stBulk.purchasable ? '購置' : stBulk.label}</button>
           </div>
         `}
       </div>
@@ -7298,7 +7892,7 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
         ` : `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span style="font-size:0.75rem;color:${stFert.state === 'locked' ? 'var(--warn)' : 'var(--muted)'};">${stFert.reason || `售價 NT$ ${SHOP_ITEMS.auto_fert_ctrl.price.toLocaleString()}（一次性購置）`}</span>
-            <button class="btn btn-primary btn-sm" data-equip-buy="auto_fert_ctrl" ${!stFert.purchasable || state.cash < SHOP_ITEMS.auto_fert_ctrl.price ? 'disabled' : ''}>${stFert.purchasable ? `購置（NT$ ${SHOP_ITEMS.auto_fert_ctrl.price.toLocaleString()}）` : stFert.label}</button>
+            <button class="btn btn-primary btn-sm infra-btn" data-equip-buy="auto_fert_ctrl" ${!stFert.purchasable || state.cash < SHOP_ITEMS.auto_fert_ctrl.price ? 'disabled' : ''}>${stFert.purchasable ? '購置' : stFert.label}</button>
           </div>
         `}
       </div>
@@ -7375,46 +7969,148 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
       </div>
     `;
   } else {
-    const infraIds = ['farm_truck', 'cold_storage', 'greenhouse_frame'];
-    const infraRows = infraIds.map(id => {
-      const it = SHOP_ITEMS[id];
-      const st = getEquipmentStatus(id);
-      const tagCls = st.state === 'owned' ? 'tag-ok' : (st.state === 'locked' ? 'tag-warn' : 'tag-info');
-      return `
-        <div class="shop-row">
-          ${PHOTOS[id] ? `<img src="${PHOTOS[id]}" alt="${it.name}" class="shop-thumb zoomable-img" data-lightbox-key="${id}" data-lightbox-title="${it.name}（實拍）" title="點擊放大檢視原圖">` : ''}
-          <div class="shop-info">
-            <div class="shop-name">${it.name} <span class="tag ${tagCls}">${st.label}</span></div>
-            <div class="shop-desc">${it.desc}</div>
-            ${st.reason ? `<div class="shop-desc warn-txt">${st.reason}</div>` : ''}
-          </div>
-          <div class="shop-buy">
-            <div class="shop-price"><strong>NT$ ${it.price.toLocaleString()}</strong><span>${it.packLabel}</span></div>
-            <button class="btn btn-primary btn-sm" data-equip-buy="${id}" ${!st.purchasable || state.cash < it.price ? 'disabled' : ''}>${st.purchasable ? '投資建設' : st.label}</button>
-          </div>
-        </div>
-      `;
-    }).join('');
+    const sub = state.subsidies || makeInitialSubsidies();
+    const tier = getFarmTier();
+    const truckLv = state.inv.farm_truck || 0;
+    const coldLv = state.inv.cold_storage || 0;
+    const ghLv = state.inv.greenhouse_frame || 0;
+    const ship = state.shipToday || { truckKg: 0, coldKg: 0 };
+
+    const truckCur = truckLv > 0 ? INFRA_LEVELS.farm_truck[Math.min(truckLv, INFRA_LEVELS.farm_truck.length) - 1] : null;
+    const truckNext = INFRA_LEVELS.farm_truck[truckLv] || null;
+
+    const coldCur = coldLv > 0 ? INFRA_LEVELS.cold_storage[Math.min(coldLv, INFRA_LEVELS.cold_storage.length) - 1] : null;
+    const coldNext = INFRA_LEVELS.cold_storage[coldLv] || null;
+    const coldPend = (sub.pending || []).find(p => p.kind === 'cold_storage');
+    const coldApproved = coldNext && sub.approved && sub.approved.cold_storage === coldNext.lv;
+    const coldSelfPay = coldNext ? Math.max(0, coldNext.cost - (sub.coopGroupJoined ? coldNext.subsidyAmt : 0)) : 0;
+
+    const ghCur = ghLv > 0 ? INFRA_LEVELS.greenhouse_frame[Math.min(ghLv, INFRA_LEVELS.greenhouse_frame.length) - 1] : null;
+    const ghNext = INFRA_LEVELS.greenhouse_frame[ghLv] || null;
+    const ghMaxSlots = getGreenhouseMaxSlots(ghLv, state.farmTier || 0);
+    const ghCovered = getGreenhouseCoveredCount();
+    const ghUnlockedAll = unlockedCount >= 10;
+    const ghSubSpec = ghNext ? getGreenhouseSubsidySpec(ghNext.lv) : null;
+    const ghPend = (sub.pending || []).find(p => p.kind === 'greenhouse_frame');
+    const ghApproved = ghNext && sub.approved && sub.approved.greenhouse_frame === ghNext.lv;
+    const ghRemFen = Math.max(0, Math.round((5.0 - (sub.ghSubsidizedFen || 0)) * 10) / 10);
+
+    const pendingSummary = (sub.pending || []).length
+      ? `<div style="font-size:0.75rem;color:var(--info);padding:6px 8px;background:var(--panel-soft);border:1px solid var(--border);border-radius:6px;">審核中案件：${sub.pending.map(p => `${p.title}（剩 ${Math.max(1, p.approveTotalDay - state.totalDays)} 天核准）`).join('・')}</div>`
+      : '';
+
+    const truckBtns = truckNext
+      ? `<button class="btn btn-primary btn-sm infra-btn" data-infra-buy="farm_truck:full" ${state.cash < truckNext.cost ? 'disabled' : ''}>${truckLv === 0 ? '購買' : '升級'}</button>`
+      : `<button class="btn btn-sm infra-btn" disabled>已最高</button>`;
+
+    let coldBtns = '';
+    if (!coldNext) {
+      coldBtns = `<button class="btn btn-sm infra-btn" disabled>已最高</button>`;
+    } else {
+      let subBtn = '';
+      if (!sub.coopGroupJoined) {
+        subBtn = `<button class="btn btn-sm infra-btn" disabled title="須擴建至 2 分地並加入產銷班才可申請 1/3 補助">需入產銷班</button>`;
+      } else if (coldApproved) {
+        subBtn = `<button class="btn btn-primary btn-sm infra-btn" data-infra-buy="cold_storage:subsidy" ${state.cash < coldSelfPay ? 'disabled' : ''}>補助建設</button>`;
+      } else if (coldPend) {
+        subBtn = `<button class="btn btn-sm infra-btn" disabled>審核剩 ${Math.max(1, coldPend.approveTotalDay - state.totalDays)} 天</button>`;
+      } else {
+        subBtn = `<button class="btn btn-primary btn-sm infra-btn" data-infra-apply="cold_storage">申請補助</button>`;
+      }
+      coldBtns = `${subBtn}<button class="btn btn-sm infra-btn" data-infra-buy="cold_storage:full" ${state.cash < coldNext.cost ? 'disabled' : ''}>全額自建</button>`;
+    }
+
+    let ghBtns = '';
+    if (!ghNext) {
+      ghBtns = `<button class="btn btn-sm infra-btn" disabled>已最高</button>`;
+    } else if (!ghUnlockedAll && ghLv === 0) {
+      ghBtns = `<button class="btn btn-sm infra-btn" disabled>需滿 10 格</button>`;
+    } else {
+      let subBtn = '';
+      if (ghSubSpec.subsidyAmt <= 0) {
+        subBtn = `<button class="btn btn-sm infra-btn" disabled title="每人累計溫網室補助上限 5 分地已用完">額度已滿</button>`;
+      } else if (!sub.qrTraceability) {
+        subBtn = `<button class="btn btn-sm infra-btn" disabled title="請先於上方免費登錄臺灣農產品生產追溯 QR Code">需登錄追溯</button>`;
+      } else if (ghApproved) {
+        subBtn = `<button class="btn btn-primary btn-sm infra-btn" data-infra-buy="greenhouse_frame:subsidy" ${state.cash < ghSubSpec.selfPay ? 'disabled' : ''}>補助建設</button>`;
+      } else if (ghPend) {
+        subBtn = `<button class="btn btn-sm infra-btn" disabled>審核剩 ${Math.max(1, ghPend.approveTotalDay - state.totalDays)} 天</button>`;
+      } else {
+        subBtn = `<button class="btn btn-primary btn-sm infra-btn" data-infra-apply="greenhouse_frame">申請補助</button>`;
+      }
+      ghBtns = `${subBtn}<button class="btn btn-sm infra-btn" data-infra-buy="greenhouse_frame:full" ${state.cash < ghNext.cost ? 'disabled' : ''}>全額自建</button>`;
+    }
 
     content = `
-      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・擴建至 1～8 分地後，可將獲利投入運銷物流、採後保鮮與防雨設施，全面拉高批發售價與抗災韌性（防雨溫網室更可讓玉女小番茄產量 +35% 且免裂果）。</div>
-      <div class="shop-list">${infraRows}</div>
+      <div style="font-size:0.78125rem;color:var(--muted);">目前現金：<strong>NT$ ${state.cash.toLocaleString()}</strong>・本頁採 <strong>2024 台灣真實設施價與政府補助標準</strong>（資金不足可至農會申請青農貸款）；升級只拉高處理量與面積，趴數不膨脹。<button class="qbtn" data-q="infra_detail" title="查看設施真實價與政府補助出處">?</button></div>
+
+      <div class="setting-group" style="background:var(--panel-soft);">
+        <div class="setting-head">
+          <span class="setting-title">政府補助前置資格</span>
+          <span class="tag tag-info">溫網室剩餘補助額度 ${ghRemFen}／5 分地</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.75rem;">
+          <span><strong>臺灣農產品生產追溯（QR Code）</strong>：免費登錄，開通溫網室 50% 補助（風災重建 60%）。</span>
+          ${sub.qrTraceability ? '<span class="tag tag-ok">已登錄</span>' : '<button class="btn btn-primary btn-sm infra-btn" id="btnRegQr">免費登錄</button>'}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.75rem;">
+          <span><strong>農業產銷班</strong>：法規門檻 ≥ 0.1 公頃（須擴建至 2 分地），開通冷藏庫 1/3 補助。</span>
+          ${sub.coopGroupJoined ? '<span class="tag tag-ok">產銷班員</span>' : (state.farmTier >= 2 ? '<button class="btn btn-primary btn-sm infra-btn" id="btnJoinCoop">加入產銷班</button>' : '<span class="tag tag-muted">需滿 2 分地</span>')}
+        </div>
+        ${pendingSummary}
+      </div>
+
+      <div class="shop-list">
+        <div class="shop-row">
+          ${PHOTOS.farm_truck ? `<img src="${PHOTOS.farm_truck}" alt="農用搬運小貨卡" class="shop-thumb zoomable-img" data-lightbox-key="farm_truck" data-lightbox-title="農用搬運小貨卡（實拍）" title="點擊放大檢視原圖">` : ''}
+          <div class="shop-info">
+            <div class="shop-name">農用搬運小貨卡（發財車） <span class="tag ${truckLv > 0 ? 'tag-ok' : 'tag-muted'}">${truckLv > 0 ? `Lv.${truckLv}` : '未購置'}</span></div>
+            <div class="shop-desc">${truckCur ? `目前：${truckCur.name}・每天載運 <strong>${truckCur.capKg.toLocaleString()} kg</strong>（今日已載 ${ship.truckKg} kg）・批發免運＋載重內實售 +4%` : '尚未購置：載重內採收實售 +4% 且批發免運 NT$ 120（公路領牌貨卡無農機補助）。'}</div>
+            ${truckNext ? `<div class="shop-desc">下一級（Lv.${truckNext.lv}）：<strong>${truckNext.name}</strong>・每天 ${truckNext.capKg.toLocaleString()} kg・費用 <strong>NT$ ${truckNext.cost.toLocaleString()}</strong></div>` : '<div class="shop-desc" style="color:var(--accent);">已達最高車隊規模（每天載運 5,000 kg）。</div>'}
+          </div>
+          <div class="infra-act-col">${truckBtns}</div>
+        </div>
+
+        <div class="shop-row">
+          ${PHOTOS.cold_storage ? `<img src="${PHOTOS.cold_storage}" alt="預冷與組合式冷藏庫" class="shop-thumb zoomable-img" data-lightbox-key="cold_storage" data-lightbox-title="田間預冷冷藏庫（實拍）" title="點擊放大檢視原圖">` : ''}
+          <div class="shop-info">
+            <div class="shop-name">預冷與組合式冷藏庫 <span class="tag ${coldLv > 0 ? 'tag-ok' : 'tag-muted'}">${coldLv > 0 ? `Lv.${coldLv}` : '未購置'}</span></div>
+            <div class="shop-desc">${coldCur ? `目前：${coldCur.name}・單日預冷暫存 <strong>${coldCur.capKg.toLocaleString()} kg</strong>（今日已存 ${ship.coldKg} kg）・容量內實售 +6%（依公斤扣預冷電費）、全園耐放 +1 天` : '尚未購置：容量內實售 +6%（預冷扣真實電費每公噸 21.25 度）、全園作物耐放 +1 天。'}</div>
+            ${coldNext ? `<div class="shop-desc">下一級（Lv.${coldNext.lv}）：<strong>${coldNext.name}</strong>・每天 ${coldNext.capKg.toLocaleString()} kg・原價 <strong>NT$ ${coldNext.cost.toLocaleString()}</strong>｜產銷班補助 NT$ ${coldNext.subsidyAmt.toLocaleString()} → 自付 <strong>NT$ ${(coldNext.cost - coldNext.subsidyAmt).toLocaleString()}</strong></div>` : '<div class="shop-desc" style="color:var(--accent);">已達最高冷藏規模（10 坪・單日預冷暫存 6,000 kg）。</div>'}
+          </div>
+          <div class="infra-act-col">${coldBtns}</div>
+        </div>
+
+        <div class="shop-row">
+          ${PHOTOS.greenhouse_frame ? `<img src="${PHOTOS.greenhouse_frame}" alt="防雨溫網室" class="shop-thumb zoomable-img" data-lightbox-key="greenhouse_frame" data-lightbox-title="簡易防雨溫網室（實拍）" title="點擊放大檢視原圖">` : ''}
+          <div class="shop-info">
+            <div class="shop-name">簡易防雨溫網室 <span class="tag ${ghLv > 0 ? 'tag-ok' : 'tag-muted'}">${ghLv > 0 ? `Lv.${ghLv}` : '未購置'}</span></div>
+            <div class="shop-desc">${ghCur ? `目前：覆蓋 <strong>${ghCur.fen} 分地</strong>（目前 ${tier.name} 可蓋 <strong>${ghMaxSlots}／10 格</strong>，已配置 ${ghCovered} 格）・覆蓋格風雨災損 -35%、病蟲害 -25%、小番茄 +35% 免裂果` : `需先開墾滿 10 格（目前 ${unlockedCount}／10 格）；覆蓋格風雨災損 -35%、病蟲害 -25%、小番茄 +35% 免裂果。`}</div>
+            ${ghNext ? `<div class="shop-desc">下一級（Lv.${ghNext.lv}）：增蓋至 <strong>${ghNext.fen} 分地</strong>・原價 <strong>NT$ ${ghNext.cost.toLocaleString()}</strong>${ghSubSpec.subsidyAmt > 0 ? `｜${ghSubSpec.isTyphoonRebuild ? '風災重建 60%' : '西部常態 50%'}補助 NT$ ${ghSubSpec.subsidyAmt.toLocaleString()} → 自付 <strong>NT$ ${ghSubSpec.selfPay.toLocaleString()}</strong>` : '｜每人 5 分地補助額度已用完，須全額自付'}</div>` : '<div class="shop-desc" style="color:var(--accent);">已達最高溫網室面積（完整覆蓋 16 分地全園 10 格）。</div>'}
+          </div>
+          <div class="infra-act-col">
+            ${ghBtns}
+            ${ghLv > 0 ? `<button class="btn btn-sm infra-btn" id="btnAssignGh">選覆蓋格</button>` : ''}
+          </div>
+        </div>
+      </div>
+
       <div class="setting-group" style="background:var(--accent-soft);border-color:#b7d8c2;">
         <div class="setting-head">
           <span class="setting-title">多園區與友善生物防治藍圖（未來改版預留）</span>
           <span class="tag tag-info">資料結構已就緒</span>
         </div>
-        <div class="setting-desc">後續版本規劃：<strong>設施溫室專區</strong>、<strong>台灣果樹園區</strong>（芭樂／木瓜／紅龍果）、<strong>更多非十字花科作物</strong>，以及<strong>友善生物天敵防治</strong>（如釋放草蛉、捕植蟎、性費洛蒙誘捕器與零除草劑生態農法）。</div>
+        <div class="setting-desc">後續版本規劃：<strong>台灣果樹園區</strong>（芭樂／木瓜／紅龍果）、<strong>多市場運銷與契作</strong>，以及<strong>友善生物天敵防治</strong>（如釋放草蛉、捕植蟎、性費洛蒙誘捕器與零除草劑生態農法）。</div>
       </div>
     `;
   }
 
   const html = `
     <div class="tabs">
-      <button class="tab-btn ${activeTab === 'piping' ? 'active' : ''}" data-eqt="piping">灌溉管線（全園／分格）</button>
+      <button class="tab-btn ${activeTab === 'piping' ? 'active' : ''}" data-eqt="piping">灌溉管線＆補助</button>
       <button class="tab-btn ${activeTab === 'auto' ? 'active' : ''}" data-eqt="auto">智慧自動化農機</button>
       <button class="tab-btn ${activeTab === 'service' ? 'active' : ''}" data-eqt="service">農務代耕與土質</button>
-      <button class="tab-btn ${activeTab === 'infra' ? 'active' : ''}" data-eqt="infra">後期建設＆藍圖</button>
+      <button class="tab-btn ${activeTab === 'infra' ? 'active' : ''}" data-eqt="infra">後期建設＆補助</button>
     </div>
     ${content}
   `;
@@ -7429,6 +8125,10 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
     if (bSp) bSp.addEventListener('click', () => { if (installAllBedsIrrigation('sprinkler')) openEquipmentModal('piping', true); });
     const bDp = document.getElementById('btnBatchDrip');
     if (bDp) bDp.addEventListener('click', () => { if (installAllBedsIrrigation('drip')) openEquipmentModal('piping', true); });
+    const bApSp = document.getElementById('btnApplyIrrigSp');
+    if (bApSp) bApSp.addEventListener('click', () => { if (applySubsidy('irrig_sprinkler')) openEquipmentModal('piping', true); });
+    const bApDp = document.getElementById('btnApplyIrrigDp');
+    if (bApDp) bApDp.addEventListener('click', () => { if (applySubsidy('irrig_drip')) openEquipmentModal('piping', true); });
     document.querySelectorAll('[data-eq-irrig]').forEach(b => {
       b.addEventListener('click', () => {
         const [idxStr, lv] = b.dataset.eqIrrig.split(':');
@@ -7446,6 +8146,30 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
     if (bCon) bCon.addEventListener('click', () => { if (hireFieldContractor(CONTRACTOR_DAYS)) openEquipmentModal('service', true); });
     const bConYr = document.getElementById('btnHireContractorYear');
     if (bConYr) bConYr.addEventListener('click', () => { if (hireFieldContractor(CONTRACTOR_YEAR_DAYS)) openEquipmentModal('service', true); });
+  } else if (activeTab === 'infra') {
+    const bQr = document.getElementById('btnRegQr');
+    if (bQr) bQr.addEventListener('click', () => { if (registerQrTraceability()) openEquipmentModal('infra', true); });
+    const bCoop = document.getElementById('btnJoinCoop');
+    if (bCoop) bCoop.addEventListener('click', () => { if (joinCoopGroup()) openEquipmentModal('infra', true); });
+    const bGh = document.getElementById('btnAssignGh');
+    if (bGh) bGh.addEventListener('click', () => openGreenhouseAssignModal());
+    document.querySelectorAll('[data-infra-apply]').forEach(b => {
+      b.addEventListener('click', () => {
+        if (applySubsidy(b.dataset.infraApply)) openEquipmentModal('infra', true);
+      });
+    });
+    document.querySelectorAll('[data-infra-buy]').forEach(b => {
+      b.addEventListener('click', () => {
+        const [kind, mode] = b.dataset.infraBuy.split(':');
+        if (buildInfraUpgrade(kind, mode === 'subsidy')) {
+          if (kind === 'greenhouse_frame' && getGreenhouseMaxSlots(state.inv.greenhouse_frame, state.farmTier || 0) < 10) {
+            openGreenhouseAssignModal();
+          } else {
+            openEquipmentModal('infra', true);
+          }
+        }
+      });
+    });
   } else {
     document.querySelectorAll('[data-equip-buy]').forEach(b => {
       b.addEventListener('click', () => {
@@ -7478,6 +8202,66 @@ function openEquipmentModal(tab = 'piping', isTabSwitch = false) {
       });
     }
   }
+}
+
+function openGreenhouseAssignModal() {
+  const ghLv = state.inv.greenhouse_frame || 0;
+  if (ghLv <= 0) return toast('尚未建置防雨溫網室');
+  const tier = getFarmTier();
+  const ghSpec = INFRA_LEVELS.greenhouse_frame[Math.min(ghLv, INFRA_LEVELS.greenhouse_frame.length) - 1];
+  const maxSlots = getGreenhouseMaxSlots(ghLv, state.farmTier || 0);
+  const covered = getGreenhouseCoveredCount();
+  const remFen = Math.max(0, Math.round((ghSpec.fen - maxSlots * tier.slotFen) * 100) / 100);
+  const remNote = maxSlots < 10 && remFen > 0.001
+    ? `（${ghSpec.fen} 分地溫網室在目前 ${tier.name} 規模最多蓋 ${maxSlots} 格，剩 ${remFen} 分地不足一格）`
+    : '';
+  const itemsHtml = state.beds.map((b, idx) => {
+    const isCov = !!b.underGreenhouse;
+    const lockedCrop = !!b.crop && !b.dead;
+    const cropLabel = !b.unlocked ? '未開墾' : b.crop ? (b.dead ? `${CROPS[b.crop].name}（枯死）` : CROPS[b.crop].name) : '空地';
+    const disabled = !b.unlocked || (isCov && lockedCrop) || (!isCov && (lockedCrop || covered >= maxSlots));
+    const statusTxt = !b.unlocked ? '尚未開墾' : isCov ? (lockedCrop ? '覆蓋中（作物生長中不可拆移）' : '覆蓋中（點此移除）') : (lockedCrop ? '露天（作物生長中不可移入）' : (covered >= maxSlots ? '已達覆蓋上限' : '露天（點此納入溫網室）'));
+    return `
+      <button class="gh-slot-item ${isCov ? 'covered' : ''}" data-gh-slot="${idx}" ${disabled ? 'disabled' : ''}>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;">
+          <strong>${getSlotLabel(b)}・${cropLabel}</strong>
+          <span class="tag ${isCov ? 'tag-ok' : 'tag-muted'}">${isCov ? '溫網室' : '露天'}</span>
+        </div>
+        <div style="font-size:0.71875rem;color:var(--muted);text-align:left;">${statusTxt}</div>
+      </button>
+    `;
+  }).join('');
+
+  const html = `
+    <div style="font-size:0.78125rem;color:var(--muted);">
+      目前溫網室 <strong>Lv.${ghLv}（${ghSpec.fen} 分地）</strong>・已選 <strong>${covered}／${maxSlots} 格</strong>${remNote}。僅<strong>空地</strong>可自由調整覆蓋位置（種植中作物不可中途拆移溫網室）。
+    </div>
+    <div class="gh-slot-grid">${itemsHtml}</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-primary btn-sm" id="btnGhAssignDone">完成</button>
+    </div>
+  `;
+  openModal('指定防雨溫網室覆蓋格子', html, {
+    replace: true,
+    restoreFn: () => openEquipmentModal('infra', false)
+  });
+  document.querySelectorAll('[data-gh-slot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.ghSlot);
+      const b = state.beds[idx];
+      if (!b || !b.unlocked || (b.crop && !b.dead)) return;
+      if (b.underGreenhouse) {
+        b.underGreenhouse = false;
+      } else {
+        if (getGreenhouseCoveredCount() >= maxSlots) return;
+        b.underGreenhouse = true;
+      }
+      renderAll();
+      openGreenhouseAssignModal();
+    });
+  });
+  const doneBtn = document.getElementById('btnGhAssignDone');
+  if (doneBtn) doneBtn.addEventListener('click', () => openEquipmentModal('infra', true));
 }
 
 function openPurchaseModal(mode = 'retail', activeTab = null, isRefresh = false) {
@@ -7588,7 +8372,7 @@ function openPurchaseModal(mode = 'retail', activeTab = null, isRefresh = false)
       ${PHOTOS.wholesale_market ? `<img src="${PHOTOS.wholesale_market}" alt="台北農產運銷批發市場實景" class="shop-thumb zoomable-img" data-lightbox-key="wholesale_market" data-lightbox-title="台北農產運銷批發市場（實拍）" title="點擊放大檢視原圖">` : ''}
       <div style="flex:1;min-width:200px;">
         <strong>區域農資批發市場（大宗採購）</strong>・大宗 10 組起跳折扣：<strong>10 組 88 折</strong>、<strong>30 組 82 折</strong>、<strong>50 組以上 78 折</strong>（可自由填入任意組數）。
-        每趟結帳固定運費 <strong>${hasTruck ? 'NT$ 0（小貨卡自運免運）' : `NT$ ${freightCost}`}</strong>，適合 1～8 分地一次囤貨。
+        每趟結帳固定運費 <strong>${hasTruck ? 'NT$ 0（小貨卡自運免運）' : `NT$ ${freightCost}`}</strong>，適合 1～16 分地一次囤貨。
       </div>
       <span style="font-weight:700;">現金 NT$ ${state.cash.toLocaleString()}</span>
     </div>
@@ -7920,7 +8704,7 @@ function openGuideModal(tab = 'pests', isTabSwitch = false) {
 function buildSaveEnvelope() {
   return {
     format: 'tw_farm_edu_save',
-    version: '0.3.14',
+    version: '0.3.15',
     exportedAt: new Date().toISOString(),
     state,
     uiSettings
@@ -8069,8 +8853,9 @@ function openReportModal() {
       <div class="stat-item"><div class="stat-k">累計產量／均價</div><div class="stat-v" style="font-size:0.8125rem;">${L.totalKg} kg（${avgPrice} 元／kg）</div><div class="stat-sub">批發加權均價</div></div>
     </div>
     <div style="font-size:0.78125rem;padding:7px 10px;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;display:flex;flex-direction:column;gap:4px;">
-      <div>農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害 <strong>${L.pestEvents}</strong> 次（防治 ${L.pestTreated}／擴散 ${L.pestSpreads}）・枯死清園 <strong>${L.deadCrops || 0}</strong> 次</div>
-      <div>農會金融與代耕：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・北農市場管理費累計 <strong>NT$ ${(L.marketFeeTotal || 0).toLocaleString()}</strong>（已計入累計支出）・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong></div>
+      <div>農園規模：<strong>${tier.name}（10 格 × ${tier.bedsPerSlot} 畦＝${tier.totalBeds} 畦）</strong>・溫網室覆蓋 <strong>${getGreenhouseCoveredCount()}／10 格</strong>・臺北本地天災 <strong>${L.disasters}</strong> 天・病蟲害 <strong>${L.pestEvents}</strong> 次（防治 ${L.pestTreated}／擴散 ${L.pestSpreads}）・枯死清園 <strong>${L.deadCrops || 0}</strong> 次</div>
+      <div>農會金融與費用：活存＋定存 <strong>NT$ ${(bank.savings + fdTotal).toLocaleString()}</strong>・農貸負債 <strong>NT$ ${totalDebt.toLocaleString()}</strong>・天災現金救助累計 <strong>NT$ ${(L.reliefReceived || 0).toLocaleString()}</strong>・北農市場管理費累計 <strong>NT$ ${(L.marketFeeTotal || 0).toLocaleString()}</strong>・農用水電費累計（抽水＋預冷） <strong>NT$ ${(L.utilityFeeTotal || 0).toLocaleString()}</strong>（皆已計入累計支出）</div>
+      <div>資格與合約：生產追溯 QR Code <strong>${state.subsidies && state.subsidies.qrTraceability ? '已登錄' : '未登錄'}</strong>・農業產銷班 <strong>${state.subsidies && state.subsidies.coopGroupJoined ? '已入班' : '未入班'}</strong>・農業師傅合約 <strong>${(state.contractorDaysLeft || 0) > 0 ? `剩 ${state.contractorDaysLeft} 天` : '未簽約'}</strong></div>
     </div>
     <div style="font-weight:700;font-size:0.8125rem;">各作物採收明細</div>
     ${harvestTable}
